@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.LanguagePicker"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="views|LanguagePicker.surface ComboBox.picker">
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      <Setter Property="MinHeight" Value="48" />
+    </Style>
+    <Style Selector="views|LanguagePicker.compact Grid.languageName">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <ComboBox Name="LanguageChoice" Classes="picker" ItemsSource="{Binding Languages}"
+            SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+            AutomationProperties.Name="{DynamicResource Loc.Language}" ToolTip.Tip="{DynamicResource Loc.Language}"
+            MaxDropDownHeight="430" MinWidth="40">
+    <ComboBox.SelectionBoxItemTemplate>
+      <DataTemplate x:DataType="core:LanguageOption">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource Icon.Globe}" Width="19" Height="19" />
+          <Grid Classes="languageName">
+            <TextBlock Text="{Binding NativeName}" IsVisible="{Binding !IsSystem}" VerticalAlignment="Center" />
+            <TextBlock Text="{DynamicResource Loc.SystemLanguage}" IsVisible="{Binding IsSystem}" VerticalAlignment="Center" />
+          </Grid>
+        </StackPanel>
+      </DataTemplate>
+    </ComboBox.SelectionBoxItemTemplate>
+    <ComboBox.ItemTemplate>
+      <DataTemplate x:DataType="core:LanguageOption">
+        <Grid MinWidth="142">
+          <TextBlock Text="{DynamicResource Loc.SystemLanguage}" IsVisible="{Binding IsSystem}" />
+          <TextBlock Text="{Binding NativeName}" IsVisible="{Binding !IsSystem}" />
+        </Grid>
+      </DataTemplate>
+    </ComboBox.ItemTemplate>
+  </ComboBox>
+</UserControl>

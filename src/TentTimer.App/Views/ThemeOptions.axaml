@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.ThemeOptions"
+             x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="2">
+    <Button Name="SystemButton" Classes="menu" Classes.selected="{Binding IsSystemTheme}"
+            Command="{Binding ChooseThemeCommand}" CommandParameter="System">
+      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
+        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.System}" />
+        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeSystem}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsSystemTheme}" />
+      </Grid>
+    </Button>
+    <Button Name="LightButton" Classes="menu" Classes.selected="{Binding IsLightTheme}"
+            Command="{Binding ChooseThemeCommand}" CommandParameter="Light">
+      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
+        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Wake}" />
+        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeLight}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsLightTheme}" />
+      </Grid>
+    </Button>
+    <Button Name="DarkButton" Classes="menu" Classes.selected="{Binding IsDarkTheme}"
+            Command="{Binding ChooseThemeCommand}" CommandParameter="Dark">
+      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
+        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Sleep}" />
+        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeDark}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsDarkTheme}" />
+      </Grid>
+    </Button>
+    <Button Name="CustomButton" Classes="menu" Classes.selected="{Binding IsCustomTheme}"
+            Command="{Binding CustomizeCommand}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}">
+      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
+        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Palette}" />
+        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeCustom}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsCustomTheme}" />
+      </Grid>
+    </Button>
+  </StackPanel>
+</UserControl>

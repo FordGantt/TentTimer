@@ -1,0 +1,26 @@
+name: 功能建议 / Feature request
+description: 说明想解决的问题及期望的操作方式。 / Suggest an improvement.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎用中文或英文描述场景。请用虚构示例代替真实计划、录制内容或个人信息。
+        Chinese and English are welcome. Use sample data to protect personal information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景 / Use case
+      description: 你想完成什么？当前遇到了哪些限制？ / What are you trying to do? What gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望行为 / Proposed behavior
+      description: 涉及自动化或电源操作时，请描述用户如何选择或取消。 / For automation or power actions, describe how users could opt in or cancel.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 其他方案 / Alternatives considered

@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.ActionBadge"
+             x:DataType="vm:ActionStyle">
+  <UserControl.Styles>
+    <Style Selector="Border.action.wake">
+      <Setter Property="Background" Value="{DynamicResource WakeSoftBrush}" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Data" Value="{StaticResource Icon.Wake}" />
+        <Setter Property="Foreground" Value="{DynamicResource WakeBrush}" />
+      </Style>
+    </Style>
+    <Style Selector="Border.action.sleep">
+      <Setter Property="Background" Value="{DynamicResource SleepSoftBrush}" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Data" Value="{StaticResource Icon.Sleep}" />
+        <Setter Property="Foreground" Value="{DynamicResource SleepBrush}" />
+      </Style>
+    </Style>
+    <Style Selector="Border.action.restart">
+      <Setter Property="Background" Value="{DynamicResource RestartSoftBrush}" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Data" Value="{StaticResource Icon.Restart}" />
+        <Setter Property="Foreground" Value="{DynamicResource RestartBrush}" />
+      </Style>
+    </Style>
+    <Style Selector="Border.action.shutdown">
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Data" Value="{StaticResource Icon.Shutdown}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+      </Style>
+    </Style>
+  </UserControl.Styles>
+  <Border Classes="action" CornerRadius="32"
+          Classes.wake="{Binding IsWake}" Classes.sleep="{Binding IsSleep}"
+          Classes.restart="{Binding IsRestart}" Classes.shutdown="{Binding IsShutdown}">
+    <PathIcon Width="23" Height="23" />
+  </Border>
+</UserControl>

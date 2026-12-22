@@ -1,0 +1,465 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <!-- Keep the native Button input, focus and automation peers. Only its visual tree changes. -->
+    <ControlTheme x:Key="MaterialButton" TargetType="Button">
+      <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+            <Border Name="StateLayer" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Padding="{TemplateBinding Padding}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <Border Name="FocusRing" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2"
+                    CornerRadius="{TemplateBinding CornerRadius}" Margin="-3" IsVisible="False" IsHitTestVisible="False" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#StateLayer">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#StateLayer">
+        <Setter Property="Background" Value="{DynamicResource PressBrush}" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#FocusRing">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.46" />
+      </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="ScrollPageButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate><Border Background="Transparent" /></ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="MaterialScroll" TargetType="ScrollBar">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Margin" Value="2,5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                 Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource ScrollPageButton}" />
+            </Track.DecreaseButton>
+            <Track.Thumb>
+              <Thumb Name="PART_Thumb" Background="{DynamicResource TrackBrush}" MinHeight="24">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Border CornerRadius="4" Background="{TemplateBinding Background}" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource ScrollPageButton}" />
+            </Track.IncreaseButton>
+          </Track>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Thumb#PART_Thumb">
+        <Setter Property="Background" Value="{DynamicResource StrongOutlineBrush}" />
+      </Style>
+      <Style Selector="^ /template/ Thumb#PART_Thumb:pressed">
+        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+      </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="MaterialSwitch" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource KnobBrush}" />
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FlowDirection" Value="LeftToRight" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <!-- The rounded track alone handles pointer input. Animated layers cannot expand its hit area. -->
+          <Grid>
+            <Border Name="Track" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}" />
+            <Border Name="Knob" IsHitTestVisible="False" HorizontalAlignment="Left" Width="18" Height="18" Margin="5,0"
+                    CornerRadius="12" Background="{TemplateBinding Foreground}" RenderTransform="translateX(0px)" />
+            <Border Name="StateLayer" IsHitTestVisible="False" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
+            <Border Name="FocusRing" IsHitTestVisible="False" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2"
+                    CornerRadius="17" Margin="-3" IsVisible="False" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^.on, ^:checked">
+        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+        <Style Selector="^ /template/ Border#Knob">
+          <Setter Property="Width" Value="20" />
+          <Setter Property="Height" Value="20" />
+          <Setter Property="RenderTransform" Value="translateX(19px)" />
+        </Style>
+      </Style>
+      <Style Selector="^:pointerover /template/ Border#StateLayer">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#StateLayer">
+        <Setter Property="Background" Value="{DynamicResource PressBrush}" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#FocusRing">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource UiTypeface}" />
+    <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+  </Style>
+  <Style Selector="TextBlock.page">
+    <Setter Property="FontSize" Value="{StaticResource PageSize}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="{StaticResource TitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="{StaticResource SectionSize}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="{StaticResource BodySize}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.digits">
+    <Setter Property="FontFamily" Value="{StaticResource DigitsFont}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FlowDirection" Value="LeftToRight" />
+  </Style>
+  <Style Selector="PathIcon">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+  </Style>
+  <Style Selector="PathIcon.small">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource OutlineBrush}" />
+  </Style>
+
+  <Style Selector="Button.primary, Button.plain, Button.tonal, Button.danger, Button.icon, Button.chip,
+                   Button.nav, Button.tile, Button.warning, Button.menu, ToggleButton.day, ToggleButton.freeMode, Button.segment">
+    <Setter Property="Theme" Value="{StaticResource MaterialButton}" />
+  </Style>
+  <Style Selector="Button.switch, ToggleButton.switch">
+    <Setter Property="Theme" Value="{StaticResource MaterialSwitch}" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.icon:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.remove:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+  </Style>
+  <Style Selector="Button.warning">
+    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+    <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+  <Style Selector="Button.nav, Button.menu">
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Padding" Value="20,8" />
+  </Style>
+  <Style Selector="Button.menu">
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="CornerRadius" Value="{StaticResource FieldRadius}" />
+  </Style>
+  <Style Selector="Button.chip, ToggleButton.day, Button.segment, Button.tile">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Button.chip">
+    <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Button.segment, Button.tile">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,10" />
+  </Style>
+  <Style Selector="Button.tile">
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}" />
+  </Style>
+  <Style Selector="ToggleButton.day">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="ToggleButton.day:checked">
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.tonal, Button.segment.selected, Button.nav.selected, Button.menu.selected">
+    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="SelectionBrush" Value="{DynamicResource PrimarySoftBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource OnSoftBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource MutedBrush}" />
+  </Style>
+  <Style Selector="TextBox.field, CalendarDatePicker.field, NumericUpDown.field">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource FieldRadius}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongOutlineBrush}" />
+    <Setter Property="Padding" Value="{StaticResource FieldInset}" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+  <Style Selector="TextBox.field">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement, TextBox.field:focus /template/ Border#PART_Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <!-- The vertical scrollbar gets a layout track. A visually collapsed overlay can still absorb
+       pointer events on the right edge of switches, menu items, fields and resize handles. -->
+  <Style Selector="ScrollViewer.gutter">
+    <Setter Property="AllowAutoHide" Value="False" />
+  </Style>
+  <Style Selector="ScrollViewer.gutter /template/ ScrollBar#PART_VerticalScrollBar,
+                   ListBox.scheduleList /template/ ScrollViewer /template/ ScrollBar#PART_VerticalScrollBar">
+    <Setter Property="Theme" Value="{StaticResource MaterialScroll}" />
+  </Style>
+  <Style Selector="ComboBox.picker">
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="CornerRadius" Value="{StaticResource PillRadius}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ComboBox.picker /template/ Border#PopupBorder">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+    <Setter Property="Padding" Value="7" />
+    <Setter Property="CornerRadius" Value="18" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Padding" Value="14,9" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}" />
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,7" />
+    <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+    <Setter Property="MaxWidth" Value="360" />
+  </Style>
+  <Style Selector="ToolTip TextBlock">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="NumericUpDown.field">
+    <Setter Property="Width" Value="152" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Style Selector="^:pointerover:not(:disabled)">
+      <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="^:focus-within">
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+    </Style>
+    <Style Selector="^:error">
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    </Style>
+    <!-- The spinner owns the one continuous outline. Fluent's inner text box otherwise
+         extends across that outline and paints its own smaller corners on hover and focus. -->
+    <Style Selector="^ /template/ TextBox#PART_TextBox">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Style Selector="^ /template/ Border#PART_BorderElement">
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+      </Style>
+    </Style>
+    <Style Selector="^ /template/ ButtonSpinner#PART_Spinner">
+      <Setter Property="CornerRadius" Value="{StaticResource FieldRadius}" />
+      <Style Selector="^ /template/ RepeatButton">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+        </Style>
+        <!-- Round the painted surface inside the outline, including keyboard focus. -->
+        <Style Selector="^#PART_DecreaseButton /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="CornerRadius" Value="0,11,11,0" />
+        </Style>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="{DynamicResource PressBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background" Value="Transparent" />
+        </Style>
+      </Style>
+    </Style>
+  </Style>
+
+  <!-- Keep the platform calendar's week, keyboard, month and year navigation. -->
+  <Style Selector="CalendarDatePicker.field /template/ Button#PART_Button">
+    <Setter Property="Margin" Value="0,0,12,0" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="CalendarItem /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Padding" Value="10" />
+  </Style>
+  <Style Selector="CalendarItem /template/ Border#BackgroundLayer">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="CalendarItem /template/ Button#PART_HeaderButton">
+    <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="CalendarItem /template/ Grid#PART_MonthView">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+  </Style>
+  <Style Selector="CalendarDayButton">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+  </Style>
+  <Style Selector="CalendarDayButton /template/ Border#Root, CalendarDayButton /template/ Border#Border">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="CalendarDayButton:inactive">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="CalendarDayButton:today /template/ Border#Border">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="CalendarDayButton:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="CalendarDayButton:selected /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="CalendarDayButton:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+  </Style>
+  <Style Selector="ContextMenu">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="CornerRadius" Value="16" />
+  </Style>
+  <Style Selector="ContextMenu MenuItem">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+</Styles>

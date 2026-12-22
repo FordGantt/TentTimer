@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TentTimer.App.Views.TimeInput" FlowDirection="LeftToRight">
+  <UserControl.Styles>
+    <Style Selector="Border.timePart">
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="6,2,4,2" />
+    </Style>
+    <Style Selector="Border.timePart:focus-within">
+      <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="Border.timePart.invalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="TextBox.digits">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource HeroInkBrush}" />
+      <Setter Property="FontFamily" Value="{StaticResource DigitsFont}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="38" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MaxLength" Value="2" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource PrimarySoftBrush}" />
+    </Style>
+    <Style Selector="TextBox.digits /template/ Border#PART_BorderElement, TextBox.digits /template/ Border#PART_Border">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="13" />
+      <Setter Property="Height" Value="9" />
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10" MaxWidth="332">
+    <Border Grid.Column="0" Name="HoursBlock" Classes="timePart">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Name="HoursBox" Classes="digits" AutomationProperties.Name="{DynamicResource Loc.HoursLabel}" />
+        <StackPanel Grid.Column="1">
+          <Button Classes="icon" Name="HoursUp" AutomationProperties.Name="{DynamicResource Loc.HoursLabel}" ToolTip.Tip="+1">
+            <PathIcon Data="{StaticResource Icon.Up}" />
+          </Button>
+          <Button Classes="icon" Name="HoursDown" AutomationProperties.Name="{DynamicResource Loc.HoursLabel}" ToolTip.Tip="−1">
+            <PathIcon Data="{StaticResource Icon.Down}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border Grid.Column="2" Name="MinutesBlock" Classes="timePart">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Name="MinutesBox" Classes="digits" AutomationProperties.Name="{DynamicResource Loc.MinutesLabel}" />
+        <StackPanel Grid.Column="1">
+          <Button Classes="icon" Name="MinutesUp" AutomationProperties.Name="{DynamicResource Loc.MinutesLabel}" ToolTip.Tip="+1">
+            <PathIcon Data="{StaticResource Icon.Up}" />
+          </Button>
+          <Button Classes="icon" Name="MinutesDown" AutomationProperties.Name="{DynamicResource Loc.MinutesLabel}" ToolTip.Tip="−1">
+            <PathIcon Data="{StaticResource Icon.Down}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <TextBlock Grid.Column="1" Classes="digits" FontSize="34" Text=":" VerticalAlignment="Center" Margin="0,0,0,6" />
+  </Grid>
+</UserControl>

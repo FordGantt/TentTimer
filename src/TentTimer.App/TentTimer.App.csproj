@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>$(Product)</AssemblyName>
+    <RootNamespace>TentTimer.App</RootNamespace>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+    <Description>$(Product)</Description>
+    <PackageId>$(Product)</PackageId>
+    <ApplicationIcon>../../assets/icons/tenttimer.ico</ApplicationIcon>
+    <RuntimeIdentifiers Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</RuntimeIdentifiers>
+    <!-- The Windows layer is used when building on Windows or publishing for win-*; macOS (and publishing for osx-*
+         from any OS) builds the shared app with the Mac layer. -->
+    <UseWindowsLayer Condition="$(RuntimeIdentifier.StartsWith('win')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))">true</UseWindowsLayer>
+    <TargetFramework Condition="'$(UseWindowsLayer)' == 'true'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(UseWindowsLayer)' != 'true'">net10.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TentTimer.App.Tests" />
+    <AssemblyMetadata Include="ReleaseRepository" Value="$(TentTimerRepository)" />
+    <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../third_party/README.md;../../third_party/runtime.json" Link="third_party/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../third_party/licenses/*.txt" Link="third_party/licenses/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../SECURITY.md" Link="SECURITY.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="SUPPORT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <AvaloniaResource Include="../../assets/icons/tenttimer.ico" Link="Assets/tenttimer.ico" />
+    <AvaloniaResource Include="../../assets/icons/tenttimer.png" Link="Assets/tenttimer.png" />
+    <EmbeddedResource Include="Advanced/Locales/*.json" WithCulture="false" LogicalName="TentTimer.Advanced.%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TentTimer.Core\TentTimer.Core.csproj" />
+    <ProjectReference Include="..\TentTimer.Platform.Windows\TentTimer.Platform.Windows.csproj" Condition="'$(UseWindowsLayer)' == 'true'" />
+    <ProjectReference Include="..\TentTimer.Platform.Mac\TentTimer.Platform.Mac.csproj" Condition="'$(UseWindowsLayer)' != 'true'" />
+  </ItemGroup>
+
+  <UsingTask TaskName="StampWindowsHost" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)..\..\scripts\StampWindowsHost.cs" />
+    </Task>
+  </UsingTask>
+  <Target Name="SetWindowsProductMetadata" AfterTargets="_CreateAppHost"
+          Condition="'$(UseWindowsLayer)' == 'true' And $([MSBuild]::IsOSPlatform('Windows')) And Exists('$(AppHostIntermediatePath)')"
+          Inputs="$(AppHostIntermediatePath);$(MSBuildThisFileDirectory)..\..\scripts\StampWindowsHost.cs;$(MSBuildProjectFullPath);$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
+          Outputs="$(AppHostIntermediatePath).branded">
+    <StampWindowsHost Host="$(AppHostIntermediatePath)" Product="$(Product)" Author="$(Company)"
+                      Copyright="$(Copyright)" VersionNumber="$(Version)" FileNumber="$(FileVersion)" />
+    <Touch Files="$(AppHostIntermediatePath).branded" AlwaysCreate="true" />
+    <ItemGroup>
+      <FileWrites Include="$(AppHostIntermediatePath).branded" />
+    </ItemGroup>
+  </Target>
+
+</Project>

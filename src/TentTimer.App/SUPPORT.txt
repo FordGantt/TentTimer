@@ -1,0 +1,16 @@
+TentTimer · FordGantt
+
+打开「关于 → 操作说明」可搜索使用指南。
+如果计划未运行，请核对启用状态、重复日期、系统唤醒记录和执行历史。
+如果预设未启动，请核对预设绑定、Windows 会话状态和自动化执行记录。
+
+反馈问题时，请记录应用版本、Windows 版本、发生时间、预期结果、实际结果和复现步骤。
+可在「关于 → 打开数据文件夹」查找 tenttimer.log。只分享必要的脱敏片段。
+请勿发送密码、完整配置、预设文件或包含隐私信息的截图。
+在你获取本版本的项目页查看反馈渠道。关于安全问题，请遵循 SECURITY.md 中的私下报告方式。
+
+For help, search the guide in About. Check enabled schedules, repeat days, Windows wake
+events and automation history. When reporting an issue, include the app version, Windows
+version, time, expected and actual results, and steps to reproduce. Share only relevant,
+redacted lines of tenttimer.log from About → Open data folder. Never share credentials,
+complete profiles or recorded presets. See the project page for support. Follow SECURITY.md for private security reports.

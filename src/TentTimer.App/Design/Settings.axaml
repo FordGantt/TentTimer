@@ -1,0 +1,39 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="Grid.settingRow">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="Margin" Value="0,5" />
+    </Style>
+    <Style Selector="Grid.settingRow:disabled">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button.themePreview">
+      <Setter Property="Padding" Value="8,16" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="CornerRadius" Value="16" />
+    </Style>
+    <Style Selector="Button.themePreview.selected">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+  <Style Selector="UniformGrid.themeChoices">
+    <Setter Property="Columns" Value="4" />
+  </Style>
+  <ContainerQuery Name="ThemeGroup" Query="max-width:500">
+    <Style Selector="UniformGrid.themeChoices">
+      <Setter Property="Columns" Value="2" />
+    </Style>
+    <Style Selector="Button.themePreview">
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="Padding" Value="7,10" />
+    </Style>
+  </ContainerQuery>
+  <ContainerQuery Name="ThemeGroup" Query="max-width:240">
+    <Style Selector="UniformGrid.themeChoices">
+      <Setter Property="Columns" Value="1" />
+    </Style>
+  </ContainerQuery>
+</Styles>

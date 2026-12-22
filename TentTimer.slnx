@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TentTimer.App/TentTimer.App.csproj" />
+    <Project Path="src/TentTimer.Core/TentTimer.Core.csproj" />
+    <Project Path="src/TentTimer.Platform.Mac/TentTimer.Platform.Mac.csproj" />
+    <Project Path="src/TentTimer.Platform.Windows/TentTimer.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TentTimer.App.Tests/TentTimer.App.Tests.csproj" />
+    <Project Path="tests/TentTimer.Core.Tests/TentTimer.Core.Tests.csproj" />
+    <Project Path="tests/TentTimer.Platform.Mac.Tests/TentTimer.Platform.Mac.Tests.csproj" />
+    <Project Path="tests/TentTimer.Platform.Windows.Tests/TentTimer.Platform.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

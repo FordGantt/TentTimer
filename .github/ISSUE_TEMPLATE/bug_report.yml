@@ -1,0 +1,54 @@
+name: 缺陷报告 / Bug report
+description: 描述可复现的问题、运行环境与实际结果。 / Report unexpected behavior.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        可以用中文或英文填写。安全漏洞请参考仓库根目录的 `SECURITY.md`。请勿公开漏洞细节、账户、序列号、文件路径、网址参数或预设内容。
+        Chinese and English are welcome. Check `SECURITY.md` for security reports. Keep private data out of public issues.
+  - type: input
+    id: version
+    attributes:
+      label: TentTimer 版本 / Version
+      description: 在「关于」中查看。 / See About.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 系统与安装方式 / OS and package
+      placeholder: Windows 11 x64 · 便携版 / Portable
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 模拟模式 / Simulation
+      options:
+        - 已开启 / Enabled
+        - 已关闭 / Disabled
+        - 不确定或无关 / Unknown or unrelated
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: |
+        涉及电源计划时请按顺序给出动作、间隔和桌面是否锁定，无需再次执行真实的电源操作。
+        For schedules, include action order, intervals and lock state. No need to repeat real power actions.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+      description: 可附已脱敏的错误码及相关日志片段。 / Redact any log excerpts. Include error codes if available.
+    validations:
+      required: true
+  - type: input
+    id: power
+    attributes:
+      label: 唤醒相关环境 / Wake conditions
+      description: 仅在相关时说明供电方式、睡眠状态与恢复方式。 / Include power source, sleep state and how the PC resumed if relevant.
+      placeholder: AC · S3 · 定时唤醒 / Scheduled wake

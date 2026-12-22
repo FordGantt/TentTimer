@@ -1,0 +1,69 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- These are optional feedback effects. All states work with this sheet removed. -->
+  <Style Selector=":is(Button) /template/ Border#StateLayer">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.11" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=":is(Button).switch /template/ Border#Knob">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.primary, Button.tonal, Button.tile, Button.icon, Button.chip, ToggleButton.day">
+    <!-- Animate the label/icon, leaving the hit surface and focus outline stationary through release. -->
+    <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.115" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="scale(0.96)" />
+    </Style>
+  </Style>
+  <Style Selector="Button.nav, Button.menu, Button.segment">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.14" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.moduleChild.arrange">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.1" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- Show menus and pages in their final positions even on the first rendered frame. -->
+  <Style Selector="FlyoutPresenter, ComboBox.picker:dropdownopen /template/ Border#PopupBorder, Grid.pageBody.shown">
+    <Style.Animations>
+      <Animation Duration="0:0:0.15" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.78" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Border.dialog.shown, Window.modal > Border, Border.toast.shown">
+    <Style.Animations>
+      <Animation Duration="0:0:0.17" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0.84" />
+          <Setter Property="TranslateTransform.Y" Value="9" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+          <Setter Property="TranslateTransform.Y" Value="0" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+</Styles>

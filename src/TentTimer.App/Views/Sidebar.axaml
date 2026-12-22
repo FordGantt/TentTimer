@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.Sidebar"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="views|Sidebar">
+      <Setter Property="Width" Value="238" />
+    </Style>
+    <Style Selector="StackPanel.brand">
+      <Setter Property="Height" Value="76" />
+      <Setter Property="Margin" Value="11,0" />
+    </Style>
+    <Style Selector="Button.create">
+      <Setter Property="MinHeight" Value="54" />
+      <Setter Property="MinWidth" Value="160" />
+      <Setter Property="Margin" Value="4,12,4,20" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Padding" Value="18,10" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBlock.navLabel">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="16,0,6,0" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.navCount">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="views|Sidebar.rail">
+      <Setter Property="Width" Value="82" />
+      <Style Selector="^ TextBlock.navLabel, ^ TextBlock.navCount, ^ TextBlock.createLabel, ^ TextBlock.wordmark">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^ StackPanel.brand">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+      </Style>
+      <Style Selector="^ Button.nav, ^ Button.create">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+      </Style>
+      <Style Selector="^ Button.create">
+        <Setter Property="MinHeight" Value="48" />
+      </Style>
+    </Style>
+    <Style Selector="views|Sidebar.short">
+      <Style Selector="^ StackPanel.brand">
+        <Setter Property="Height" Value="60" />
+      </Style>
+      <Style Selector="^ Button.nav">
+        <Setter Property="MinHeight" Value="41" />
+        <Setter Property="Padding" Value="12,6" />
+      </Style>
+      <Style Selector="^ Button.create">
+        <Setter Property="Margin" Value="4,4,4,10" />
+      </Style>
+    </Style>
+    <Style Selector="views|Sidebar.popup Button.create">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.navGroup">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Margin" Value="0,3" />
+    </Style>
+    <Style Selector="views|Sidebar.arranged Button.create">
+      <Setter Property="Margin" Value="0,4" />
+    </Style>
+    <Style Selector="Button.freeSlot">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Button.freeSlot.narrowSlot">
+      <Setter Property="Padding" Value="8,6" />
+      <Style Selector="^ TextBlock.navLabel">
+        <Setter Property="Margin" Value="8,0,0,0" />
+      </Style>
+      <Style Selector="^ TextBlock.navCount">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </Style>
+    <Style Selector="Button.freeSlot.iconSlot">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Style Selector="^ TextBlock.navLabel, ^ TextBlock.createLabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </Style>
+    <Style Selector="Button.compactSlot">
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="Button.largeSlot">
+      <Setter Property="MinHeight" Value="64" />
+    </Style>
+    <Style Selector="Button.hiddenSlot">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Name="NavigationGrid" RowDefinitions="Auto,Auto,*,Auto" Margin="12,0,14,14">
+    <StackPanel Classes="brand" Orientation="Horizontal" Spacing="12">
+      <Image Source="/Assets/tenttimer.png" RenderOptions.BitmapInterpolationMode="HighQuality" Width="36" Height="36" />
+      <TextBlock Classes="title wordmark" FontFamily="{StaticResource DigitsFont}" Text="TentTimer" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <Button Name="NewButton" Grid.Row="1" Classes="primary create" Command="{Binding NewScheduleCommand}"
+            AutomationProperties.Name="{DynamicResource Loc.NewSchedule}" ToolTip.Tip="{DynamicResource Loc.NewSchedule}">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Data="{StaticResource Icon.Add}" Width="18" Height="18" />
+        <TextBlock Grid.Column="1" Classes="createLabel" Margin="13,0,0,0" Text="{DynamicResource Loc.NewShort}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+      </Grid>
+    </Button>
+
+    <ScrollViewer Classes="gutter" Name="NavigationScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <views:FieldCanvas Name="NavigationItems" Spacing="2">
+        <Button Name="NavAll" Classes="nav" Classes.selected="{Binding DisplayHome}" Command="{Binding NavigateCommand}" CommandParameter="All"
+                ToolTip.Tip="{DynamicResource Loc.AllSchedules}" AutomationProperties.Name="{DynamicResource Loc.AllSchedules}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource Icon.Calendar}" />
+            <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.AllSchedules}" />
+            <TextBlock Grid.Column="2" Classes="navCount" Text="{Binding TotalCount}" />
+          </Grid>
+        </Button>
+        <Button Name="NavUpcoming" Classes="nav" Classes.selected="{Binding DisplayUpcoming}" Command="{Binding NavigateCommand}" CommandParameter="Upcoming"
+                ToolTip.Tip="{DynamicResource Loc.UpcomingSchedules}" AutomationProperties.Name="{DynamicResource Loc.UpcomingSchedules}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource Icon.Clock}" />
+            <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.UpcomingSchedules}" />
+            <TextBlock Grid.Column="2" Classes="navCount" Text="{Binding UpcomingCount}" />
+          </Grid>
+        </Button>
+        <Button Name="NavPast" Classes="nav" Classes.selected="{Binding DisplayHistory}" Command="{Binding NavigateCommand}" CommandParameter="Past"
+                ToolTip.Tip="{DynamicResource Loc.History}" AutomationProperties.Name="{DynamicResource Loc.History}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource Icon.History}" />
+            <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.History}" />
+            <TextBlock Grid.Column="2" Classes="navCount" Text="{Binding PastCount}" />
+          </Grid>
+        </Button>
+        <Border Name="NavigationDivider" Classes="divider" Margin="16,11" />
+        <Button Name="NavSettings" Classes="nav" Classes.selected="{Binding DisplaySettings}" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                ToolTip.Tip="{DynamicResource Loc.Settings}" AutomationProperties.Name="{DynamicResource Loc.Settings}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource Icon.Settings}" />
+            <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.Settings}" />
+          </Grid>
+        </Button>
+        <Button Name="NavAdvanced" Classes="nav" Classes.selected="{Binding DisplayAdvanced}" Command="{Binding OpenAdvancedCommand}"
+                ToolTip.Tip="{DynamicResource Loc.Advanced}" AutomationProperties.Name="{DynamicResource Loc.Advanced}">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon Data="{StaticResource Icon.Tune}" />
+            <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.Advanced}" />
+          </Grid>
+        </Button>
+      </views:FieldCanvas>
+    </ScrollViewer>
+
+    <StackPanel Name="SecondaryItems" Grid.Row="3" Spacing="2">
+      <Button Name="NavAbout" Classes="nav" Classes.selected="{Binding DisplayAbout}" Command="{Binding NavigateCommand}" CommandParameter="About"
+              ToolTip.Tip="{DynamicResource Loc.About}" AutomationProperties.Name="{DynamicResource Loc.About}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <PathIcon Data="{StaticResource Icon.Info}" />
+          <TextBlock Grid.Column="1" Classes="navLabel" Text="{DynamicResource Loc.About}" />
+          <TextBlock Grid.Column="2" Classes="navCount" Text="{Binding ReleaseNumber}" />
+        </Grid>
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

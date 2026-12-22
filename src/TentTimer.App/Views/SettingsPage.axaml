@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.SettingsPage"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer Classes="gutter" Name="SettingsScroll" VerticalScrollBarVisibility="Auto" BringIntoViewOnFocusChange="True">
+    <StackPanel Spacing="28" Margin="4,3,12,32">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="section" Foreground="{DynamicResource OnSoftBrush}" Text="{DynamicResource Loc.Appearance}" />
+        <Grid Name="LanguageRow" Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource Loc.Language}" />
+          <views:LanguagePicker Grid.Column="1" Name="SettingsLanguage" Classes="surface" VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="divider" />
+        <StackPanel Name="ThemeRow" Spacing="12" Margin="0,6" Container.Name="ThemeGroup" Container.Sizing="Width">
+          <TextBlock Classes="label" Text="{DynamicResource Loc.Theme}" />
+          <UniformGrid Classes="themeChoices" Margin="-4,0">
+            <Button Name="ChooseSystem" Classes="tile themePreview" Classes.selected="{Binding DisplaySystem}"
+                    Command="{Binding ChooseThemeCommand}" CommandParameter="System"
+                    AutomationProperties.Name="{DynamicResource Loc.ThemeSystem}">
+              <StackPanel Spacing="10">
+                <PathIcon Data="{StaticResource Icon.System}" Width="24" Height="24" />
+                <TextBlock Text="{DynamicResource Loc.ThemeSystem}" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="ChooseLight" Classes="tile themePreview" Classes.selected="{Binding DisplayLight}"
+                    Command="{Binding ChooseThemeCommand}" CommandParameter="Light"
+                    AutomationProperties.Name="{DynamicResource Loc.ThemeLight}">
+              <StackPanel Spacing="10">
+                <PathIcon Data="{StaticResource Icon.Wake}" Width="24" Height="24" />
+                <TextBlock Text="{DynamicResource Loc.ThemeLight}" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="ChooseDark" Classes="tile themePreview" Classes.selected="{Binding DisplayDark}"
+                    Command="{Binding ChooseThemeCommand}" CommandParameter="Dark"
+                    AutomationProperties.Name="{DynamicResource Loc.ThemeDark}">
+              <StackPanel Spacing="10">
+                <PathIcon Data="{StaticResource Icon.Sleep}" Width="24" Height="24" />
+                <TextBlock Text="{DynamicResource Loc.ThemeDark}" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="ChooseCustom" Classes="tile themePreview" Classes.selected="{Binding DisplayCustom}"
+                    Command="{Binding CustomizeCommand}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}">
+              <StackPanel Spacing="10">
+                <PathIcon Data="{StaticResource Icon.Palette}" Width="24" Height="24" />
+                <TextBlock Text="{DynamicResource Loc.ThemeCustom}" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="section" Foreground="{DynamicResource OnSoftBrush}" Text="{DynamicResource Loc.PowerSettings}" />
+        <Grid Name="SimulationRow" Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="18">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.DryMode}" />
+            <TextBlock Classes="caption" Name="ModeExplanation" Text="{Binding ModeExplanation}" />
+          </StackPanel>
+          <ToggleButton Grid.Column="1" Name="SettingDryRunSwitch" Classes="switch"
+                        IsChecked="{Binding SettingDryRun, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.DryMode}"
+                        AutomationProperties.HelpText="{Binding ModeExplanation}" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Name="WarningRow" Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.WarningSeconds}" />
+            <TextBlock Classes="caption" Text="{DynamicResource Loc.WarningHelp}" />
+          </StackPanel>
+          <NumericUpDown Name="SettingReminderSecondsField" Classes="field" Grid.Column="1"
+                         Value="{Binding SettingReminderSeconds, Mode=TwoWay}" Minimum="0" Maximum="{x:Static vm:MainViewModel.MaxReminderSeconds}" Increment="5" FormatString="0"
+                         ClipValueToMinMax="True" IsReadOnly="False" AutomationProperties.Name="{DynamicResource Loc.WarningSeconds}" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Name="ActiveRow" Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="18">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.ActiveProtection}" />
+            <TextBlock Classes="caption" Text="{DynamicResource Loc.ActiveProtectionHelp}" />
+          </StackPanel>
+          <ToggleButton Grid.Column="1" Name="SettingPauseForActiveUseSwitch" Classes="switch"
+                        IsChecked="{Binding SettingPauseForActiveUse, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.ActiveProtection}" />
+        </Grid>
+        <Border Classes="divider" />
+        <Grid Name="IdleRow" Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="16" IsEnabled="{Binding SettingPauseForActiveUse}">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.IdleThreshold}" />
+          </StackPanel>
+          <NumericUpDown Name="SettingIdleSecondsField" Classes="field" Grid.Column="1"
+                         Value="{Binding SettingIdleSeconds, Mode=TwoWay}" Minimum="1" Maximum="2147483647" Increment="15" FormatString="0"
+                         ClipValueToMinMax="True" IsReadOnly="False" AutomationProperties.Name="{DynamicResource Loc.IdleThreshold}" />
+        </Grid>
+        <Border Classes="divider" />
+        <StackPanel Name="WakeRow" Spacing="10">
+          <views:ModernStandbyOption Name="NativeSleepRow" IsVisible="{Binding ShowModernStandby}" />
+          <Button Name="SettingsWakeHelp" AutomationProperties.AutomationId="SettingsWakeHelp"
+                  Classes="menu" Command="{Binding ShowWakeInfoCommand}"
+                  AutomationProperties.Name="{DynamicResource Loc.WakeTimers}" ToolTip.Tip="{DynamicResource Loc.WakeInfo}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+              <PathIcon Data="{StaticResource Icon.Wake}" />
+              <TextBlock Grid.Column="1" Classes="label" Text="{DynamicResource Loc.WakeTimers}" TextWrapping="Wrap" />
+              <PathIcon Grid.Column="2" Data="{StaticResource Icon.Info}" Foreground="{DynamicResource OnSoftBrush}" />
+            </Grid>
+          </Button>
+          <Border Name="WakeSettingsAlert" Background="{DynamicResource WarningSoftBrush}" CornerRadius="16" Padding="16,12" IsVisible="{Binding HasWakeNotes}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <PathIcon Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource WarningBrush}" Width="18" Height="18" />
+              <TextBlock Grid.Column="1" Classes="body" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Text="{Binding WakeMessage}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Name="AdvancedRow" Spacing="10">
+        <Button Name="AdvancedLink" Classes="menu" Command="{Binding OpenAdvancedCommand}"
+                AutomationProperties.Name="{DynamicResource Loc.Advanced}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <PathIcon Data="{StaticResource Icon.Tune}" />
+            <TextBlock Grid.Column="1" Classes="label" Text="{DynamicResource Loc.Advanced}" />
+            <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Open}" />
+          </Grid>
+        </Button>
+      </StackPanel>
+
+      <StackPanel Name="StartupRow" Spacing="10" IsVisible="{Binding CanStartAtLogin}">
+        <TextBlock Classes="section" Foreground="{DynamicResource OnSoftBrush}" Text="{DynamicResource Loc.Startup}" />
+        <Grid Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="18">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.StartLogin}" />
+            <TextBlock Classes="caption" Text="{DynamicResource Loc.StartupHelp}" />
+          </StackPanel>
+          <ToggleButton Grid.Column="1" Name="SettingStartAtLoginSwitch" Classes="switch"
+                        IsChecked="{Binding SettingStartAtLogin, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.StartLogin}" />
+        </Grid>
+      </StackPanel>
+
+      <views:UpdatePanel Name="UpdateRow" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

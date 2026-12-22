@@ -1,0 +1,105 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="CanvasBrush" Color="#F1F5FB" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#EEF3FA" />
+      <SolidColorBrush x:Key="SearchBrush" Color="#E3EBF6" />
+      <SolidColorBrush x:Key="InkBrush" Color="#1F2024" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#505B6D" />
+      <SolidColorBrush x:Key="OutlineBrush" Color="#DDE4EF" />
+      <SolidColorBrush x:Key="StrongOutlineBrush" Color="#8792A2" />
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#0B57D0" />
+      <SolidColorBrush x:Key="OnPrimaryBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="PrimarySoftBrush" Color="#D3E3FD" />
+      <SolidColorBrush x:Key="OnSoftBrush" Color="#0842A0" />
+      <SolidColorBrush x:Key="HeroBrush" Color="#E4EEFF" />
+      <SolidColorBrush x:Key="HeroInkBrush" Color="#12396F" />
+      <SolidColorBrush x:Key="ClockFaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ClockRingBrush" Color="#D0E1FF" />
+      <SolidColorBrush x:Key="ClockTicksBrush" Color="#86AEF8" />
+      <SolidColorBrush x:Key="ClockHandBrush" Color="#144EAD" />
+      <SolidColorBrush x:Key="SunBrush" Color="#FFC74D" />
+      <SolidColorBrush x:Key="CloudBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="WakeBrush" Color="#984C00" />
+      <SolidColorBrush x:Key="WakeSoftBrush" Color="#FFF0C9" />
+      <SolidColorBrush x:Key="SleepBrush" Color="#5846C9" />
+      <SolidColorBrush x:Key="SleepSoftBrush" Color="#EAE6FF" />
+      <SolidColorBrush x:Key="RestartBrush" Color="#006653" />
+      <SolidColorBrush x:Key="RestartSoftBrush" Color="#DCF5ED" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#B3261E" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#FFE4E0" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#8A4800" />
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#FFF2DA" />
+      <SolidColorBrush x:Key="TrackBrush" Color="#BFC9D8" />
+      <SolidColorBrush x:Key="KnobBrush" Color="#55616F" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#10003372" />
+      <SolidColorBrush x:Key="PressBrush" Color="#20003372" />
+      <SolidColorBrush x:Key="FocusBrush" Color="#0B57D0" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#550F233F" />
+      <SolidColorBrush x:Key="SnackBrush" Color="#2C313B" />
+      <SolidColorBrush x:Key="OnSnackBrush" Color="#F0F4FB" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="CanvasBrush" Color="#121419" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1F25" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#292E37" />
+      <SolidColorBrush x:Key="SearchBrush" Color="#262C36" />
+      <SolidColorBrush x:Key="InkBrush" Color="#E4E7ED" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#B9C3D3" />
+      <SolidColorBrush x:Key="OutlineBrush" Color="#363E4B" />
+      <SolidColorBrush x:Key="StrongOutlineBrush" Color="#8792A2" />
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#C2D7FF" />
+      <SolidColorBrush x:Key="OnPrimaryBrush" Color="#082F68" />
+      <SolidColorBrush x:Key="PrimarySoftBrush" Color="#274672" />
+      <SolidColorBrush x:Key="OnSoftBrush" Color="#D9E5FF" />
+      <SolidColorBrush x:Key="HeroBrush" Color="#203554" />
+      <SolidColorBrush x:Key="HeroInkBrush" Color="#E1EBFF" />
+      <SolidColorBrush x:Key="ClockFaceBrush" Color="#13243D" />
+      <SolidColorBrush x:Key="ClockRingBrush" Color="#345381" />
+      <SolidColorBrush x:Key="ClockTicksBrush" Color="#7DA9ED" />
+      <SolidColorBrush x:Key="ClockHandBrush" Color="#AAC8FF" />
+      <SolidColorBrush x:Key="SunBrush" Color="#FFD689" />
+      <SolidColorBrush x:Key="CloudBrush" Color="#A5C4F1" />
+      <SolidColorBrush x:Key="WakeBrush" Color="#FFE1A9" />
+      <SolidColorBrush x:Key="WakeSoftBrush" Color="#563D17" />
+      <SolidColorBrush x:Key="SleepBrush" Color="#D3C6FF" />
+      <SolidColorBrush x:Key="SleepSoftBrush" Color="#40375C" />
+      <SolidColorBrush x:Key="RestartBrush" Color="#91EDCB" />
+      <SolidColorBrush x:Key="RestartSoftBrush" Color="#173F39" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FFB4AC" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#5B2B29" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FFDCAC" />
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#4D381D" />
+      <SolidColorBrush x:Key="TrackBrush" Color="#434C59" />
+      <SolidColorBrush x:Key="KnobBrush" Color="#B9C4D3" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#18CCDEFF" />
+      <SolidColorBrush x:Key="PressBrush" Color="#30CCDEFF" />
+      <SolidColorBrush x:Key="FocusBrush" Color="#B0CEFF" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#8205080E" />
+      <SolidColorBrush x:Key="SnackBrush" Color="#E4E7ED" />
+      <SolidColorBrush x:Key="OnSnackBrush" Color="#242A34" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <FontFamily x:Key="AppFont">Segoe UI, Noto Sans SC, Microsoft YaHei UI, Nirmala UI, $Default</FontFamily>
+  <FontFamily x:Key="SimplifiedFont">Noto Sans SC, Microsoft YaHei UI, Segoe UI, $Default</FontFamily>
+  <FontFamily x:Key="TraditionalFont">Microsoft JhengHei UI, Noto Sans TC, Microsoft YaHei UI, Segoe UI, $Default</FontFamily>
+  <FontFamily x:Key="DigitsFont">Segoe UI, $Default</FontFamily>
+  <x:Double x:Key="PageSize">27</x:Double>
+  <x:Double x:Key="TitleSize">22</x:Double>
+  <x:Double x:Key="SectionSize">18</x:Double>
+  <x:Double x:Key="BodySize">14</x:Double>
+  <x:Double x:Key="SmallSize">13</x:Double>
+  <x:Double x:Key="SpaceS">8</x:Double>
+  <x:Double x:Key="SpaceM">16</x:Double>
+  <x:Double x:Key="SpaceL">24</x:Double>
+  <Thickness x:Key="PageInset">32,22,32,0</Thickness>
+  <Thickness x:Key="SectionInset">24,20</Thickness>
+  <Thickness x:Key="FieldInset">14,10</Thickness>
+  <CornerRadius x:Key="CardRadius">26</CornerRadius>
+  <CornerRadius x:Key="PanelRadius">20</CornerRadius>
+  <CornerRadius x:Key="FieldRadius">12</CornerRadius>
+  <CornerRadius x:Key="PillRadius">32</CornerRadius>
+</ResourceDictionary>

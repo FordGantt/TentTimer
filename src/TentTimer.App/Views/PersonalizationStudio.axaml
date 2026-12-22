@@ -1,0 +1,401 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             x:Class="TentTimer.App.Views.PersonalizationStudio" x:DataType="vm:MainViewModel"
+             Background="Transparent" KeyboardNavigation.TabNavigation="Cycle">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.freeMode">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.freeMode:checked">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+    </Style>
+    <Style Selector="TextBox.metric">
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="FlowDirection" Value="LeftToRight" />
+    </Style>
+    <Style Selector="Button.tab">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="3,6" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.tab.selected">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+    </Style>
+    <Style Selector="Button.choice">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="6,8" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button.operation">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="Button.library">
+      <Setter Property="CornerRadius" Value="15" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="MinHeight" Value="48" />
+    </Style>
+    <Style Selector="Border.drag">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Opacity" Value=".88" />
+      <Setter Property="MaxWidth" Value="265" />
+    </Style>
+    <Style Selector="Border.drag.invalid">
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="Border.drag.invalid TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="Grid.toolStrip Button.icon, Grid.toolStrip Button.mini, StackPanel.tools Button.icon">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="MinWidth" Value="34" />
+      <Setter Property="Padding" Value="7" />
+    </Style>
+    <Style Selector="Border.floatingPanel PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="views|PersonalizationStudio.short PathIcon.tabSymbol">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.tab TextBlock">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Border.floatingPanel TextBlock.label">
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Border.floatingPanel ComboBox.picker">
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Grid#CanvasTools ComboBox.picker">
+      <Setter Property="Padding" Value="12,6,4,6" />
+      <Setter Property="MinHeight" Value="38" />
+    </Style>
+  </UserControl.Styles>
+  <Grid Name="StudioRoot" Background="Transparent" ClipToBounds="True">
+    <Canvas Name="EditingLayer" ClipToBounds="True" IsEnabled="{Binding !ShowUnsaved}">
+      <Canvas Name="CanvasScroll" ClipToBounds="True">
+        <views:LayoutOverlay Name="Board" />
+        <Border IsVisible="False" Name="BlankBoard" Padding="18,26" CornerRadius="18" Background="{DynamicResource SurfaceBrush}">
+          <StackPanel HorizontalAlignment="Center" Spacing="12">
+            <PathIcon Data="{StaticResource Icon.Library}" Foreground="{DynamicResource PrimaryBrush}" Width="26" Height="26" />
+            <TextBlock Classes="section" Text="{DynamicResource Loc.EmptyBoard}" TextAlignment="Center" />
+            <Button Classes="tonal" Name="ShowLibraryButton" Content="{DynamicResource Loc.OpenLibrary}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Border Name="LandingEdge" Background="{DynamicResource PrimaryBrush}" CornerRadius="3" IsVisible="False"
+                IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+      </Canvas>
+    </Canvas>
+    <Canvas Name="ToolsLayer" IsEnabled="{Binding !ShowUnsaved}">
+      <Border Name="Workbench" Classes="floatingPanel" Width="250" Padding="9" CornerRadius="24"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}"
+              BorderThickness="1" BoxShadow="0 3 16 0 #270F2038">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <Grid Name="TopTools" Classes="toolStrip" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="2">
+            <Button Name="PanelGrip" Classes="plain" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Padding="3,0" Cursor="SizeAll" MinHeight="34" MinWidth="0" Foreground="{DynamicResource InkBrush}"
+                    ToolTip.Tip="{DynamicResource Loc.MovePanel}" AutomationProperties.Name="{DynamicResource Loc.MovePanel}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
+                <PathIcon Data="{StaticResource Icon.Grip}" Foreground="{DynamicResource MutedBrush}" />
+                <Viewbox Grid.Column="1" Name="StudioHeading" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                  <TextBlock Text="{DynamicResource Loc.StudioTitle}" FontSize="15" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                </Viewbox>
+                <Border Name="DirtyDot" Grid.Column="2" Width="7" Height="7" CornerRadius="4"
+                        Background="{DynamicResource PrimaryBrush}" IsVisible="False" ToolTip.Tip="{DynamicResource Loc.UnsavedTitle}"
+                        AutomationProperties.Name="{DynamicResource Loc.UnsavedTitle}" />
+              </Grid>
+            </Button>
+            <Button Name="PreviewButton" Grid.Column="1" Classes="icon" ToolTip.Tip="{DynamicResource Loc.PreviewMode}"
+                    AutomationProperties.Name="{DynamicResource Loc.PreviewMode}">
+              <PathIcon Name="PreviewIcon" Data="{StaticResource Icon.Preview}" />
+            </Button>
+            <Button Grid.Column="2" Name="CollapseButton" Classes="icon"
+                    ToolTip.Tip="{DynamicResource Loc.CollapseTools}" AutomationProperties.Name="{DynamicResource Loc.CollapseTools}">
+              <PathIcon Name="CollapseIcon" Classes="small" Data="{StaticResource Icon.Up}" />
+            </Button>
+            <Button Grid.Column="3" Name="StudioBack" Classes="icon" ToolTip.Tip="{DynamicResource Loc.Close}"
+                    AutomationProperties.Name="{DynamicResource Loc.Close}" Command="{Binding CancelStudioCommand}">
+              <PathIcon Data="{StaticResource Icon.Close}" />
+            </Button>
+            <Button Grid.Column="4" Name="QuickSave" Classes="primary mini" IsVisible="False" Command="{Binding ApplyStudioCommand}"
+                    ToolTip.Tip="{DynamicResource Loc.ApplyCustom}" AutomationProperties.Name="{DynamicResource Loc.ApplyCustom}">
+              <PathIcon Data="{StaticResource Icon.Check}" />
+            </Button>
+          </Grid>
+          <StackPanel Name="ToolChoices" Grid.Row="1" Spacing="7" Margin="0,5,0,7">
+            <StackPanel Classes="tools" Name="Actions" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+              <Button Name="UndoButton" Classes="icon" ToolTip.Tip="{DynamicResource Loc.Undo}" AutomationProperties.Name="{DynamicResource Loc.Undo}">
+                <PathIcon Data="{StaticResource Icon.Undo}" />
+              </Button>
+              <Button Name="RedoButton" Classes="icon" ToolTip.Tip="{DynamicResource Loc.Redo}" AutomationProperties.Name="{DynamicResource Loc.Redo}">
+                <PathIcon Data="{StaticResource Icon.Redo}" />
+              </Button>
+              <Button Name="ResetButton" Classes="icon" ToolTip.Tip="{DynamicResource Loc.ResetCustom}"
+                      AutomationProperties.Name="{DynamicResource Loc.ResetCustom}">
+                <PathIcon Data="{StaticResource Icon.Restart}" />
+              </Button>
+              <Button Name="WallpaperOnlyButton" Classes="icon" IsVisible="False"
+                      AutomationProperties.Name="{DynamicResource Loc.WallpaperOnly}" ToolTip.Tip="{DynamicResource Loc.WallpaperOnly}">
+                <PathIcon Name="WallpaperOnlyIcon" Data="{StaticResource Icon.Image}" />
+              </Button>
+              <Button Name="LeaveButton" Classes="icon" ToolTip.Tip="{DynamicResource Loc.NavigateAway}"
+                      AutomationProperties.Name="{DynamicResource Loc.NavigateAway}">
+                <PathIcon Data="{StaticResource Icon.More}" />
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight">
+                    <ScrollViewer Name="LeaveMenu" Classes="gutter" MaxHeight="480">
+                      <StackPanel Name="LeaveItems" Spacing="2" MinWidth="204">
+                        <TextBlock Classes="caption" Margin="14,6" Text="{DynamicResource Loc.NavigateAway}" />
+                        <Button Classes="menu" Command="{Binding NavigateCommand}" CommandParameter="All" Content="{DynamicResource Loc.HomePage}" />
+                        <Button Classes="menu" Command="{Binding NavigateCommand}" CommandParameter="Upcoming" Content="{DynamicResource Loc.UpcomingSchedules}" />
+                        <Button Classes="menu" Command="{Binding NavigateCommand}" CommandParameter="Past" Content="{DynamicResource Loc.History}" />
+                        <Button Classes="menu" Command="{Binding NavigateCommand}" CommandParameter="Settings" Content="{DynamicResource Loc.Settings}" />
+                        <Button Classes="menu" Command="{Binding NavigateCommand}" CommandParameter="About" Content="{DynamicResource Loc.About}" />
+                        <Border Classes="divider" Margin="12,5" />
+                        <TextBlock Classes="caption" Margin="14,6" Text="{DynamicResource Loc.Theme}" />
+                        <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="System" Content="{DynamicResource Loc.ThemeSystem}" />
+                        <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="Light" Content="{DynamicResource Loc.ThemeLight}" />
+                        <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="Dark" Content="{DynamicResource Loc.ThemeDark}" />
+                      </StackPanel>
+                    </ScrollViewer>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+            <Grid Name="CanvasTools" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <ComboBox Name="PageChoice" Classes="picker" MaxDropDownHeight="380" Background="{DynamicResource SubtleBrush}"
+                        HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Loc.Layout}" />
+              <ToggleButton Name="FreeButton" Classes="freeMode" Grid.Column="1"
+                            AutomationProperties.Name="{DynamicResource Loc.FreeLayout}" ToolTip.Tip="{DynamicResource Loc.FreeLayoutTip}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Name="FreeIcon" Data="{StaticResource Icon.Free}" Width="18" Height="18" />
+                  <TextBlock Name="FreeLabel" MaxWidth="72" FontSize="12" Text="{DynamicResource Loc.FreeLayout}" VerticalAlignment="Center"
+                             TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+            </Grid>
+            <UniformGrid Columns="3" Name="Tabs">
+              <Button Name="LayoutTab" Classes="segment tab" AutomationProperties.Name="{DynamicResource Loc.Layout}">
+                <StackPanel Spacing="3" Classes="tabContent">
+                  <PathIcon Data="{StaticResource Icon.Layout}" Classes="tabSymbol" />
+                  <TextBlock Text="{DynamicResource Loc.Layout}" TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+              <Button Name="ComponentsTab" Classes="segment tab" AutomationProperties.Name="{DynamicResource Loc.Components}">
+                <StackPanel Spacing="3" Classes="tabContent">
+                  <PathIcon Data="{StaticResource Icon.Library}" Classes="tabSymbol" />
+                  <TextBlock Text="{DynamicResource Loc.Components}" TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+              <Button Name="WallpaperTab" Classes="segment tab" AutomationProperties.Name="{DynamicResource Loc.Wallpaper}">
+                <StackPanel Spacing="3" Classes="tabContent">
+                  <PathIcon Data="{StaticResource Icon.Image}" Classes="tabSymbol" />
+                  <TextBlock Text="{DynamicResource Loc.Wallpaper}" TextAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </UniformGrid>
+          </StackPanel>
+          <ScrollViewer Classes="gutter" Name="InspectorScroll" Margin="0,0,0,5" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="2,4,6,6">
+              <StackPanel Name="LayoutTools" Spacing="10">
+                <Grid Name="SnapRow" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="3,1,3,0" IsVisible="False">
+                  <PathIcon Foreground="{DynamicResource MutedBrush}" Data="{StaticResource Icon.Snap}" Width="18" Height="18" />
+                  <TextBlock Grid.Column="1" Classes="label" Text="{DynamicResource Loc.SnapGrid}" />
+                  <TextBlock Grid.Column="2" Name="SnapInterval" Classes="caption" VerticalAlignment="Center" IsVisible="{Binding #SnapGrid.IsChecked}" />
+                  <ToggleButton Grid.Column="3" Classes="switch" Name="SnapGrid"
+                                AutomationProperties.Name="{DynamicResource Loc.SnapGrid}" ToolTip.Tip="{DynamicResource Loc.SnapGridTip}" />
+                </Grid>
+                <Border Name="SelectionHeader" CornerRadius="17" Background="{DynamicResource SubtleBrush}" Padding="10">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <PathIcon Name="SelectionIcon" Width="22" Height="22" Foreground="{DynamicResource PrimaryBrush}" />
+                    <StackPanel Grid.Column="1" Spacing="3">
+                      <TextBlock Name="SelectionCaption" Classes="caption" Text="{DynamicResource Loc.ModuleSelected}" />
+                      <TextBlock Name="SelectedLabel" Classes="section" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                <StackPanel Name="ModuleOptions" Spacing="12">
+                  <StackPanel Name="FreeFields" Spacing="9" IsVisible="False">
+                    <TextBlock Classes="label" Text="{DynamicResource Loc.FreePosition}" />
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10">
+                      <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                        <TextBlock Classes="caption" Text="{DynamicResource Loc.CanvasLeft}" />
+                        <TextBox Name="LeftValue" Classes="field metric" MaxLength="6"
+                                 AutomationProperties.Name="{DynamicResource Loc.CanvasLeft}" />
+                      </StackPanel>
+                      <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+                        <TextBlock Classes="caption" Text="{DynamicResource Loc.CanvasTop}" />
+                        <TextBox Name="TopValue" Classes="field metric" MaxLength="6"
+                                 AutomationProperties.Name="{DynamicResource Loc.CanvasTop}" />
+                      </StackPanel>
+                      <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+                        <TextBlock Classes="caption" Text="{DynamicResource Loc.CanvasWidth}" />
+                        <TextBox Name="WidthValue" Classes="field metric" MaxLength="6"
+                                 AutomationProperties.Name="{DynamicResource Loc.CanvasWidth}" />
+                      </StackPanel>
+                      <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                        <TextBlock Classes="caption" Text="{DynamicResource Loc.CanvasHeight}" />
+                        <TextBox Name="HeightValue" Classes="field metric" MaxLength="6"
+                                 AutomationProperties.Name="{DynamicResource Loc.CanvasHeight}" />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Classes="caption" Text="{DynamicResource Loc.FreeSizeHint}" />
+                  </StackPanel>
+                  <StackPanel Spacing="9" Name="WidthFields">
+                    <TextBlock Classes="label" Text="{DynamicResource Loc.ModuleWidth}" />
+                    <UniformGrid Columns="3" Margin="-2,0">
+                      <Button Name="NarrowButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Narrow}">
+                        <TextBlock Text="{DynamicResource Loc.Narrow}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                      <Button Name="MediumButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Medium}">
+                        <TextBlock Text="{DynamicResource Loc.Medium}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                      <Button Name="WideButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Wide}">
+                        <TextBlock Text="{DynamicResource Loc.Wide}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                    </UniformGrid>
+                  </StackPanel>
+                  <StackPanel Spacing="9" Name="SizeFields">
+                    <TextBlock Name="SizeHeading" Classes="label" Text="{DynamicResource Loc.ModuleSize}" />
+                    <UniformGrid Columns="3" Margin="-2,0">
+                      <Button Name="CompactButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Compact}">
+                        <TextBlock Text="{DynamicResource Loc.Compact}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                      <Button Name="StandardButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Standard}">
+                        <TextBlock Text="{DynamicResource Loc.Standard}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                      <Button Name="SpaciousButton" Classes="segment choice" AutomationProperties.Name="{DynamicResource Loc.Spacious}">
+                        <TextBlock Text="{DynamicResource Loc.Spacious}" TextAlignment="Center" TextWrapping="Wrap" />
+                      </Button>
+                    </UniformGrid>
+                  </StackPanel>
+                  <Border Classes="divider" />
+                  <UniformGrid Columns="2" Name="OrderTools" Margin="-2,0">
+                    <Button Name="MoveBeforeButton" Classes="tonal operation" Margin="2,0" AutomationProperties.Name="{DynamicResource Loc.MoveBefore}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <PathIcon Data="{StaticResource Icon.Up}" Width="13" Height="13" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.MoveBefore}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                    <Button Name="MoveAfterButton" Classes="tonal operation" Margin="2,0" AutomationProperties.Name="{DynamicResource Loc.MoveAfter}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <PathIcon Data="{StaticResource Icon.Down}" Width="13" Height="13" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.MoveAfter}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                  </UniformGrid>
+                  <StackPanel Spacing="5">
+                    <Button Name="JoinButton" Classes="menu operation" AutomationProperties.Name="{DynamicResource Loc.GroupWithNext}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                        <PathIcon Data="{StaticResource Icon.Layout}" Classes="small" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.GroupWithNext}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                    <Button Name="SplitButton" Classes="menu operation" AutomationProperties.Name="{DynamicResource Loc.SplitModule}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                        <PathIcon Data="{StaticResource Icon.Layout}" Classes="small" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.SplitModule}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                    <Button Name="HideButton" Classes="menu operation" AutomationProperties.Name="{DynamicResource Loc.HideModule}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
+                        <PathIcon Data="{StaticResource Icon.Close}" Classes="small" />
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.HideModule}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                  </StackPanel>
+                  <StackPanel Name="FreeHints" Spacing="6" IsVisible="False">
+                    <TextBlock Classes="caption" Text="{DynamicResource Loc.FreeGroupHint}" />
+                    <TextBlock Classes="caption" Text="{DynamicResource Loc.FreeHint}" />
+                  </StackPanel>
+                  <StackPanel Name="Transfer" Spacing="9">
+                    <TextBlock Text="{DynamicResource Loc.MoveToPage}" Classes="label" />
+                    <ComboBox Name="Destination" Classes="picker" HorizontalAlignment="Stretch" Background="{DynamicResource SubtleBrush}"
+                              AutomationProperties.Name="{DynamicResource Loc.MoveToPage}" />
+                  </StackPanel>
+                </StackPanel>
+                <Border Classes="divider" Margin="6,0" />
+                <Button Name="ResetLayoutButton" Classes="plain operation" AutomationProperties.Name="{DynamicResource Loc.ResetLayout}">
+                  <TextBlock Text="{DynamicResource Loc.ResetLayout}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+                <TextBlock Name="FootHint" Classes="sideHint caption" Text="{DynamicResource Loc.LayoutSavedHint}" Margin="8,8,8,5" />
+                <TextBlock Name="CanvasHint" Classes="caption" Margin="8,0,8,8" Text="{DynamicResource Loc.LayoutHint}" />
+              </StackPanel>
+              <StackPanel Name="Library" Spacing="6" IsVisible="False">
+                <TextBlock Text="{DynamicResource Loc.LibraryHint}" Classes="caption" Margin="6,0,6,6" />
+                <StackPanel Name="Catalogue" Spacing="4" />
+              </StackPanel>
+              <views:WallpaperPanel Name="WallpaperTools" IsVisible="False" />
+            </Grid>
+          </ScrollViewer>
+          <StackPanel Name="InspectorFooter" Grid.Row="3" Spacing="7">
+            <TextBlock Name="SaveProblem" Text="{Binding StudioError}" IsVisible="{Binding StudioError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Classes="caption" MaxLines="3" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StudioError}" Foreground="{DynamicResource DangerBrush}" Margin="14,0,14,8" AutomationProperties.LiveSetting="Assertive" />
+            <Border Classes="divider" Margin="6,0" />
+            <Grid ColumnDefinitions="2*,3*" ColumnSpacing="4">
+              <Button Name="StudioCancel" Classes="plain" Padding="6,8" HorizontalAlignment="Stretch" Command="{Binding CancelStudioCommand}">
+                <TextBlock Text="{DynamicResource Loc.Cancel}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" />
+              </Button>
+              <Button Name="StudioSave" Classes="primary" Grid.Column="1" Padding="7,8" HorizontalAlignment="Stretch"
+                      Command="{Binding ApplyStudioCommand}" AutomationProperties.Name="{DynamicResource Loc.ApplyCustom}"
+                      ToolTip.Tip="{DynamicResource Loc.ApplyCustom}">
+                <TextBlock Text="{DynamicResource Loc.ApplyCustom}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Canvas>
+    <Canvas Name="FloatLayer" IsHitTestVisible="False" ClipToBounds="True">
+      <Border Name="Ghost" Classes="drag" IsVisible="False">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <PathIcon Name="GhostIcon" Foreground="{DynamicResource OnSoftBrush}" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Name="GhostTitle" Classes="label" Foreground="{DynamicResource OnSoftBrush}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Name="GhostAction" Classes="caption" Foreground="{DynamicResource OnSoftBrush}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Canvas>
+    <Grid Name="ExitOverlay" IsVisible="{Binding ShowUnsaved}" Background="{DynamicResource ScrimBrush}"
+          KeyboardNavigation.TabNavigation="Cycle">
+      <Border Classes="dialog" Classes.shown="{Binding ShowUnsaved}" CornerRadius="26" Background="{DynamicResource SurfaceBrush}"
+              Padding="26" Margin="16" MaxWidth="500" VerticalAlignment="Center">
+        <ScrollViewer Classes="gutter">
+          <StackPanel Spacing="18">
+            <PathIcon Data="{StaticResource Icon.Palette}" Foreground="{DynamicResource PrimaryBrush}" Width="29" Height="29" />
+            <TextBlock Classes="title" Text="{DynamicResource Loc.UnsavedTitle}" TextAlignment="Center" />
+            <TextBlock Classes="body" Text="{DynamicResource Loc.UnsavedBody}" Foreground="{DynamicResource MutedBrush}" TextAlignment="Center" />
+            <WrapPanel HorizontalAlignment="Right" ItemSpacing="7" LineSpacing="8" Margin="0,6,0,0">
+              <Button Name="DiscardButton" Classes="plain" Content="{DynamicResource Loc.DiscardChanges}" Command="{Binding DiscardStudioCommand}" />
+              <Button Name="KeepButton" Classes="tonal" Content="{DynamicResource Loc.KeepEditing}" Command="{Binding KeepEditingCommand}" />
+              <Button Name="SaveExitButton" Classes="primary" Content="{DynamicResource Loc.SaveApply}" Command="{Binding ApplyStudioCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

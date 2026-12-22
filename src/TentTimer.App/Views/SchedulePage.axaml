@@ -1,0 +1,294 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.SchedulePage"
+             x:DataType="vm:IScheduleView">
+  <UserControl.Styles>
+    <Style Selector="Border.hero">
+      <Setter Property="MinHeight" Value="162" />
+      <Setter Property="Padding" Value="28,0,12,0" />
+    </Style>
+    <Style Selector="StackPanel.clockInfo">
+      <Setter Property="Margin" Value="0,15,0,17" />
+    </Style>
+    <Style Selector="TextBlock.clockTime">
+      <Setter Property="FontSize" Value="54" />
+    </Style>
+    <Style Selector="design|ScheduleClock">
+      <Setter Property="Width" Value="250" />
+      <Setter Property="Height" Value="158" />
+    </Style>
+    <Style Selector="Grid.listTools">
+      <Setter Property="Margin" Value="0,14,0,5" />
+    </Style>
+    <Style Selector="ListBox.scheduleList ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="RowPresenter" Background="Transparent" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="10,10,6,10" />
+    </Style>
+    <Style Selector="Border.row:pointerover, ListBoxItem:focus-visible Border.row">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="views|ActionBadge.rowAction">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,22,0" />
+    </Style>
+    <Style Selector="StackPanel.rowTime">
+      <Setter Property="Width" Value="134" />
+      <Setter Property="Margin" Value="0,0,20,0" />
+    </Style>
+    <Style Selector="StackPanel.rowDetails">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+    <Style Selector="StackPanel.rowCommands">
+      <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Button.edit">
+      <Setter Property="Margin" Value="14,0,0,0" />
+    </Style>
+    <Style Selector="UniformGrid.quickGrid">
+      <Setter Property="Columns" Value="4" />
+    </Style>
+    <Style Selector="Button.quick">
+      <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <ContainerQuery Name="PlanArea" Query="max-width:720">
+      <Style Selector="design|ScheduleClock">
+        <Setter Property="Width" Value="196" />
+        <Setter Property="Height" Value="128" />
+      </Style>
+      <Style Selector="StackPanel.rowTime">
+        <Setter Property="Width" Value="110" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+      </Style>
+      <Style Selector="StackPanel.rowCommands">
+        <Setter Property="Spacing" Value="5" />
+      </Style>
+      <Style Selector="Button.edit">
+        <Setter Property="Margin" Value="0" />
+      </Style>
+      <Style Selector="views|ActionBadge.rowAction">
+        <Setter Property="Margin" Value="0,0,12,0" />
+      </Style>
+      <Style Selector="Button.quick">
+        <Setter Property="Padding" Value="14" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PlanArea" Query="max-width:570">
+      <Style Selector="UniformGrid.quickGrid">
+        <Setter Property="Columns" Value="2" />
+      </Style>
+      <Style Selector="Border.hero">
+        <Setter Property="Padding" Value="18,0,6,0" />
+        <Setter Property="MinHeight" Value="130" />
+      </Style>
+      <Style Selector="design|ScheduleClock">
+        <Setter Property="Width" Value="142" />
+        <Setter Property="Height" Value="98" />
+      </Style>
+      <Style Selector="TextBlock.clockTime">
+        <Setter Property="FontSize" Value="40" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PlanArea" Query="max-width:490">
+      <Style Selector="StackPanel.rowTime">
+        <Setter Property="Width" Value="125" />
+      </Style>
+      <Style Selector="StackPanel.rowDetails">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,2,0,4" />
+      </Style>
+      <Style Selector="TextBlock.toolsLabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PlanArea" Query="max-width:395">
+      <Style Selector="StackPanel.rowTime">
+        <Setter Property="Width" Value="96" />
+      </Style>
+      <Style Selector="views|ActionBadge.rowAction">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+      </Style>
+      <Style Selector="StackPanel.rowCommands">
+        <Setter Property="Spacing" Value="0" />
+      </Style>
+      <Style Selector="design|ScheduleClock">
+        <Setter Property="Width" Value="116" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="PlanArea" Query="max-width:335">
+      <Style Selector="design|ScheduleClock, views|ActionBadge.rowAction">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="StackPanel.rowTime">
+        <Setter Property="Width" Value="86" />
+      </Style>
+      <Style Selector="TextBlock.listHeader">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="views|SchedulePage.dense Border.hero">
+      <Setter Property="MinHeight" Value="104" />
+      <Setter Property="Padding" Value="18,0,6,0" />
+    </Style>
+    <Style Selector="views|SchedulePage.dense design|ScheduleClock">
+      <Setter Property="Height" Value="100" />
+      <Setter Property="Width" Value="135" />
+    </Style>
+    <Style Selector="views|SchedulePage.dense TextBlock.clockTime">
+      <Setter Property="FontSize" Value="34" />
+    </Style>
+    <Style Selector="views|SchedulePage.dense StackPanel.clockInfo">
+      <Setter Property="Margin" Value="0,8,0,10" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*" Container.Name="PlanArea" Container.Sizing="Width">
+    <Grid IsVisible="{Binding !IsPastPage}">
+      <Border Name="ClockModule" Classes="hero" Background="{DynamicResource HeroBrush}" CornerRadius="24">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Classes="clockInfo" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Classes="label" Text="{Binding ClockLabel}" Foreground="{DynamicResource OnSoftBrush}" />
+            <TextBlock Name="ClockText" Classes="digits clockTime" Text="{Binding ClockText}"
+                       HorizontalAlignment="Left" Foreground="{DynamicResource HeroInkBrush}" />
+            <TextBlock Text="{Binding ClockDetail}" Foreground="{DynamicResource HeroInkBrush}" TextWrapping="Wrap"
+                       MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ClockDetail}" />
+          </StackPanel>
+          <design:ScheduleClock Grid.Column="1" Time="{Binding ClockTime}" FlowDirection="LeftToRight" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="1" IsVisible="{Binding ShowListTools}">
+      <Grid Name="FilterModule" Classes="listTools" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Classes="section listHeader" Text="{DynamicResource Loc.Schedules}" IsVisible="{Binding !IsPastPage}" />
+        <TextBlock Name="HistoryLabel" Classes="section listHeader" Text="{DynamicResource Loc.History}" IsVisible="False" />
+        <Grid Name="ClearHistoryArea" Grid.Column="1" IsVisible="{Binding CanClearHistory}">
+          <Button Name="ClearHistoryButton" Classes="plain remove" Command="{Binding ClearPastCommand}"
+                  IsEnabled="{Binding CanClearHistory}" ToolTip.Tip="{DynamicResource Loc.ClearPast}"
+                  AutomationProperties.Name="{DynamicResource Loc.ClearPast}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+              <PathIcon Classes="small" Data="{StaticResource Icon.Delete}" />
+              <TextBlock Name="ClearLabel" Grid.Column="1" Classes="toolsLabel" Text="{DynamicResource Loc.ClearPast}" TextWrapping="Wrap" />
+            </Grid>
+          </Button>
+        </Grid>
+        <Border Grid.Column="2" CornerRadius="24" Background="{DynamicResource SubtleBrush}" VerticalAlignment="Center">
+          <ComboBox Classes="picker" Name="ActionFilter" ItemsSource="{Binding ActionFilters}" MaxWidth="210"
+                    SelectedItem="{Binding SelectedActionFilter, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.Action}">
+            <ComboBox.SelectionBoxItemTemplate>
+              <DataTemplate x:DataType="vm:FilterOption">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="5,0,2,0">
+                  <PathIcon Classes="small" Data="{StaticResource Icon.Filter}" />
+                  <TextBlock Text="{Binding Label}" FontSize="13" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.SelectionBoxItemTemplate>
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FilterOption">
+                <TextBlock Text="{Binding Label}" MinWidth="100" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Grid Name="ScheduleModule" Grid.Row="2">
+      <ListBox Name="ScheduleList" Classes="scheduleList" ItemsSource="{Binding Rows}" IsVisible="{Binding !IsEmpty}"
+               ScrollViewer.AllowAutoHide="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+               Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="{DynamicResource Loc.Schedules}">
+        <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:EntryRow">
+              <Border Classes="row" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,1,0,0"
+                      ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding Summary}">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="70">
+                  <views:ActionBadge Grid.Column="0" Classes="rowAction" DataContext="{Binding Style}" />
+                  <StackPanel Grid.Column="1" Classes="rowTime" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="digits" Text="{Binding TimeText}" FontSize="27" HorizontalAlignment="Left" />
+                    <TextBlock Classes="caption" Text="{Binding RepeatLabel}" />
+                  </StackPanel>
+                  <StackPanel Classes="rowDetails" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="{Binding Name}" FontSize="16" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption" Text="{Binding Description}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="3" Classes="rowCommands" Orientation="Horizontal"
+                              HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Classes="switch" Classes.on="{Binding IsUpcoming}" IsVisible="{Binding CanToggle}"
+                            AutomationProperties.Name="{Binding ToggleLabel}" ToolTip.Tip="{Binding ToggleLabel}"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}" />
+                    <Button Classes="icon edit" IsVisible="{Binding CanEdit}" ToolTip.Tip="{DynamicResource Loc.Edit}"
+                            AutomationProperties.Name="{DynamicResource Loc.Edit}"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).EditCommand}" CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource Icon.Edit}" Width="19" Height="19" />
+                    </Button>
+                    <Button Classes="icon remove" ToolTip.Tip="{DynamicResource Loc.Delete}"
+                            AutomationProperties.Name="{DynamicResource Loc.Delete}"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource Icon.Delete}" Width="18" Height="20" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <ScrollViewer Classes="gutter" Name="EmptyQuickActions" IsVisible="{Binding ShowQuickCreate}" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="8" Margin="2,22,2,18">
+          <TextBlock Classes="section" Text="{DynamicResource Loc.QuickCreate}" />
+          <TextBlock Classes="body" Foreground="{DynamicResource MutedBrush}" Text="{Binding EmptyText}" />
+          <ItemsControl Name="QuickChoices" ItemsSource="{Binding Actions}" Margin="-5,10,-5,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Classes="quickGrid" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ActionStyle">
+                <Button Classes="tile quick" Margin="5" HorizontalContentAlignment="Stretch"
+                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).NewScheduleCommand}"
+                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Label}">
+                  <Grid RowDefinitions="Auto,Auto" RowSpacing="17">
+                    <views:ActionBadge Width="50" Height="50" HorizontalAlignment="Left" />
+                    <PathIcon Data="{StaticResource Icon.Add}" Classes="small" HorizontalAlignment="Right"
+                              Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Top" Margin="0,4" />
+                    <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="16" FontWeight="Medium" TextWrapping="Wrap" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <StackPanel Name="EmptyArea" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+        <Grid IsVisible="{Binding !ShowQuickCreate}">
+          <StackPanel Name="EmptySchedules" HorizontalAlignment="Center" Spacing="15">
+            <PathIcon Data="{StaticResource Icon.History}" Width="36" Height="36" Foreground="{DynamicResource MutedBrush}" />
+            <TextBlock Classes="body" Text="{Binding EmptyText}" Foreground="{DynamicResource MutedBrush}" TextAlignment="Center" />
+            <Button Classes="tonal" Content="{DynamicResource Loc.ClearFilters}" Command="{Binding ClearFiltersCommand}"
+                    HorizontalAlignment="Center" IsVisible="{Binding IsFiltered}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

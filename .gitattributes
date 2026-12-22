@@ -1,0 +1,32 @@
+# Normalize the repository and PowerShell 7 scripts on every platform.
+* text=auto eol=lf
+*.cs text diff=csharp
+*.csproj text
+*.props text
+*.targets text
+*.slnx text
+*.axaml text
+*.config text
+*.xml text
+*.ps1 text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.json text
+*.yml text
+*.yaml text
+*.md text
+*.txt text
+*.svg text
+LICENSE text
+NOTICE text
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+
+# Preserve vendor notices byte-for-byte, including any original CRLF.
+third_party/licenses/** -text
+**/packages.lock.json linguist-generated=true
+third_party/** linguist-vendored=true

@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.UpdatePanel"
+             x:DataType="vm:MainViewModel">
+  <StackPanel Spacing="10">
+    <TextBlock Classes="section" Foreground="{DynamicResource OnSoftBrush}" Text="{DynamicResource Loc.Updates}" />
+    <Grid MinHeight="48" ColumnDefinitions="*,Auto" ColumnSpacing="18">
+      <StackPanel VerticalAlignment="Center" Spacing="6">
+        <TextBlock Classes="label" Text="{DynamicResource Loc.AutoUpdate}" />
+      </StackPanel>
+      <ToggleButton Grid.Column="1" Name="SettingCheckForUpdatesSwitch" Classes="switch"
+                    IsChecked="{Binding SettingCheckForUpdates, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.AutoUpdate}" />
+    </Grid>
+    <TextBlock Classes="caption" Text="{Binding Updater.Status}" IsVisible="{Binding Updater.HasStatus}" AutomationProperties.LiveSetting="Polite" />
+    <WrapPanel ItemSpacing="10" LineSpacing="8">
+      <Button Classes="tonal" Content="{DynamicResource Loc.CheckNow}" Command="{Binding CheckForUpdatesCommand}" />
+      <Button Classes="primary" Content="{DynamicResource Loc.UpdateNow}" Command="{Binding RestartToUpdateCommand}"
+              IsVisible="{Binding Updater.IsUpdateReady}" />
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

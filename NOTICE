@@ -1,0 +1,54 @@
+TentTimer
+=========
+
+Copyright (c) 2026 FordGantt (TentTimer modifications)
+Copyright (c) 2026 Ugur Parmak (NapPilot)
+
+TentTimer is an independent derivative of NapPilot by Ugur Parmak.
+Original project: https://github.com/ugurpm/NapPilot
+Source baseline: https://github.com/ugurpm/NapPilot/tree/5f21ed7d91e6f5be7c2ba12ae46b23aaf9de0c21
+
+TentTimer 的程序代码沿用 MIT 许可证。原项目的版权声明和许可条款
+保留在 LICENSE 中，发行包内为 LICENSE.txt。分发程序副本或其中的
+实质部分时，请一并保留许可和版权声明。
+
+The source code is distributed under the MIT license. Keep the original
+copyright and permission notices with copies or substantial portions of
+the software. The full text is in LICENSE (LICENSE.txt in binary packages).
+
+Application artwork / 应用图稿
+----------------------------
+
+应用图标的角色图稿由 FordGantt 使用 ChatGPT 对话模式生成，衍生
+尺寸和界面截图也会展示该图稿。代码的 MIT 许可不授予第三方角色、
+图案、名称或商标的权利。相关权利归各自权利人。使用这些素材不表示
+权利人授权、认可或参与本项目。使用或再分发前请自行核实所需的许可。
+
+FordGantt used ChatGPT in chat mode to generate the character artwork for
+the application icon. Its variants and screenshots feature the same art.
+The MIT license for the code does not grant rights to third-party
+characters, designs, names or trademarks.
+Those rights remain with their respective holders. No affiliation,
+endorsement or permission from those holders is implied. Verify the rights
+needed for your use or redistribution of these assets.
+
+Dependencies / 第三方组件
+------------------------
+
+第三方组件、字体和 Windows 运行时按各自条款分发。运行或再分发自包含
+版本前，请查阅 third_party/README.md 及其中列出的许可证和声明。
+如不接受适用条款，请勿使用或再分发相关组件。
+
+Third-party components, fonts and Windows runtime files are subject to
+their own terms. Before using or redistributing a self-contained package,
+review third_party/README.md and the applicable licenses and notices it
+identifies. Do not use or redistribute components whose terms you do not
+accept.
+
+Inter 3.019
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+SIL Open Font License 1.1. See third_party/licenses/Inter-OFL.txt.
+
+Roboto Light 2.137
+Copyright 2011 Google Inc. All Rights Reserved.
+Apache License 2.0. See third_party/licenses/Roboto-Apache-2.0.txt.

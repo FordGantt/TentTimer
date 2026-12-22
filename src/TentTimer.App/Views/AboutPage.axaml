@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             x:Class="TentTimer.App.Views.AboutPage"
+             x:DataType="vm:MainViewModel">
+  <ScrollViewer Classes="gutter" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="26" Margin="2,2,12,32">
+      <Border Name="VersionRow" Background="{DynamicResource HeroBrush}" CornerRadius="{StaticResource PanelRadius}" Padding="{StaticResource SectionInset}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
+          <Image Source="/Assets/tenttimer.png" RenderOptions.BitmapInterpolationMode="HighQuality" Width="72" Height="72" />
+          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            <TextBlock Classes="title" Text="TentTimer" Foreground="{DynamicResource HeroInkBrush}" />
+            <TextBlock Classes="body" Text="{Binding Version}" Foreground="{DynamicResource OnSoftBrush}" />
+            <TextBlock Classes="body" Text="{Binding Author}" TextWrapping="Wrap" Foreground="{DynamicResource OnSoftBrush}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <views:UsageGuide Name="GuideRow" />
+      <views:UpdatePanel Name="AboutUpdates" Margin="14,0" />
+      <Border Classes="divider" />
+      <StackPanel Spacing="8">
+        <Button Name="WebsiteRow" Classes="menu" Command="{Binding OpenAttributionCommand}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{DynamicResource Loc.Attribution}" Classes="label" Foreground="{DynamicResource InkBrush}" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.Open}" Classes="small" />
+          </Grid>
+        </Button>
+        <Border Classes="divider" />
+        <Button Name="FeedbackRow" Classes="menu" Command="{Binding ReportBugCommand}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{DynamicResource Loc.ReportBug}" Classes="label" Foreground="{DynamicResource InkBrush}" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.Open}" Classes="small" />
+          </Grid>
+        </Button>
+        <Border Classes="divider" />
+        <StackPanel Name="DataRow" Spacing="8">
+          <Button Classes="menu" Command="{Binding OpenDataFolderCommand}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{DynamicResource Loc.OpenData}" Classes="label" Foreground="{DynamicResource InkBrush}" />
+              <PathIcon Grid.Column="1" Data="{StaticResource Icon.Folder}" Classes="small" />
+            </Grid>
+          </Button>
+          <SelectableTextBlock Classes="caption" Text="{Binding DataDirectory}" Margin="14,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource MutedBrush}" FontSize="{StaticResource SmallSize}" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Classes="caption" Name="ProductCredit" Text="{Binding Copyright}" TextWrapping="Wrap" Margin="14,0" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

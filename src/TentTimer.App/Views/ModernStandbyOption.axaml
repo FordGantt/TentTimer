@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             x:Class="TentTimer.App.Views.ModernStandbyOption"
+             x:DataType="vm:MainViewModel">
+  <Grid Classes="settingRow" ColumnDefinitions="*,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="6">
+    <TextBlock Classes="label" TextWrapping="Wrap" Text="{DynamicResource Loc.ModernStandby}" />
+    <ToggleButton Grid.Column="1" Name="ModernStandbySwitch" AutomationProperties.AutomationId="ModernStandbySwitch"
+                  VerticalAlignment="Center" Classes="switch"
+                  IsChecked="{Binding SettingModernStandby, Mode=TwoWay}"
+                  AutomationProperties.Name="{DynamicResource Loc.ModernStandby}"
+                  AutomationProperties.HelpText="{Binding ModernStandbyExplanation}" />
+    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="caption" TextWrapping="Wrap"
+               Text="{Binding ModernStandbyExplanation}" />
+  </Grid>
+</UserControl>

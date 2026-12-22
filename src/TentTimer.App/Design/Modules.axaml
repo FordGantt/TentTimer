@@ -1,0 +1,59 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Border.module">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="20" />
+  </Style>
+  <Style Selector="Border.module.joined">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    <Setter Property="Padding" Value="5" />
+  </Style>
+  <Style Selector="Border.moduleChild.joined">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="15" />
+  </Style>
+  <Style Selector="Border.moduleChild.floating, Border.moduleChild.arrange">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.moduleChild.floating:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongOutlineBrush}" />
+  </Style>
+  <Style Selector="Border.moduleChild.arrange">
+    <Setter Property="Cursor" Value="SizeAll" />
+  </Style>
+  <Style Selector="Border.moduleChild.arrange.joined">
+    <Setter Property="CornerRadius" Value="15" />
+  </Style>
+  <Style Selector="Border.moduleChild.arrange:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource StrongOutlineBrush}" />
+  </Style>
+  <Style Selector="Border.moduleChild.arrange:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+  </Style>
+  <Style Selector="Border.moduleChild.arrange.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.resizeHandle PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+  </Style>
+  <Style Selector="Border.moduleChild.moving">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Border.moduleChild.drop">
+    <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+  </Style>
+  <Style Selector="Border.resizeHandle">
+    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Margin" Value="3" />
+    <Setter Property="Cursor" Value="BottomRightCorner" />
+  </Style>
+</Styles>

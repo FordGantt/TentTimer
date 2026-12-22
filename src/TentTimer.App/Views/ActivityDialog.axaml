@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="TentTimer.App.Views.ActivityDialog" Classes="modal"
+        Title="TentTimer"
+        Width="460" MaxHeight="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowActivated="True"
+        WindowDecorations="None" TransparencyLevelHint="Transparent"
+        Background="Transparent" FlowDirection="{DynamicResource UiFlow}">
+  <Border CornerRadius="26" Background="{DynamicResource SurfaceBrush}"
+          BorderThickness="1" BorderBrush="{DynamicResource OutlineBrush}" Padding="24">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Name="DragArea" Orientation="Horizontal" Spacing="12" Background="Transparent">
+          <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource PrimarySoftBrush}">
+            <PathIcon Width="24" Height="24" Data="{DynamicResource Icon.Clock}"
+                      Foreground="{DynamicResource PrimaryBrush}" />
+          </Border>
+          <TextBlock Classes="body" Text="TentTimer" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Name="DismissButton" Grid.Column="1" Classes="icon" IsCancel="True"
+                AutomationProperties.Name="{DynamicResource Loc.Close}" ToolTip.Tip="{DynamicResource Loc.Close}">
+          <PathIcon Data="{DynamicResource Icon.Close}" Width="20" Height="20" />
+        </Button>
+      </Grid>
+
+      <!-- Long schedule names must never push the time limit or the actions out of view. -->
+      <ScrollViewer Name="Details" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="8">
+          <TextBlock Name="Heading" Classes="title" TextWrapping="Wrap" />
+          <TextBlock Name="SimulationNotice" Classes="caption" Foreground="{DynamicResource WarningBrush}"
+                     Text="{DynamicResource Loc.DryOn}" IsVisible="False" />
+          <TextBlock Name="Message" Classes="body" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <StackPanel Grid.Row="2" Spacing="16">
+        <StackPanel Spacing="8">
+          <TextBlock Name="Countdown" Classes="caption" TextWrapping="Wrap" />
+          <ProgressBar Name="TimeLeft" Minimum="0" Height="4" MinHeight="4" CornerRadius="2"
+                       Background="{DynamicResource PrimarySoftBrush}" Foreground="{DynamicResource PrimaryBrush}" />
+        </StackPanel>
+        <StackPanel Name="ActionPage" Spacing="8">
+          <Button Name="PostponeButton" Classes="primary" Content="{DynamicResource Loc.Postpone}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Name="CancelTodayButton" Classes="plain" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalAlignment="Stretch">
+              <TextBlock Text="{DynamicResource Loc.CancelToday}" TextAlignment="Center" TextWrapping="Wrap" />
+            </Button>
+            <Button Name="ProceedButton" Classes="danger" Grid.Column="1" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" VerticalAlignment="Stretch">
+              <TextBlock Name="ProceedLabel" TextAlignment="Center" TextWrapping="Wrap" />
+            </Button>
+          </Grid>
+        </StackPanel>
+        <StackPanel Name="DurationPage" Spacing="8" IsVisible="False">
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Button Name="TenMinutesButton" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Name="ThirtyMinutesButton" Classes="tonal" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button Name="OneHourButton" Classes="tonal" Grid.Column="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+          </Grid>
+          <Button Name="BackButton" Classes="plain" Content="{DynamicResource Loc.Back}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

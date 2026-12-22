@@ -1,0 +1,200 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:views="using:TentTimer.App.Views"
+             xmlns:core="using:TentTimer.Core"
+             xmlns:design="using:TentTimer.App.Design"
+             x:Class="TentTimer.App.Views.ScheduleEditor"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox#ActionChoices ListBoxItem">
+      <Setter Property="Padding" Value="3,8" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="2" CornerRadius="16" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Name="ChoicePresenter" Background="Transparent" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox#ActionChoices ListBoxItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SearchBrush}" />
+    </Style>
+    <Style Selector="ListBox#ActionChoices ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Padding" Value="10,5" />
+    </Style>
+    <Style Selector="Border.fieldGroup">
+      <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+    </Style>
+    <Style Selector="Border.freeField > StackPanel">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Margin="24,18,18,12" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <TextBlock Name="EditorHeading" Classes="title" Text="{Binding EditorTitle}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9">
+        <TextBlock Classes="caption" Text="{Binding ActiveLabel}" VerticalAlignment="Center" MaxWidth="88" />
+        <ToggleButton Name="EnabledSwitch" Classes="switch" IsChecked="{Binding IsActive, Mode=TwoWay}"
+                      ToolTip.Tip="{Binding ActiveLabel}" AutomationProperties.Name="{Binding ActiveLabel}" />
+      </StackPanel>
+      <Button Grid.Column="2" Name="CloseEditor" Classes="icon" Command="{Binding CancelEditCommand}"
+              AutomationProperties.Name="{DynamicResource Loc.Close}" ToolTip.Tip="{DynamicResource Loc.Close}">
+        <PathIcon Data="{StaticResource Icon.Close}" Classes="small" />
+      </Button>
+    </Grid>
+
+    <ScrollViewer Classes="gutter" Grid.Row="1" Name="EditorScroll" VerticalScrollBarVisibility="Auto" BringIntoViewOnFocusChange="True">
+      <StackPanel Margin="24,2,24,16">
+        <Button Name="ShowAllFieldsButton" Classes="tonal" IsVisible="False" Margin="0,0,0,12"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Loc.ShowAllFields}">
+          <TextBlock Text="{DynamicResource Loc.ShowAllFields}" TextWrapping="Wrap" TextAlignment="Center" />
+        </Button>
+        <views:FieldCanvas Name="Fields" Spacing="16">
+          <StackPanel Name="ActionRow" Spacing="9">
+            <ListBox Name="ActionChoices" ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction, Mode=TwoWay}"
+                     Padding="0" Margin="-4,0" BorderThickness="0" Background="Transparent" SelectionMode="AlwaysSelected"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     AutomationProperties.Name="{DynamicResource Loc.Action}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ActionStyle">
+                  <StackPanel Spacing="5" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}">
+                    <views:ActionBadge Width="40" Height="40" />
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" TextAlignment="Center" FontSize="13" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Border Name="WakeEditorAlert" IsVisible="{Binding ShowWakeWarning}" Background="{DynamicResource WarningSoftBrush}"
+                    CornerRadius="{StaticResource FieldRadius}" Padding="14,10">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <PathIcon Classes="small" Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource WarningBrush}" />
+                <TextBlock Grid.Column="1" Text="{Binding WakeMessage}" Classes="caption" Foreground="{DynamicResource WarningBrush}" />
+              </Grid>
+            </Border>
+            <StackPanel Name="PresetField" Spacing="5" IsVisible="{Binding IsWakeAction}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Button Name="WakePresetButton" Classes="tonal" Command="{Binding SelectWakePresetCommand}"
+                        AutomationProperties.Name="{DynamicResource Loc.Adv.Presets}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Data="{StaticResource Icon.Play}" Classes="small" />
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Loc.Adv.Presets}" TextWrapping="Wrap" />
+                  </Grid>
+                </Button>
+                <Button Grid.Column="1" Name="EditorWakeHelp" AutomationProperties.AutomationId="EditorWakeHelp"
+                        Classes="icon" Command="{Binding ShowWakeInfoCommand}"
+                        AutomationProperties.Name="{DynamicResource Loc.WakeTimers}" ToolTip.Tip="{DynamicResource Loc.WakeInfo}">
+                  <PathIcon Data="{StaticResource Icon.Info}" />
+                </Button>
+              </Grid>
+              <TextBlock Name="PresetSummary" Classes="caption" Text="{Binding PresetCaption}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+          <TextBox Name="ScheduleName" Classes="field" Text="{Binding Name, Mode=TwoWay}"
+                   PlaceholderText="{DynamicResource Loc.Name}" AutomationProperties.Name="{DynamicResource Loc.Name}" />
+          <StackPanel Name="TimeRow" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="label" Text="{DynamicResource Loc.Time}" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="{DynamicResource Loc.Time24}" />
+            </Grid>
+            <views:TimeInput Name="TimeField" Value="{Binding Time, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel Name="QuickRow" Spacing="6">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+              <TextBlock Classes="caption" MinWidth="32" Text="{DynamicResource Loc.In}" VerticalAlignment="Center" />
+              <WrapPanel Grid.Column="1" ItemSpacing="5" LineSpacing="5">
+                <Button Classes="chip" Content="{Binding In5}" Command="{Binding InCommand}" CommandParameter="5" />
+                <Button Classes="chip" Content="{Binding In15}" Command="{Binding InCommand}" CommandParameter="15" />
+                <Button Classes="chip" Content="{Binding In30}" Command="{Binding InCommand}" CommandParameter="30" />
+                <Button Classes="chip" Content="{Binding In60}" Command="{Binding InCommand}" CommandParameter="60" />
+                <Button Classes="chip" Content="{Binding In120}" Command="{Binding InCommand}" CommandParameter="120" />
+              </WrapPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+              <TextBlock Classes="caption" MinWidth="32" Text="{DynamicResource Loc.At}" VerticalAlignment="Center" />
+              <WrapPanel Grid.Column="1" ItemSpacing="5" LineSpacing="5">
+                <Button Classes="chip" Content="07:00" Command="{Binding AtCommand}" CommandParameter="07:00" />
+                <Button Classes="chip" Content="08:00" Command="{Binding AtCommand}" CommandParameter="08:00" />
+                <Button Classes="chip" Content="18:00" Command="{Binding AtCommand}" CommandParameter="18:00" />
+                <Button Classes="chip" Content="22:00" Command="{Binding AtCommand}" CommandParameter="22:00" />
+                <Button Classes="chip" Content="23:30" Command="{Binding AtCommand}" CommandParameter="23:30" />
+              </WrapPanel>
+            </Grid>
+          </StackPanel>
+          <StackPanel Name="PeriodRow" Spacing="10">
+            <TextBlock Classes="label" Text="{DynamicResource Loc.When}" />
+            <Border CornerRadius="24" Background="{DynamicResource SubtleBrush}" Padding="3">
+              <UniformGrid Columns="2">
+                <Button Classes="segment" Classes.selected="{Binding IsRepeat}" Command="{Binding PickPeriodCommand}"
+                        Name="RepeatButton" CommandParameter="repeat" ToolTip.Tip="{DynamicResource Loc.Repeat}">
+                  <TextBlock Text="{DynamicResource Loc.RepeatShort}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+                <Button Classes="segment" Classes.selected="{Binding IsOnce}" Command="{Binding PickPeriodCommand}"
+                        Name="OnceButton" CommandParameter="once" ToolTip.Tip="{DynamicResource Loc.Once}">
+                  <TextBlock Text="{DynamicResource Loc.OnceShort}" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+              </UniformGrid>
+            </Border>
+            <StackPanel Spacing="9" IsVisible="{Binding IsRepeat}">
+              <ItemsControl ItemsSource="{Binding Days}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DayOption">
+                    <ToggleButton Classes="day" Width="NaN" MaxWidth="40" HorizontalAlignment="Stretch"
+                                  Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                  ToolTip.Tip="{Binding FullName}" AutomationProperties.Name="{Binding FullName}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <WrapPanel ItemSpacing="6" LineSpacing="6" HorizontalAlignment="Center">
+                <Button Classes="chip" Content="{DynamicResource Loc.EveryDay}" Command="{Binding PickDaysCommand}" CommandParameter="all" />
+                <Button Classes="chip" Content="{DynamicResource Loc.Weekdays}" Command="{Binding PickDaysCommand}" CommandParameter="weekdays" />
+                <Button Classes="chip" Content="{DynamicResource Loc.Weekends}" Command="{Binding PickDaysCommand}" CommandParameter="weekends" />
+                <Button Classes="chip" Content="{DynamicResource Loc.Clear}" Command="{Binding PickDaysCommand}" CommandParameter="none" />
+              </WrapPanel>
+            </StackPanel>
+            <CalendarDatePicker Name="DatePicker" Classes="field" SelectedDate="{Binding Date, Mode=TwoWay}"
+                                IsVisible="{Binding IsOnce}" HorizontalAlignment="Stretch" SelectedDateFormat="Custom"
+                                CustomDateFormatString="{Binding ShortDateFormat}" FirstDayOfWeek="{Binding WeekStart}"
+                                PlaceholderText="{DynamicResource Loc.PickDate}" AutomationProperties.Name="{DynamicResource Loc.When}" />
+          </StackPanel>
+        </views:FieldCanvas>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Spacing="12" Margin="24,0,24,20">
+      <Border Classes="divider" />
+      <ScrollViewer MaxHeight="86">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="body" Text="{Binding Preview}" Foreground="{DynamicResource OnSoftBrush}"
+                     IsVisible="{Binding !HasError}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="body" Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}"
+                     IsVisible="{Binding HasError}" AutomationProperties.LiveSetting="Assertive" />
+        </StackPanel>
+      </ScrollViewer>
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" HorizontalAlignment="Right">
+        <Button Name="CancelEditor" Classes="plain" Command="{Binding CancelEditCommand}" Content="{DynamicResource Loc.Cancel}" />
+        <Button Grid.Column="1" Classes="primary" Name="SaveButton" Command="{Binding SaveCommand}">
+          <TextBlock Text="{Binding SaveLabel}" TextAlignment="Center" TextWrapping="Wrap" />
+        </Button>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

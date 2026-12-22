@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TentTimer.App.ViewModels"
+             xmlns:custom="using:TentTimer.App.Personalization"
+             x:Class="TentTimer.App.Views.WallpaperPanel"
+             x:DataType="vm:MainViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.base">
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="Padding" Value="3,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.base.selected">
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.base TextBlock">
+      <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.reading">
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+      <Setter Property="FontSize" Value="{StaticResource SmallSize}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FlowDirection" Value="LeftToRight" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Slider">
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="SmallChange" Value="1" />
+      <Setter Property="LargeChange" Value="5" />
+      <Setter Property="TickFrequency" Value="1" />
+      <Setter Property="IsSnapToTickEnabled" Value="True" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="StackPanel#ImageControls:disabled">
+      <Setter Property="Opacity" Value="0.56" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="8" Margin="4,3,4,0">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="label" Text="{DynamicResource Loc.ColorMode}" />
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+        <Button Classes="segment base" Name="BaseSystem" AutomationProperties.Name="{DynamicResource Loc.ThemeSystem}">
+          <StackPanel Spacing="6">
+            <PathIcon Data="{StaticResource Icon.System}" />
+            <TextBlock Text="{DynamicResource Loc.ThemeSystem}" />
+          </StackPanel>
+        </Button>
+        <Button Classes="segment base" Name="BaseLight" Grid.Column="1" AutomationProperties.Name="{DynamicResource Loc.ThemeLight}">
+          <StackPanel Spacing="6">
+            <PathIcon Data="{StaticResource Icon.Wake}" />
+            <TextBlock Text="{DynamicResource Loc.ThemeLight}" />
+          </StackPanel>
+        </Button>
+        <Button Classes="segment base" Name="BaseDark" Grid.Column="2" AutomationProperties.Name="{DynamicResource Loc.ThemeDark}">
+          <StackPanel Spacing="6">
+            <PathIcon Data="{StaticResource Icon.Sleep}" />
+            <TextBlock Text="{DynamicResource Loc.ThemeDark}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+
+    <Border Classes="divider" />
+    <StackPanel Spacing="8">
+      <Grid Name="ImageFile" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="False">
+        <Border Width="36" Height="36" CornerRadius="12" Background="{DynamicResource SubtleBrush}">
+          <PathIcon Data="{StaticResource Icon.Image}" Foreground="{DynamicResource OnSoftBrush}" />
+        </Border>
+        <TextBlock Name="ImageName" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   MaxLines="1" FlowDirection="LeftToRight" />
+        <Button Name="RemoveWallpaper" Classes="icon remove" Grid.Column="2"
+                ToolTip.Tip="{DynamicResource Loc.RemoveImage}" AutomationProperties.Name="{DynamicResource Loc.RemoveImage}">
+          <PathIcon Data="{StaticResource Icon.Delete}" Width="18" Height="18" />
+        </Button>
+      </Grid>
+      <Border Name="MissingImage" Padding="12,10" Background="{DynamicResource WarningSoftBrush}"
+              CornerRadius="{StaticResource FieldRadius}" IsVisible="False">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+          <PathIcon Classes="small" VerticalAlignment="Top" Margin="0,2,0,0"
+                    Data="{StaticResource Icon.Warning}" Foreground="{DynamicResource WarningBrush}" />
+          <TextBlock Grid.Column="1" Classes="caption" Foreground="{DynamicResource WarningBrush}"
+                     Text="{DynamicResource Loc.ImageMissing}" AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+      </Border>
+      <Button Name="ChooseWallpaper" Classes="tonal" ToolTip.Tip="{DynamicResource Loc.ImageHelp}" Padding="13,10" HorizontalAlignment="Stretch">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+          <PathIcon Data="{StaticResource Icon.Folder}" Classes="small" />
+          <TextBlock Name="ChooseLabel" Grid.Column="1" Text="{DynamicResource Loc.ChooseImage}" TextWrapping="Wrap" />
+          <TextBlock Name="ReplaceLabel" Grid.Column="1" Text="{DynamicResource Loc.ReplaceImage}" TextWrapping="Wrap" IsVisible="False" />
+        </Grid>
+      </Button>
+      <TextBlock Name="PickerError" Classes="caption" IsVisible="False" Foreground="{DynamicResource DangerBrush}"
+                 AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+
+    <StackPanel Name="ImageControls" Spacing="5" IsEnabled="False">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="label" Text="{DynamicResource Loc.WallpaperMode}" />
+        <ComboBox Name="FitChoice" Classes="picker" Background="{DynamicResource SubtleBrush}"
+                  AutomationProperties.Name="{DynamicResource Loc.WallpaperMode}">
+          <ComboBoxItem Tag="{x:Static custom:WallpaperFit.Fill}" Content="{DynamicResource Loc.FitFill}" />
+          <ComboBoxItem Tag="{x:Static custom:WallpaperFit.Fit}" Content="{DynamicResource Loc.FitFit}" />
+          <ComboBoxItem Tag="{x:Static custom:WallpaperFit.Stretch}" Content="{DynamicResource Loc.FitStretch}" />
+          <ComboBoxItem Tag="{x:Static custom:WallpaperFit.Center}" Content="{DynamicResource Loc.FitCenter}" />
+          <ComboBoxItem Tag="{x:Static custom:WallpaperFit.Tile}" Content="{DynamicResource Loc.FitTile}" />
+        </ComboBox>
+      </StackPanel>
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource Loc.Opacity}" />
+          <TextBlock Name="OpacityValue" Grid.Column="1" Classes="reading" />
+        </Grid>
+        <Slider Name="OpacitySlider" Maximum="100" AutomationProperties.Name="{DynamicResource Loc.Opacity}" />
+      </StackPanel>
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource Loc.Blur}" />
+          <TextBlock Name="BlurValue" Grid.Column="1" Classes="reading" />
+        </Grid>
+        <Slider Name="BlurSlider" Maximum="32" AutomationProperties.Name="{DynamicResource Loc.Blur}" />
+      </StackPanel>
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource Loc.Overlay}" />
+          <TextBlock Name="OverlayValue" Grid.Column="1" Classes="reading" />
+        </Grid>
+        <Slider Name="OverlaySlider" Maximum="100" AutomationProperties.Name="{DynamicResource Loc.Overlay}" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock Classes="caption" IsVisible="{Binding !#ImageFile.IsVisible}" Text="{DynamicResource Loc.ImageHelp}" />
+  </StackPanel>
+</UserControl>
