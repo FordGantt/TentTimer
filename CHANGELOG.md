@@ -1,6 +1,6 @@
 # 更新记录
 
-## v1.0.0 · 发布准备中
+## [v1.0.0](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0) · 首个独立发行版
 
 TentTimer 的首个独立版本，由 FordGantt 维护，主要面向 Windows 11 x64。原项目来源和授权见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
 
@@ -23,7 +23,7 @@ TentTimer 的首个独立版本，由 FordGantt 维护，主要面向 Windows 11
 - 更新产品名称、版本信息和多语言界面，提供明暗主题、自定义壁纸及可拖动、缩放和组合的页面模块。
 - 新建和编辑计划时，点击面板外部、按 `Esc` 或点关闭、取消均通过同一退出流程处理未保存的更改。
 - 便携包顶层只保留 `TentTimer.exe` 和 `Resources`。更新器与运行依赖放在资源目录内。
-- 反馈问题和稳定版更新统一指向 `FordGantt/TentTimer`，项目主页暂不开放。保留离线许可说明。
+- 「关于」提供项目主页、问题反馈和离线许可说明。便携版和安装版从 `FordGantt/TentTimer` 的稳定版发布中检查更新。
 - 提供 Windows x64 便携包、安装包、更新清单、完整更新包及 SHA-256 校验文件。使用默认数据目录的旧版用户请先阅读[迁移与备份说明](docs/installation.md)。
 
 ### 已知限制

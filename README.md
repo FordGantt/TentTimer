@@ -20,6 +20,8 @@
 
 ## 第一次使用
 
+**Windows 11 x64**　[下载便携版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Windows-x64.zip) · [下载安装版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Setup-x64.exe) · [校验文件](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/SHA256SUMS.txt) · [版本说明](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0)
+
 1. **选择一份程序。** 目标系统为 Windows 11 x64。便携版需完整解压，将 `TentTimer.exe` 和 `Resources` 放在一起，双击顶层 `TentTimer.exe`。安装版从开始菜单启动。两者都带有 .NET 运行时。已有计划的用户请先查看[备份与迁移](docs/installation.md)。
 2. **先试一条暂停的计划。** 点「新建计划」，关闭右上角「已启用」，选「唤醒」，设为工作日 08:00。保存后从列表中编辑，检查星期、时间和下一次执行日期。
 3. **确认电源条件后再启用。** 进入「设置 → 电源设置」查看唤醒计时器。需要后台核查和备用计时器时，请让程序留在托盘中。
@@ -27,9 +29,9 @@
 > [!IMPORTANT]
 > 新安装的正式版默认会执行真实电源操作。试用关机、重启或睡眠前请先开启「模拟模式」。模拟模式仍会登记计划，已启用的唤醒计划仍可能唤醒电脑。只看界面时请保持计划暂停。
 
-「关于 → 反馈问题」已指向 `FordGantt/TentTimer` 的 GitHub 问题表单。项目公开并启用 Issues 后即可提交。「项目主页」暂未开放。便携版和安装版都从该项目的正式发布中检查更新，可在「设置」或「关于」管理自动下载。
+「关于」里的[项目主页](https://github.com/FordGantt/TentTimer)和[反馈问题](https://github.com/FordGantt/TentTimer/issues/new?template=bug_report.yml)分别打开 GitHub 仓库和缺陷表单。提交前请移除私人信息。便携版和安装版都从项目的正式发布中检查更新，可在「设置」或「关于」管理自动下载。
 
-当前版本处于本地发布准备阶段。可以[从源码构建](#从源码构建)安装包或便携包，文件和校验方法见[安装说明](docs/installation.md)。请在使用二进制包前阅读[第三方许可条款](third_party/README.md)。
+程序包未做 Windows 代码签名。请参阅[安装与校验说明](docs/installation.md)和[第三方许可条款](third_party/README.md)，也可[从源码构建](#从源码构建)。
 
 <details>
 <summary>查看深色模式下的工作日唤醒计划</summary>

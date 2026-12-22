@@ -1,6 +1,5 @@
 using System.Text;
 using Avalonia.Controls;
-using Avalonia.VisualTree;
 using TentTimer.App.Views;
 using TentTimer.Core;
 using Velopack.Logging;
@@ -11,7 +10,7 @@ namespace TentTimer.App.Tests;
 public partial class WindowTests
 {
     [Fact]
-    public Task About_keeps_homepage_inactive_and_feedback_separate_from_local_notices() => session.Run(folder =>
+    public Task About_links_the_project_and_bug_report_separately_from_offline_notices() => session.Run(folder =>
     {
         var (services, _, _, _) = Fixture(folder);
         using var vm = ThemeModel(services);
@@ -27,7 +26,10 @@ public partial class WindowTests
             ((ScrollViewer)page.Content!).ScrollToEnd();
             Flush(window);
             Assert.True(page.ProjectRow.IsEffectivelyVisible);
-            Assert.Empty(page.ProjectRow.GetVisualDescendants().OfType<Button>());
+            Assert.True(page.ProjectRow.IsEffectivelyEnabled);
+            Assert.Same(vm.OpenProjectCommand, page.ProjectRow.Command);
+            Assert.Equal(UiText.Get("ProjectHome"), page.ProjectRow.Content);
+            Assert.True(page.FeedbackRow.IsEffectivelyEnabled);
             Assert.True(page.ProjectRow.Bounds.Top < page.AttributionRow.Bounds.Top);
             Assert.Same(vm.OpenAttributionCommand, page.AttributionRow.Command);
             Assert.Same(vm.ReportBugCommand, page.FeedbackRow.Command);
@@ -37,8 +39,7 @@ public partial class WindowTests
             UiText.SetLanguage("en");
             Flush(window);
             Assert.Equal(UiText.Get("ReportBug"), page.FeedbackRow.Content);
-            Assert.Contains(page.ProjectRow.GetVisualDescendants().OfType<TextBlock>(),
-                t => t.Text == UiText.Get("ProjectHome"));
+            Assert.Equal(UiText.Get("ProjectHome"), page.ProjectRow.Content);
         }
         finally { window.Close(); }
     });

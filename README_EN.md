@@ -20,7 +20,9 @@ Let a PC sleep through lunch, wake it before the afternoon session and open a pr
 
 ## Getting started
 
-Windows 11 x64 is the primary target. Both packages include the .NET runtime. The project is preparing for its first independent release. [Build the packages locally](#build-from-source) and review the [third-party terms](third_party/README.md) before use.
+**Windows 11 x64** · [Portable ZIP](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Windows-x64.zip) · [Installer](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Setup-x64.exe) · [Checksums](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/SHA256SUMS.txt) · [Release notes](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0)
+
+Both packages include .NET and are unsigned. Review the [third-party terms](third_party/README.md) before use. You can also [build from source](#build-from-source).
 
 1. **Choose one copy.** Extract the entire portable ZIP to a permanent location and keep `Resources` next to the top-level `TentTimer.exe`. Launch that executable. For an installed copy, run Setup and launch TentTimer from Start. Check the chosen file against `SHA256SUMS.txt` with `Get-FileHash -Algorithm SHA256`. A checksum alone does not identify the publisher.
 2. **Try a paused schedule.** Select **New schedule**, turn off **Active**, choose **Wake**, set 08:00 on weekdays and save. Edit the entry to check the time and selected days.
@@ -29,7 +31,7 @@ Windows 11 x64 is the primary target. Both packages include the .NET runtime. Th
 > [!IMPORTANT]
 > A fresh Release profile executes real power requests by default. Enable **Simulation** before trying sleep, restart or shutdown. Schedules are still saved and registered with Windows in simulation. An active wake schedule can still wake the machine.
 
-**Feedback and updates.** About opens the bug report form for `FordGantt/TentTimer`. Submission requires the public repository and Issues to be available. The homepage row is inactive until launch. Both portable and installed builds check stable releases from that project. Manage automatic downloads in Settings or About.
+**Feedback and updates.** About links to the [project homepage](https://github.com/FordGantt/TentTimer) and [bug report form](https://github.com/FordGantt/TentTimer/issues/new?template=bug_report.yml). Remove private data before submitting an issue. Both portable and installed builds check stable releases from this project. Manage automatic downloads in Settings or About.
 
 **Upgrading from NapPilot?** Quit the old tray app and back up `%APPDATA%\NapPilot`, any existing `%APPDATA%\TentTimer` profile and wallpaper originals. A normal launch from the default location checks whether migration is safe. It does not merge two active profiles. Check times, bindings and Task Scheduler targets after migration. See the [installation and migration guide in Chinese](docs/installation.md).
 

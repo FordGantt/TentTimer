@@ -28,11 +28,8 @@
       <views:UpdatePanel Name="AboutUpdates" Margin="14,0" />
       <Border Classes="divider" />
       <StackPanel Spacing="8">
-        <Grid Name="ProjectRow" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="14,0" MinHeight="42">
-          <TextBlock Text="{DynamicResource Loc.ProjectHome}" Classes="label" TextWrapping="Wrap"
-                     Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ComingSoon}" Classes="caption" VerticalAlignment="Center" />
-        </Grid>
+        <Button Name="ProjectRow" Classes="menu" Command="{Binding OpenProjectCommand}"
+                Content="{DynamicResource Loc.ProjectHome}" ContentTemplate="{StaticResource AboutLink}" />
         <Border Classes="divider" />
         <Button Name="AttributionRow" Classes="menu" Command="{Binding OpenAttributionCommand}"
                 Content="{DynamicResource Loc.Attribution}" ContentTemplate="{StaticResource AboutLink}" />

@@ -177,6 +177,9 @@ public sealed partial class MainViewModel
     void OpenDataFolder() => Open(services.DataDirectory);
 
     [RelayCommand]
+    void OpenProject() => Open(AppInfo.ReleaseRepository);
+
+    [RelayCommand]
     void OpenAttribution() => Open(AppInfo.AttributionPath);
 
     [RelayCommand]

@@ -2,7 +2,7 @@
 
 ## 私下报告问题
 
-TentTimer v1.0.0 的维护者是 FordGantt。当前没有已核实的公开仓库或专用安全邮箱。正式开放仓库后，如果在目标项目的 **Security → Report a vulnerability** 能看到私密报告入口，请使用它。GitHub 的[私密报告说明](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)介绍了具体流程。
+TentTimer v1.0.0 的维护者是 FordGantt。本项目的官方仓库为 [FordGantt/TentTimer](https://github.com/FordGantt/TentTimer)。如果在该仓库的 **Security → Report a vulnerability** 能看到私密报告入口，请使用它。GitHub 的[私密报告说明](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)介绍了具体流程。
 
 如果入口不可用，请在已确认的项目渠道仅请求私下联系方式，等维护者确认后再发送技术细节。请不要在公开 Issue、讨论或 PR 中发布可利用细节、真实操作记录、账户信息或个人文件。不要把 TentTimer 的报告发给上游项目。
 
@@ -17,7 +17,7 @@ TentTimer v1.0.0 的维护者是 FordGantt。当前没有已核实的公开仓�
 
 ## Reporting in English
 
-This policy covers TentTimer v1.0.0, maintained by FordGantt. No public repository address or security mailbox is asserted for this preparation build. If the verified repository offers **Security → Report a vulnerability**, use that private form. Otherwise, ask only for a private contact method and wait for confirmation. Keep details out of public issues, discussions and pull requests.
+This policy covers TentTimer v1.0.0, maintained by FordGantt. The official repository is [FordGantt/TentTimer](https://github.com/FordGantt/TentTimer). If it offers **Security → Report a vulnerability**, use that private form. Otherwise, ask only for a private contact method and wait for confirmation. Keep details out of public issues, discussions and pull requests.
 
 Both Windows packages use stable GitHub Releases from `FordGantt/TentTimer`. You can turn off automatic downloads in Settings. The feedback button opens a browser without attaching diagnostics. Do not post security reports there.
 

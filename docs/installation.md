@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [使用指南](usage.md) · [从源码构建](../CONTRIBUTING.md)
 
-TentTimer v1.0.0 面向 **Windows 11 x64**。发布包包含所需的 .NET 运行时，使用成品无需安装开发工具。本文中的文件名对应本地打包输出，项目尚未正式发布。
+TentTimer v1.0.0 面向 **Windows 11 x64**。发布包包含所需的 .NET 运行时，使用成品无需安装开发工具。在 [GitHub 正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0) 选择便携版或安装版。
 
 ## 使用前
 
@@ -12,7 +12,7 @@ Windows 自包含版附带 .NET、Windows 组件、字体和其他第三方软�
 
 ## 选择安装方式
 
-在工程根目录的 `artifacts/release/` 中查找以下文件。若手中只有源码，请先按[构建说明](../CONTRIBUTING.md)打包。
+从[正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0)的 Assets 下载所需文件并核对[校验值](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/SHA256SUMS.txt)。自行[编译打包](../CONTRIBUTING.md)时，文件在工程根目录的 `artifacts/release/` 中。
 
 | 文件 | 用途 |
 | --- | --- |
