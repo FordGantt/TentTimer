@@ -48,6 +48,7 @@ internal static class AdvancedUi
     internal static Border Card(Control content, string brush = "SurfaceBrush", double pad = 16, double radius = 20)
     {
         var card = new Border { Child = content, Padding = new Thickness(pad), CornerRadius = new CornerRadius(radius) };
+        if (content is not PathIcon) card.Classes.Add("panelCard");
         // A temporary drag target can override the fill without losing the theme binding.
         card.Bind(Border.BackgroundProperty, card.GetResourceObservable(brush), Avalonia.Data.BindingPriority.Style);
         return card;
@@ -166,7 +167,7 @@ internal static class AdvancedUi
         actions.HorizontalAlignment = HorizontalAlignment.Right;
         var panel = Column(16, Text(title, "title"), Text(description, "body"), actions);
         panel.Margin = new Thickness(24);
-        dialog.Content = Scroll(panel);
+        dialog.Content = Space.SpaceEnvironment.Frame(dialog, Scroll(panel));
         dialog.Opened += (_, _) => cancel.Focus();
         return dialog.ShowDialog<bool>(owner);
     }

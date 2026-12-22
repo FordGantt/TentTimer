@@ -3,7 +3,6 @@
              xmlns:vm="using:TentTimer.App.ViewModels"
              xmlns:views="using:TentTimer.App.Views"
              xmlns:core="using:TentTimer.Core"
-             xmlns:design="using:TentTimer.App.Design"
              x:Class="TentTimer.App.Views.LanguagePicker"
              x:DataType="vm:MainViewModel">
   <UserControl.Styles>

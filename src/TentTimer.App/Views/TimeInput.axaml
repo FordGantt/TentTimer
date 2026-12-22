@@ -13,6 +13,9 @@
       <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
     </Style>
+    <Style Selector=":is(Window).space Border.timePart:focus-within:not(.invalid)">
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+    </Style>
     <Style Selector="Border.timePart.invalid">
       <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
     </Style>

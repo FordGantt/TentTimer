@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TentTimer.Core;
@@ -7,41 +6,17 @@ using Velopack.Sources;
 
 namespace TentTimer.App;
 
-public static class AppInfo
-{
-    // Attribution is local. An update feed must be explicitly provided when compiling.
-    public static string AttributionPath => Path.Combine(AppContext.BaseDirectory, "NOTICE.txt");
-    public static string? ReleaseRepository { get; } = ValidateRepository(typeof(AppInfo).Assembly
-        .GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ReleaseRepository")?.Value);
-    public static string BugReportUrl => ReleaseRepository is { } repo
-        ? repo + "/issues/new?template=bug_report.yml"
-        : Path.Combine(AppContext.BaseDirectory, "SUPPORT.txt");
-    public static string Copyright { get; } =
-        typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()!.Copyright;
-    public static string Author { get; } =
-        typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyCompanyAttribute>()!.Company;
-
-    internal static string? ValidateRepository(string? url) =>
-        url is not null && System.Text.RegularExpressions.Regex.IsMatch(url,
-            @"\Ahttps://github\.com/[a-zA-Z0-9-]+/TentTimer/?\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase |
-            System.Text.RegularExpressions.RegexOptions.CultureInvariant) ? url.TrimEnd('/') : null;
-
-    /// <summary>The release version without the "+commit" suffix the SDK appends.</summary>
-    public static string Version { get; } =
-        (typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
-        .Split('+')[0];
-}
-
 /// <summary>
 /// Looks for a newer release on GitHub, downloads it in the background and installs it on restart (or on quit).
-/// Only an installed copy can update itself; `dotnet run` builds just say so.
+/// Installed and portable releases have a Velopack manifest. Developer builds do not.
 /// </summary>
-public sealed partial class Updater(ILog log) : ObservableObject
+public sealed class Updater(ILog log) : ObservableObject
 {
-    // A window can be rendered in isolation, without bootstrapping the installer.
-    readonly Lazy<UpdateManager> updates = new(() => new UpdateManager(AppInfo.ReleaseRepository is { } repo
-        ? (IUpdateSource)new GithubSource(repo, null, false)
-        : new SimpleFileSource(new DirectoryInfo(AppContext.BaseDirectory))));
+    // Defer platform discovery until the application needs the installation state.
+    readonly Lazy<UpdateManager> updates = new(() => new UpdateManager(ReleaseSource()));
+    internal static GithubSource ReleaseSource(IFileDownloader? downloader = null) =>
+        new(AppInfo.ReleaseRepository, accessToken: null, prerelease: false, downloader);
+
     UpdateManager Manager => updates.Value;
     UpdateInfo? ready;
     bool checking;
@@ -54,26 +29,20 @@ public sealed partial class Updater(ILog log) : ObservableObject
     void SetStatus(string key, params object[] args)
     {
         statusKey = key;
-        OnPropertyChanged(nameof(HasStatus));
         statusArgs = args;
+        OnPropertyChanged(nameof(HasStatus));
         RefreshLanguage();
     }
 
     public void RefreshLanguage() => OnPropertyChanged(nameof(Status));
 
-    [ObservableProperty] bool isUpdateReady;
-    [ObservableProperty] string readyVersion = "";
-
     public bool IsInstalled => Manager.IsInstalled;
+    public bool IsUpdateReady => ready is not null;
+    public string ReadyVersion => ready?.TargetFullRelease.Version.ToString() ?? "";
 
     public async Task CheckAsync()
     {
-        if (AppInfo.ReleaseRepository is null)
-        {
-            SetStatus("UpdateLocal");
-            return;
-        }
-        if (!Manager.IsInstalled)
+        if (!IsInstalled)
         {
             SetStatus("UpdateDev");
             return;
@@ -93,12 +62,21 @@ public sealed partial class Updater(ILog log) : ObservableObject
             var version = info.TargetFullRelease.Version.ToString();
             log.Write($"Update {version} found, downloading");
             await Manager.DownloadUpdatesAsync(info, percent =>
-                Dispatcher.UIThread.Post(() => SetStatus("Downloading", version, percent)));
+                Dispatcher.UIThread.Post(() =>
+                {
+                    // The last queued progress message may arrive after the download finishes.
+                    if (checking && ready is null) SetStatus("Downloading", version, percent);
+                }));
 
             ready = info;
-            ReadyVersion = version;
-            IsUpdateReady = true;
+            OnPropertyChanged(nameof(ReadyVersion));
+            OnPropertyChanged(nameof(IsUpdateReady));
             SetStatus("UpdateReady", version);
+        }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            log.Write("No public release feed found on GitHub.");
+            SetStatus("UpdateUnavailable");
         }
         catch (Exception e)
         {

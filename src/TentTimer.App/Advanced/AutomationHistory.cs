@@ -47,7 +47,7 @@ internal sealed class AutomationHistory : Window
         Grid.SetRow(list, 1);
         Grid.SetRow(clear, 2);
         main.Children.AddRange([Column(8, Text(Get("Adv.Log"), "title"), message), list, clear]);
-        Content = main;
+        Content = Space.SpaceEnvironment.Frame(this, main);
         Opened += (_, _) => list.Focus();
         KeyDown += (_, e) =>
         {

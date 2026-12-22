@@ -1,0 +1,23 @@
+<Project DefaultTargets="Build">
+  <Import Project="../../Directory.Build.props" />
+  <Import Project="../../scripts/StampWindowsHost.targets" />
+
+  <!-- Use the SDK compiler and Windows' built-in .NET Framework. No private
+       runtime, NuGet download, DLL or configuration file beside the launcher. -->
+  <UsingTask TaskName="Csc" AssemblyFile="$(MSBuildToolsPath)/Roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll" />
+  <PropertyGroup>
+    <Framework>$(SystemRoot)\Microsoft.NET\Framework64\v4.0.30319</Framework>
+    <Launcher>$(OutputPath)\$(Product).exe</Launcher>
+  </PropertyGroup>
+  <Target Name="Build">
+    <Error Condition="'$(OutputPath)' == '' Or !Exists('$(Framework)\mscorlib.dll')"
+           Text="Specify OutputPath and build on Windows x64 with .NET Framework 4.x." />
+    <MakeDir Directories="$(OutputPath)" />
+    <Csc Sources="Launcher.cs" OutputAssembly="$(Launcher)" TargetType="winexe" Platform="x64"
+         References="$(Framework)\mscorlib.dll;$(Framework)\System.dll;$(Framework)\System.Windows.Forms.dll"
+         NoStandardLib="true" NoConfig="true" Optimize="true" Deterministic="true"
+         TreatWarningsAsErrors="true" UseSharedCompilation="false" Win32Icon="../../assets/icons/tenttimer.ico" />
+    <StampWindowsHost Host="$(Launcher)" Product="$(Product)" Author="$(Company)" Copyright="$(Copyright)"
+                      VersionNumber="$(Version)" FileNumber="$(FileVersion)" />
+  </Target>
+</Project>

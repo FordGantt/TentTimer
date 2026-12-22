@@ -20,8 +20,13 @@ if ($PSBoundParameters.ContainsKey('Tag') -and $Tag -cne "v$version") {
 
 $main = "$product.exe"
 $rid = 'win-x64'
+$portableName = "$product-v$version-Windows-x64.zip"
+$packageName = "$product-$version-$rid-full.nupkg"
+$feedName = "releases.$rid.json"
 $outputs = [ordered]@{
-    "$product-$rid-Portable.zip" = "$product-v$version-Windows-x64.zip"
+    $portableName = $portableName
+    $packageName = $packageName
+    $feedName = $feedName
     "$product-$rid-Setup.exe" = "$product-v$version-Setup-x64.exe"
 }
 $artifacts = Join-Path $root 'artifacts'
@@ -79,6 +84,45 @@ function Assert-AppArchive([string] $Path, [string] $Prefix, [string[]] $ExtraFi
     finally { $zip.Dispose() }
 }
 
+function Assert-FileVersion([string] $Path) {
+    $meta = (Get-Item -LiteralPath $Path).VersionInfo
+    if ($meta.ProductVersion -cne $version -or $meta.FileVersion -cne "$version.0" -or
+        $meta.CompanyName -cne $author -or $meta.ProductName -cne $product -or
+        $meta.InternalName -cne $product -or $meta.OriginalFilename -cne $main -or $meta.FileDescription -cne $product) {
+        throw "Windows metadata does not match the project: $Path"
+    }
+}
+
+function New-PortableZip([string] $Original, [string] $Destination) {
+    # Validate paths and contents before extraction. Keep Velopack's relative layout intact.
+    Assert-AppArchive $Original 'current/' @('.portable', $main, 'Update.exe', 'current/sq.version')
+    $stage = Join-Path $work 'portable'
+    $resources = Join-Path $stage 'Resources'
+    [IO.Compression.ZipFile]::ExtractToDirectory($Original, $resources)
+
+    # Only replace the disposable execution stub in our private staging tree.
+    $stub = Join-Path $resources $main
+    if ((Resolve-Path -LiteralPath $stub).ProviderPath -cne $stub) { throw 'Incorrect launcher path.' }
+    Remove-Item -LiteralPath $stub
+    dotnet msbuild src/TentTimer.Portable/Launcher.proj "-p:OutputPath=$stage" -m:1 -nr:false -nologo
+    if ($LASTEXITCODE -ne 0) { throw 'Portable launcher build failed.' }
+    Assert-FileVersion (Join-Path $stage $main)
+    [IO.Compression.ZipFile]::CreateFromDirectory($stage, $Destination)
+    Assert-AppArchive $Destination 'Resources/current/' @(
+        $main, 'Resources/.portable', 'Resources/Update.exe', 'Resources/current/sq.version')
+}
+
+function Assert-UpdateFeed([string] $Feed, [string] $Package) {
+    $assets = @((Get-Content -Raw -LiteralPath $Feed | ConvertFrom-Json).Assets)
+    if ($assets.Count -ne 1) { throw 'Expected exactly one full release in the new feed.' }
+    $asset = $assets[0]
+    if ($asset.PackageId -cne $product -or $asset.Version -cne $version -or $asset.Type -cne 'Full' -or
+        $asset.FileName -cne $packageName -or $asset.Size -ne (Get-Item -LiteralPath $Package).Length -or
+        $asset.SHA256 -ne (Get-FileHash -LiteralPath $Package -Algorithm SHA256).Hash) {
+        throw 'Update feed and payload do not match.'
+    }
+}
+
 # The pinned Velopack tool appends the complete NuGet payload to the unsigned setup stub.
 function Assert-SetupPayload([string] $Setup, [string] $Package) {
     $size = (Get-Item -LiteralPath $Package).Length
@@ -112,16 +156,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Failed to restore the isolated publish tree.' }
     $publishArgs = @('publish', $appProject, '-c', 'Release', '-r', $rid,
         '--artifacts-path', $build, '--no-restore', '--self-contained', 'true', '-o', $publish, '-m:1', '-nr:false',
-        '-p:UseSharedCompilation=false', '-p:TreatWarningsAsErrors=true', '-p:TentTimerRepository=',
+        '-p:UseSharedCompilation=false', '-p:TreatWarningsAsErrors=true',
         '-p:DebugType=None', '-p:DebugSymbols=false')
     dotnet @publishArgs
     if ($LASTEXITCODE -ne 0) { throw 'Failed to publish the self-contained Windows app.' }
-    $meta = (Get-Item -LiteralPath (Join-Path $publish $main)).VersionInfo
-    if ($meta.ProductVersion -cne $version -or $meta.FileVersion -cne "$version.0" -or
-        $meta.CompanyName -cne $author -or $meta.ProductName -cne $product -or
-        $meta.InternalName -cne $product -or $meta.OriginalFilename -cne $main -or $meta.FileDescription -cne $product) {
-        throw 'Windows host metadata does not match the project.'
-    }
+    Assert-FileVersion (Join-Path $publish $main)
     & (Join-Path $PSScriptRoot 'Verify-Notices.ps1') -PublishDir $publish
 
     $packArgs = @('pack', '--packId', $product, '--packVersion', $version, '--packDir', $publish,
@@ -130,9 +169,9 @@ try {
         '--shortcuts', 'Desktop,StartMenuRoot')
     dotnet tool run vpk -- @packArgs
     if ($LASTEXITCODE -ne 0) { throw 'Velopack failed.' }
-    Assert-AppArchive (Join-Path $payload "$product-$rid-Portable.zip") 'current/' @(
-        '.portable', $main, 'Update.exe', 'current/sq.version')
-    $package = Join-Path $payload "$product-$version-$rid-full.nupkg"
+    New-PortableZip (Join-Path $payload "$product-$rid-Portable.zip") (Join-Path $payload $portableName)
+    $package = Join-Path $payload $packageName
+    Assert-UpdateFeed (Join-Path $payload $feedName) $package
     Assert-AppArchive $package 'lib/app/' @(
         '[Content_Types].xml', 'setup.ico', "$product.nuspec", '_rels/.rels', 'lib/app/sq.version',
         'lib/app/Squirrel.exe', "lib/app/$($product)_ExecutionStub.exe")

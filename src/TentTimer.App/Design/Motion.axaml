@@ -52,7 +52,7 @@
       </Animation>
     </Style.Animations>
   </Style>
-  <Style Selector="Border.dialog.shown, Window.modal > Border, Border.toast.shown">
+  <Style Selector="Border.dialog.shown, :is(Window).modal > Grid.spaceFrame, Border.toast.shown">
     <Style.Animations>
       <Animation Duration="0:0:0.17" Easing="CubicEaseOut">
         <KeyFrame Cue="0%">
@@ -65,5 +65,48 @@
         </KeyFrame>
       </Animation>
     </Style.Animations>
+  </Style>
+
+  <Style Selector=":is(Window).spaceMotion">
+    <!-- The pointer owns the glow and the state tint immediately. Interpolating
+         between empty and inset shadow lists can show the old row after exit. -->
+    <Style Selector="^ :is(Button) /template/ Border#StateLayer">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <!-- Lift the content inside the fixed hit target. The space styles are here
+         after the generic press feedback so only one transform owns the label. -->
+    <Style Selector="^ Button.primary, ^ Button.tonal, ^ Button.tile, ^ Button.icon, ^ Button.chip,
+                     ^ Button.menu, ^ Button.nav, ^ Button.segment, ^ Button.plain, ^ Button.danger,
+                     ^ Button.warning, ^ ToggleButton.day">
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="RenderTransform" Value="translateY(0px) scale(1)" />
+        <Setter Property="Transitions">
+          <Transitions>
+            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" Easing="CubicEaseOut" />
+          </Transitions>
+        </Setter>
+      </Style>
+      <Style Selector="^:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="RenderTransform" Value="translateY(-1.5px) scale(1)" />
+      </Style>
+      <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="RenderTransform" Value="translateY(0px) scale(0.955)" />
+      </Style>
+    </Style>
+    <Style Selector="^ Border.timePart, ^ Border.search">
+      <Setter Property="Transitions">
+        <Transitions>
+          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="^ :is(Button).switch /template/ Border#Signal">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CubicEaseInOut" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
   </Style>
 </Styles>

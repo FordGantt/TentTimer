@@ -145,27 +145,16 @@ public sealed partial class MainViewModel
         foreach (var day in Days) day.IsSelected = chosen.Contains(day.Day);
     }
 
-    [RelayCommand]
-    void Save()
+    // The preview and the saved schedule must always use the same local time and recurrence.
+    Schedule? BuildDraft()
     {
-        if (!IsEditorOpen || IsEditorClosing || IsDialogOpen) return;
-        CommitDateInput?.Invoke();
-        Notice = null;
-        if (Time is not { } time)
-        {
-            Error = UiText.Get("PickTime");
-            return;
-        }
-        if (IsOnce && Date is null)
-        {
-            Error = UiText.Get("PickDate");
-            return;
-        }
-        var schedule = new Schedule
+        if (Time is not { } time || IsOnce && Date is null) return null;
+        var automaticName = string.IsNullOrWhiteSpace(Name);
+        return new Schedule
         {
             Id = EditingId ?? Guid.NewGuid(),
-            Name = string.IsNullOrWhiteSpace(Name) ? SelectedAction.Label : Name.Trim(),
-            UseActionName = string.IsNullOrWhiteSpace(Name),
+            Name = automaticName ? SelectedAction.Label : Name.Trim(),
+            UseActionName = automaticName,
             Action = SelectedAction.Action,
             WakePresetId = IsWakeAction ? BoundPreset : null,
             Time = new TimeOnly(time.Hours, time.Minutes),
@@ -174,46 +163,66 @@ public sealed partial class MainViewModel
                 : Recurrence.Weekly([.. Days.Where(d => d.IsSelected).Select(d => d.Day)]),
             Enabled = IsActive,
         };
+    }
 
-#if WINDOWS
-        if (schedule.Action is PowerAction.Shutdown or PowerAction.Restart)
+    [RelayCommand]
+    void Save()
+    {
+        if (!IsEditorOpen || IsEditorClosing || IsDialogOpen) return;
+        CommitDateInput?.Invoke();
+        Notice = null;
+        if (BuildDraft() is not { } schedule)
         {
-            try
-            {
-                var errors = services.Schedules.Validate(schedule);
-                if (errors.Count > 0) { Error = string.Join(" ", errors); return; }
-                if (services.Schedules.FollowsWake(schedule))
-                {
-                    // This is a decision on this save, not the once-only wake timer guide.
-                    // Neither dismissing the dialog nor opening an existing opt-in grants consent.
-                    var draft = CaptureDraft();
-                    void Choose(bool allow)
-                    {
-                        if (!IsEditorOpen || IsEditorClosing || draft != CaptureDraft()) return;
-                        SaveDraft(schedule with { LockedRetryFor = allow ? schedule.Action : null });
-                    }
-                    Error = null;
-                    var restart = schedule.Action == PowerAction.Restart;
-                    Dialog = new(UiText.Get(restart ? "LockedRestartTitle" : "LockedShutdownTitle"),
-                        UiText.Get(restart ? "LockedRestartBody" : "LockedShutdownBody"),
-                        UiText.Get(restart ? "AllowLockedRestart" : "AllowLockedShutdown"), () => Choose(true))
-                    {
-                        SaveNormally = () => Choose(false),
-                        NormalLabel = UiText.Get(restart ? "OrdinaryRestart" : "OrdinaryShutdown"),
-                    };
-                    return;
-                }
-            }
-            catch (Exception e)
-            {
-                services.Log.Write($"Checking wake/power sequence failed: {e}");
-                Error = UiText.Format("RegisterError", e.Message);
-                return;
-            }
+            Error = UiText.Get(Time is null ? "PickTime" : "PickDate");
+            return;
         }
+#if WINDOWS
+        if (schedule.Action is (PowerAction.Shutdown or PowerAction.Restart) && !CanSaveWithoutPrompt(schedule))
+            return;
 #endif
         SaveDraft(schedule);
     }
+
+#if WINDOWS
+    bool CanSaveWithoutPrompt(Schedule schedule)
+    {
+        try
+        {
+            var errors = services.Schedules.Validate(schedule);
+            if (errors.Count > 0)
+            {
+                Error = string.Join(" ", errors);
+                return false;
+            }
+            if (!services.Schedules.FollowsWake(schedule)) return true;
+        }
+        catch (Exception e)
+        {
+            services.Log.Write($"Checking wake/power sequence failed: {e}");
+            Error = UiText.Format("RegisterError", e.Message);
+            return false;
+        }
+
+        // Consent applies to this save only. A changed draft must be confirmed again.
+        var draft = CaptureDraft();
+        void Choose(bool allow)
+        {
+            if (!IsEditorOpen || IsEditorClosing || draft != CaptureDraft()) return;
+            SaveDraft(schedule with { LockedRetryFor = allow ? schedule.Action : null });
+        }
+
+        Error = null;
+        var restart = schedule.Action == PowerAction.Restart;
+        Dialog = new(UiText.Get(restart ? "LockedRestartTitle" : "LockedShutdownTitle"),
+            UiText.Get(restart ? "LockedRestartBody" : "LockedShutdownBody"),
+            UiText.Get(restart ? "AllowLockedRestart" : "AllowLockedShutdown"), () => Choose(true))
+        {
+            SaveNormally = () => Choose(false),
+            NormalLabel = UiText.Get(restart ? "OrdinaryRestart" : "OrdinaryShutdown"),
+        };
+        return false;
+    }
+#endif
 
     void SaveDraft(Schedule schedule)
     {
@@ -295,19 +304,11 @@ public sealed partial class MainViewModel
 
     void UpdatePreview()
     {
-        if (Time is not { } time || (IsOnce && Date is null))
+        if (BuildDraft() is not { } draft)
         {
             Preview = "";
             return;
         }
-        var draft = new Schedule
-        {
-            Name = "preview",
-            Time = new TimeOnly(time.Hours, time.Minutes),
-            Recurrence = IsOnce
-                ? Recurrence.Once(DateOnly.FromDateTime(Date!.Value))
-                : Recurrence.Weekly([.. Days.Where(d => d.IsSelected).Select(d => d.Day)]),
-        };
         var next = services.Schedules.NextRun(draft);
         Preview = !IsActive ? UiText.Get("PausedHint")
             : next is { } n ? UiText.Format("Preview", SelectedAction.Label,

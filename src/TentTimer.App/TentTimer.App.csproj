@@ -19,7 +19,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TentTimer.App.Tests" />
-    <AssemblyMetadata Include="ReleaseRepository" Value="$(TentTimerRepository)" />
     <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../third_party/README.md;../../third_party/runtime.json" Link="third_party/%(Filename)%(Extension)"
@@ -27,7 +26,6 @@
     <Content Include="../../third_party/licenses/*.txt" Link="third_party/licenses/%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../SECURITY.md" Link="SECURITY.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="SUPPORT.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <AvaloniaResource Include="../../assets/icons/tenttimer.ico" Link="Assets/tenttimer.ico" />
     <AvaloniaResource Include="../../assets/icons/tenttimer.png" Link="Assets/tenttimer.png" />
     <EmbeddedResource Include="Advanced/Locales/*.json" WithCulture="false" LogicalName="TentTimer.Advanced.%(Filename).json" />
@@ -48,12 +46,7 @@
     <ProjectReference Include="..\TentTimer.Platform.Mac\TentTimer.Platform.Mac.csproj" Condition="'$(UseWindowsLayer)' != 'true'" />
   </ItemGroup>
 
-  <UsingTask TaskName="StampWindowsHost" TaskFactory="RoslynCodeTaskFactory"
-             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-    <Task>
-      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)..\..\scripts\StampWindowsHost.cs" />
-    </Task>
-  </UsingTask>
+  <Import Project="../../scripts/StampWindowsHost.targets" />
   <Target Name="SetWindowsProductMetadata" AfterTargets="_CreateAppHost"
           Condition="'$(UseWindowsLayer)' == 'true' And $([MSBuild]::IsOSPlatform('Windows')) And Exists('$(AppHostIntermediatePath)')"
           Inputs="$(AppHostIntermediatePath);$(MSBuildThisFileDirectory)..\..\scripts\StampWindowsHost.cs;$(MSBuildProjectFullPath);$(MSBuildThisFileDirectory)..\..\Directory.Build.props"

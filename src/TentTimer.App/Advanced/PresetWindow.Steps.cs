@@ -229,6 +229,6 @@ internal sealed class RunResults : Window
         Grid.SetRow(scroll, 1);
         Grid.SetRow(close, 2);
         bar.Children.AddRange([Text(heading, "title"), scroll, close]);
-        Content = bar;
+        Content = Space.SpaceEnvironment.Frame(this, bar);
     }
 }

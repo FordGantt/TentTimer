@@ -19,7 +19,8 @@ internal sealed class ModuleFactory(MainViewModel model, LayoutPage? previewPage
 
     public Control Create(ModuleSlot slot)
     {
-        var id = LayoutRegistry.Get(slot.Id).Kind;
+        var definition = LayoutRegistry.Get(slot.Id);
+        var id = definition.Kind;
         return id switch
         {
             "clock" or "filter" or "schedules" or "clear" => SchedulePart(id, slot.Size),
@@ -27,8 +28,8 @@ internal sealed class ModuleFactory(MainViewModel model, LayoutPage? previewPage
             "quick.sleep" => Quick(PowerAction.Sleep),
             "quick.restart" => Quick(PowerAction.Restart),
             "quick.shutdown" => Quick(PowerAction.Shutdown),
-            _ when LayoutRegistry.Get(slot.Id).Page == LayoutPage.Settings => Setting(NativeName(slot)),
-            _ when LayoutRegistry.Get(slot.Id).Page == LayoutPage.About => Info(NativeName(slot)),
+            _ when definition.Page == LayoutPage.Settings => Setting(NativeName(slot)),
+            _ when definition.Page == LayoutPage.About => Info(NativeName(slot)),
             _ => throw new ArgumentOutOfRangeException(nameof(slot), id, "Unregistered module")
         };
     }
@@ -39,7 +40,8 @@ internal sealed class ModuleFactory(MainViewModel model, LayoutPage? previewPage
         "warning" => "WarningRow", "active" => "ActiveRow", "idle" => "IdleRow",
         "wakeInfo" => "WakeRow", "advanced" => "AdvancedRow", "startup" => "StartupRow",
         "updates" => "UpdateRow", "about.updates" => "AboutUpdates", "version" => "VersionRow",
-        "website" => "WebsiteRow", "feedback" => "FeedbackRow", "data" => "DataRow", "about.guide" => "GuideRow",
+        "about.guide" => "GuideRow", "about.project" => "ProjectRow", "website" => "AttributionRow",
+        "feedback" => "FeedbackRow", "data" => "DataRow",
         _ => throw new ArgumentOutOfRangeException(nameof(slot))
     };
 

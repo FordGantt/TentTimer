@@ -37,7 +37,7 @@ try {
         foreach ($file in Get-ChildItem -LiteralPath $folder -File -Recurse -Force) {
             $path = [IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
             if ($path -match '/(bin|obj|TestResults|\.vs)/') { continue }
-            if ($path -match '\.(cs|csproj|axaml|resx|props|targets)$|/packages\.lock\.json$|/(Locales|Localization)/.*\.json$' -and
+            if ($path -match '\.(cs|csproj|proj|axaml|resx|props|targets)$|/packages\.lock\.json$|/(Locales|Localization)/.*\.json$' -and
                 !$files.Contains($path)) {
                 throw "Source is missing from Git: $path"
             }

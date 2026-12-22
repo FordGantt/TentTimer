@@ -216,11 +216,29 @@ internal sealed class AppearanceReferenceConverter : JsonConverter<string>
         writer.WriteStringValue(value);
 }
 
+// Ignore damaged, optional appearance metadata without discarding the user's power settings.
+internal sealed class ThemeUnlockConverter : JsonConverter<bool>
+{
+    public override bool Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.True) return true;
+        reader.Skip();
+        return false;
+    }
+
+    public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options) =>
+        writer.WriteBooleanValue(value);
+}
+
 public sealed record AppSettings
 {
     /// <summary>UI theme. A missing or unknown value follows the operating system.</summary>
     [JsonConverter(typeof(AppearanceReferenceConverter))]
     public string Theme { get; init; } = "System";
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(ThemeUnlockConverter))]
+    public bool SpaceUnlocked { get; init; }
 
     /// <summary>Opaque reference to the last committed UI profile. The scheduler never interprets its contents.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

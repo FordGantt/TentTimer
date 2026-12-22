@@ -2,6 +2,7 @@
 * text=auto eol=lf
 *.cs text diff=csharp
 *.csproj text
+*.proj text
 *.props text
 *.targets text
 *.slnx text

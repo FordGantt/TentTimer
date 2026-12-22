@@ -115,6 +115,8 @@ public sealed partial class MainViewModel
         if (enable && !HasError) WakeActivated(s with { Enabled = true });
     }
 
+    internal event Action? ScheduleCompleted;
+
     void Refresh()
     {
         var now = services.Schedules.Now;
@@ -130,6 +132,11 @@ public sealed partial class MainViewModel
         })];
         UpcomingCount = allRows.Count(r => !r.IsPast);
         PastCount = allRows.Count - UpcomingCount;
+        // A UI flourish observes only new successful runs. Refreshing filters must never replay it.
+        if (ScheduleCompleted is not null && previous.Count > 0 &&
+            allRows.Any(row => row.Entry.Run is { Outcome: RunOutcome.Done or RunOutcome.DryRun } run &&
+                !previous.ContainsKey((true, run.Id)) && (now - run.RanAt).Duration() < TimeSpan.FromMinutes(2)))
+            ScheduleCompleted.Invoke();
         var lastWake = allRows.FirstOrDefault(r => r.IsPast && r.Entry is { Action: PowerAction.Wake, Run: not null })?.Entry.Run;
         var warning = lastWake is null || now - lastWake.RanAt >= TimeSpan.FromHours(24) ? null : lastWake switch
         {

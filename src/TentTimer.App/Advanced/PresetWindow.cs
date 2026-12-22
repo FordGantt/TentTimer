@@ -57,7 +57,7 @@ internal sealed partial class PresetWindow : Window
         Grid.SetRow(error, 2);
         Grid.SetRow(footer, 3);
         layout.Children.AddRange([header, page, error, footer]);
-        Content = layout;
+        Content = Space.SpaceEnvironment.Frame(this, layout);
         Closing += (_, e) =>
         {
             if (closing || e.CloseReason == WindowCloseReason.OSShutdown || !Dirty && !interacting) return;

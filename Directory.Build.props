@@ -18,7 +18,6 @@
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
-    <!-- The distribution has no default network update source. -->
     <PublishRepositoryUrl>false</PublishRepositoryUrl>
     <EnableSourceLink>false</EnableSourceLink>
     <!-- Audit every package, transitive ones included, against the GitHub Advisory Database on restore. -->

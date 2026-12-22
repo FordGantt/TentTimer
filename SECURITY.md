@@ -13,10 +13,12 @@ TentTimer v1.0.0 的维护者是 FordGantt。当前没有已核实的公开仓�
 - Windows 默认数据目录为「关于 → 打开数据文件夹」所示的 <code>%APPDATA%\TentTimer</code>。计划、偏好、历史、壁纸路径、日志和关机前应用信息可包含个人数据。系统计划任务中也会有程序路径、时间和计划描述。
 - Windows 预设内容使用当前用户范围的 DPAPI 保护。它不能防止同一账户下的其他程序读取数据，也不代表整个数据目录均已加密。不要分享配置目录、预设文件或录制内容。
 - 仅允许可信的程序与自动化步骤。锁屏时仅允许获准的后台步骤。桌面操作需满足正常会话条件。程序不收集 Windows 登录凭据。强制关机或重启可能使当前会话的应用丢失未保存内容。
-- 默认构建没有远程更新源。只从可信来源获取程序。SHA-256 校验值可验证文件内容，无法单独证明作者身份。升级前保存工作并核对风险提示。
+- 便携版和安装版通过 GitHub 检查 `FordGantt/TentTimer` 的正式发布，并从其发布附件下载更新。可在「设置」关闭「自动下载更新」。反馈按钮仅打开浏览器中的缺陷表单，不附加本机数据。只从可信来源获取程序。SHA-256 校验值可验证文件内容，无法单独证明作者身份。升级前保存工作并核对风险提示。
 
 ## Reporting in English
 
 This policy covers TentTimer v1.0.0, maintained by FordGantt. No public repository address or security mailbox is asserted for this preparation build. If the verified repository offers **Security → Report a vulnerability**, use that private form. Otherwise, ask only for a private contact method and wait for confirmation. Keep details out of public issues, discussions and pull requests.
+
+Both Windows packages use stable GitHub Releases from `FordGantt/TentTimer`. You can turn off automatic downloads in Settings. The feedback button opens a browser without attaching diagnostics. Do not post security reports there.
 
 Include a minimal reproduction, affected versions, impact and redacted evidence. Use a dedicated test profile in simulation mode. Never send credentials, schedules, raw logs, recordings or profile directories. On Windows the current user's DPAPI protects preset contents, not all local files. Applications under the same account may still read them. Review actions before authorizing them, particularly forced shutdown or restart.

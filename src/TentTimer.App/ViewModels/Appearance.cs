@@ -1,20 +1,30 @@
 using Avalonia;
 using Avalonia.Styling;
+using TentTimer.Core;
 
 namespace TentTimer.App.ViewModels;
 
-public enum ThemeChoice { System, Light, Dark, Custom }
+public enum ThemeChoice { System, Light, Dark, Custom, Space }
 
-internal static class Appearance
+public static class Appearance
 {
+    public static ThemeVariant SpaceVariant { get; } = new("Space", ThemeVariant.Dark);
+
     public static ThemeChoice Read(string? name) =>
         Enum.TryParse<ThemeChoice>(name, true, out var theme) && Enum.IsDefined(theme)
             ? theme : ThemeChoice.System;
+
+    public static ThemeChoice FromSettings(AppSettings? settings)
+    {
+        var choice = Read(settings?.Theme);
+        return choice == ThemeChoice.Space && settings?.SpaceUnlocked != true ? ThemeChoice.System : choice;
+    }
 
     public static ThemeVariant Variant(ThemeChoice choice) => choice switch
     {
         ThemeChoice.Light => ThemeVariant.Light,
         ThemeChoice.Dark => ThemeVariant.Dark,
+        ThemeChoice.Space => SpaceVariant,
         _ => ThemeVariant.Default,
     };
 

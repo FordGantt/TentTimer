@@ -61,7 +61,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         selectedLanguage = UiText.Preference(services.Settings.Language);
         SavedTheme = ThemeStore.Read(services.DataDirectory, services.Settings, out var recovered);
-        selectedTheme = Appearance.Read(services.Settings.Theme);
+        selectedTheme = Appearance.FromSettings(services.Settings);
         if (recovered && IsCustomTheme)
         {
             selectedTheme = ThemeChoice.System;
@@ -105,7 +105,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<LanguageOption> Languages => UiText.Languages;
-    public string LanguageName => SelectedLanguage.IsSystem ? UiText.Get("SystemLanguage") : SelectedLanguage.NativeName;
     public string ShortDateFormat => UiText.Culture.DateTimeFormat.ShortDatePattern;
     public DayOfWeek WeekStart => UiText.Culture.DateTimeFormat.FirstDayOfWeek;
     public string In5 => UiText.Format("Minutes", 5);

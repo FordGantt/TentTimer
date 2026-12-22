@@ -16,7 +16,13 @@ public partial class ActivityDialog : Window
     // Explicit dismissal or an interrupted dispatcher never silently approves a power action.
     public PostponeDecision Decision { get; private set; } = new(PostponeChoice.Postpone, ScheduledRunner.DefaultPostpone);
 
-    public ActivityDialog() => InitializeComponent();
+    public ActivityDialog()
+    {
+        InitializeComponent();
+        var card = (Control)Content!;
+        Content = null;
+        Content = Space.SpaceEnvironment.Frame(this, card, 26);
+    }
 
     public ActivityDialog(Schedule schedule, PowerReminder reminder, TimeProvider? timeProvider = null, bool dryRun = false) : this()
     {

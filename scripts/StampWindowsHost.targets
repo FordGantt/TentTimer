@@ -1,0 +1,8 @@
+<Project>
+  <UsingTask TaskName="StampWindowsHost" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)StampWindowsHost.cs" />
+    </Task>
+  </UsingTask>
+</Project>

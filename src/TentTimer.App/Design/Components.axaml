@@ -19,7 +19,7 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Grid>
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+            <Border Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
             <Border Name="StateLayer" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
             <ContentPresenter Name="PART_ContentPresenter"
@@ -100,6 +100,9 @@
           <!-- The rounded track alone handles pointer input. Animated layers cannot expand its hit area. -->
           <Grid>
             <Border Name="Track" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}" />
+            <!-- Optional indicator. It sits behind the moving knob and never receives input. -->
+            <Border Name="Signal" IsHitTestVisible="False" RenderTransform="translateX(19px)"
+                    Width="5" Height="5" CornerRadius="3" HorizontalAlignment="Left" Margin="11,0,0,0" />
             <Border Name="Knob" IsHitTestVisible="False" HorizontalAlignment="Left" Width="18" Height="18" Margin="5,0"
                     CornerRadius="12" Background="{TemplateBinding Foreground}" RenderTransform="translateX(0px)" />
             <Border Name="StateLayer" IsHitTestVisible="False" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
@@ -108,6 +111,9 @@
           </Grid>
         </ControlTemplate>
       </Setter>
+      <Style Selector="^ /template/ Border#Signal">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
       <Style Selector="^.on, ^:checked">
         <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
@@ -178,6 +184,14 @@
   <Style Selector="PathIcon">
     <Setter Property="Width" Value="20" />
     <Setter Property="Height" Value="20" />
+    <!-- Path already scales vector geometry. Avoid a second scaling container and its
+         decorative wrappers in the visual and Windows accessibility trees. -->
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Path Data="{TemplateBinding Data}" Fill="{TemplateBinding Foreground}" Stretch="Uniform"
+              HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </ControlTemplate>
+    </Setter>
   </Style>
   <Style Selector="PathIcon.small">
     <Setter Property="Width" Value="16" />

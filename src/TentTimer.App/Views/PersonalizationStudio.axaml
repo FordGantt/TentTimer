@@ -178,6 +178,8 @@
                         <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="System" Content="{DynamicResource Loc.ThemeSystem}" />
                         <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="Light" Content="{DynamicResource Loc.ThemeLight}" />
                         <Button Classes="menu" Command="{Binding ChooseThemeCommand}" CommandParameter="Dark" Content="{DynamicResource Loc.ThemeDark}" />
+                        <Button Classes="menu" IsVisible="{Binding IsSpaceUnlocked, FallbackValue=False}"
+                                Command="{Binding ChooseThemeCommand}" CommandParameter="Space" Content="{DynamicResource Loc.ThemeSpace}" />
                       </StackPanel>
                     </ScrollViewer>
                   </Flyout>

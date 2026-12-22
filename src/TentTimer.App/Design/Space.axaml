@@ -1,0 +1,132 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <LinearGradientBrush x:Key="SpaceEdge" StartPoint="0%,0%" EndPoint="85%,100%">
+      <GradientStop Color="#787CCEFD" Offset="0" />
+      <GradientStop Color="#328185DF" Offset=".48" />
+      <GradientStop Color="#619380DD" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SpaceAction" StartPoint="0%,0%" EndPoint="100%,40%">
+      <GradientStop Color="#8DE8FF" Offset="0" />
+      <GradientStop Color="#8CBAFF" Offset=".52" />
+      <GradientStop Color="#ABAAFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SpaceSelection" StartPoint="0%,0%" EndPoint="100%,35%">
+      <GradientStop Color="#DF225780" Offset="0" />
+      <GradientStop Color="#BC303E7A" Offset=".65" />
+      <GradientStop Color="#AA463675" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SpaceTrack" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#18678C" Offset="0" />
+      <GradientStop Color="#4A61AA" Offset=".64" />
+      <GradientStop Color="#6757B9" Offset="1" />
+    </LinearGradientBrush>
+  </Styles.Resources>
+
+  <!-- PageSurface has no children. Only its glass is translucent, never the labels or the scrollbar. -->
+  <Style Selector=":is(Window).space">
+    <Style Selector="^ Border#PageSurface">
+      <Setter Property="Opacity" Value=".65" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource SpaceEdge}" />
+      <Setter Property="BoxShadow" Value="0 0 22 0 #155F95FF" />
+    </Style>
+    <Style Selector="^ Border.hero, ^ Border#VersionRow">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #4679B8FF, inset 0 16 22 0 #0C78C3FF" />
+    </Style>
+    <Style Selector="^ Border.panelCard">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #3489B9FE, inset 0 6 18 0 #0C75ABFF" />
+    </Style>
+    <Style Selector="^ Border.sheet, ^ Border.toast, ^ Border.dialog">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #5679B8FF, 0 6 26 0 #5A020813" />
+    </Style>
+    <Style Selector="^ TextBlock.section, ^ TextBlock.wordmark">
+      <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
+    </Style>
+    <Style Selector="^ Button.primary, ^ ToggleButton.day:checked">
+      <Setter Property="Background" Value="{StaticResource SpaceAction}" />
+    </Style>
+    <Style Selector="^ Button.primary /template/ Border#ButtonSurface">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #59C2EEFF, inset 0 0 10 0 #35AAEFFF" />
+    </Style>
+    <Style Selector="^ Button.nav.selected, ^ Button.menu.selected, ^ Button.segment.selected,
+                     ^ Button.themePreview.selected">
+      <Setter Property="Background" Value="{StaticResource SpaceSelection}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+    <Style Selector="^ Button.nav.selected PathIcon">
+      <Setter Property="Foreground" Value="{DynamicResource SunBrush}" />
+    </Style>
+    <Style Selector="^ Button.nav.selected /template/ Border#ButtonSurface,
+                     ^ Button.segment.selected /template/ Border#ButtonSurface,
+                     ^ Button.tile /template/ Border#ButtonSurface,
+                     ^ Border.action, ^ Border.search">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #4388CFFF" />
+    </Style>
+    <Style Selector="^ :is(Button):pointerover:not(:disabled) /template/ Border#ButtonSurface,
+                     ^ ListBox#ActionChoices ListBoxItem:pointerover /template/ Border">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #A7B7EBFF, inset 0 0 13 0 #496796FF" />
+    </Style>
+    <Style Selector="^ :is(Button).remove:pointerover /template/ Border#ButtonSurface,
+                     ^ Button.danger:pointerover /template/ Border#ButtonSurface">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #99FE9CAE, inset 0 0 10 0 #34FB7693" />
+    </Style>
+    <Style Selector="^ Border.row:pointerover">
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #54649DF9" />
+    </Style>
+    <!-- Fluent's default half-opacity hint gets lost over a moving background. -->
+    <Style Selector="^ TextBox:not(:disabled) /template/ TextBlock#PART_Placeholder">
+      <Setter Property="Opacity" Value=".83" />
+    </Style>
+    <Style Selector="^ TextBox.field:pointerover /template/ Border#PART_BorderElement,
+                     ^ TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+    </Style>
+    <Style Selector="^ TextBox.field:disabled /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
+    </Style>
+    <Style Selector="^ TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+    </Style>
+    <Style Selector="^ CalendarDatePicker.field:focus-within, ^ NumericUpDown.field:focus-within:not(:error)">
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+    </Style>
+    <Style Selector="^ Border.search:focus-within, ^ Border.timePart:focus-within:not(.invalid),
+                     ^ TextBox.field:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BoxShadow" Value="0 0 12 0 #436688FF" />
+    </Style>
+    <Style Selector="^ ComboBox.picker /template/ Border#PopupBorder">
+      <Setter Property="BorderBrush" Value="{StaticResource SpaceEdge}" />
+    </Style>
+    <Style Selector="^ FlyoutPresenter, ^ ContextMenu, ^ ToolTip">
+      <Setter Property="BorderBrush" Value="{StaticResource SpaceEdge}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+    </Style>
+
+    <!-- Both the schedule action and editable switches share this template.
+         The tiny light remains inside the track, separate from the hit surface. -->
+    <Style Selector="^ :is(Button).switch /template/ Border#Signal">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Background" Value="#AAFCFF" />
+      <Setter Property="BoxShadow" Value="0 0 6 1 #AF5EDFFF" />
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="^ Button.switch.on, ^ ToggleButton.switch:checked">
+      <Setter Property="Background" Value="{StaticResource SpaceTrack}" />
+      <Setter Property="Foreground" Value="#E1F8FF" />
+      <Style Selector="^ /template/ Border#Signal">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="RenderTransform" Value="translateX(0px)" />
+      </Style>
+      <Style Selector="^ /template/ Border#Track">
+        <Setter Property="BoxShadow" Value="inset 0 0 0 1 #779BCAFF, 0 0 8 0 #30588AFF" />
+      </Style>
+    </Style>
+    <Style Selector="^ :is(Button).switch:pointerover:not(:disabled) /template/ Border#Track">
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #B796E8FF, 0 0 10 0 #606795FF" />
+    </Style>
+  </Style>
+</Styles>

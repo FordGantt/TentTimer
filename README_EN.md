@@ -22,12 +22,14 @@ Let a PC sleep through lunch, wake it before the afternoon session and open a pr
 
 Windows 11 x64 is the primary target. Both packages include the .NET runtime. The project is preparing for its first independent release. [Build the packages locally](#build-from-source) and review the [third-party terms](third_party/README.md) before use.
 
-1. **Choose one copy.** Extract the entire portable ZIP to a permanent location and run the top-level `TentTimer.exe`, or run the Setup package and launch TentTimer from Start. Check the chosen file against `SHA256SUMS.txt` with `Get-FileHash -Algorithm SHA256`. A checksum alone does not identify the publisher.
+1. **Choose one copy.** Extract the entire portable ZIP to a permanent location and keep `Resources` next to the top-level `TentTimer.exe`. Launch that executable. For an installed copy, run Setup and launch TentTimer from Start. Check the chosen file against `SHA256SUMS.txt` with `Get-FileHash -Algorithm SHA256`. A checksum alone does not identify the publisher.
 2. **Try a paused schedule.** Select **New schedule**, turn off **Active**, choose **Wake**, set 08:00 on weekdays and save. Edit the entry to check the time and selected days.
 3. **Check the machine before enabling it.** Go to **Settings → Power settings → Wake timers**. Leave TentTimer in the system tray to keep its schedule checks and backup timer running.
 
 > [!IMPORTANT]
 > A fresh Release profile executes real power requests by default. Enable **Simulation** before trying sleep, restart or shutdown. Schedules are still saved and registered with Windows in simulation. An active wake schedule can still wake the machine.
+
+**Feedback and updates.** About opens the bug report form for `FordGantt/TentTimer`. Submission requires the public repository and Issues to be available. The homepage row is inactive until launch. Both portable and installed builds check stable releases from that project. Manage automatic downloads in Settings or About.
 
 **Upgrading from NapPilot?** Quit the old tray app and back up `%APPDATA%\NapPilot`, any existing `%APPDATA%\TentTimer` profile and wallpaper originals. A normal launch from the default location checks whether migration is safe. It does not merge two active profiles. Check times, bindings and Task Scheduler targets after migration. See the [installation and migration guide in Chinese](docs/installation.md).
 

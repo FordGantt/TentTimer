@@ -119,11 +119,10 @@ public partial class WindowTests
                 Assert.Equal("Author: FordGantt", vm.Author);
                 Assert.Equal("TentTimer © 2026 FordGantt · MIT", vm.Copyright);
                 Assert.Equal(AppInfo.Version, typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
-                Assert.Null(AppInfo.ValidateRepository(AppInfo.AttributionPath));
+                Assert.Equal("https://github.com/FordGantt/TentTimer", AppInfo.ReleaseRepository);
                 Assert.True(File.Exists(AppInfo.AttributionPath));
                 Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "LICENSE.txt")));
-                Assert.Null(AppInfo.ValidateRepository("https://github.com/example/TentTimer/subfolder"));
-                Assert.Equal("https://github.com/example/TentTimer", AppInfo.ValidateRepository("https://github.com/example/TentTimer/"));
+                Assert.Equal(AppInfo.ReleaseRepository + "/issues/new?template=bug_report.yml", AppInfo.BugReportUrl);
                 foreach (var language in UiText.Languages.Where(l => !l.IsSystem))
                 {
                     UiText.SetLanguage(language.Code);

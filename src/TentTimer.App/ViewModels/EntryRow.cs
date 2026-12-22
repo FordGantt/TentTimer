@@ -109,7 +109,6 @@ public sealed class EntryRow(ScheduleEntry entry, DateTimeOffset now) : Observab
     public bool CanEdit => entry.Schedule is not null;
     public bool CanToggle => !IsPast;
     public string ToggleLabel => UiText.Get(IsPaused ? "Resume" : "Pause");
-    public double RowOpacity => IsPast ? 0.72 : IsPaused ? 0.6 : 1;
 
     public bool Matches(string filter, PowerAction? action, string search) =>
         (filter == "All" || (filter == "Upcoming" ? !IsPast : IsPast))

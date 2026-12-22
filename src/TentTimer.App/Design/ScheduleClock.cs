@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TentTimer.App.ViewModels;
 
 namespace TentTimer.App.Design;
 
@@ -39,11 +40,16 @@ public sealed class ScheduleClock : Control
         static Point Polar(double turn, double length) =>
             new(Math.Sin(Math.Tau * turn) * length, -Math.Cos(Math.Tau * turn) * length);
 
-        var cloud = Colour("Cloud");
-        Circle(Colour("Sun"), new(-103, -18), 15);
-        context.DrawRectangle(cloud, null, new Rect(-123, -12, 43, 10), 5, 5);
-        context.DrawRectangle(cloud, null, new Rect(77, 25, 35, 9), 5, 5);
-        Circle(Colour("ClockRing"), default, 72);
+        if (ActualThemeVariant == Appearance.SpaceVariant)
+            SpaceClock.DrawOrbit(context, Colour);
+        else
+        {
+            var cloud = Colour("Cloud");
+            Circle(Colour("Sun"), new(-103, -18), 15);
+            context.DrawRectangle(cloud, null, new Rect(-123, -12, 43, 10), 5, 5);
+            context.DrawRectangle(cloud, null, new Rect(77, 25, 35, 9), 5, 5);
+            Circle(Colour("ClockRing"), default, 72);
+        }
         Circle(Colour("ClockFace"), default, 60);
         var ticks = Colour("ClockTicks");
         for (int i = 0; i < 12; i++) Circle(ticks, Polar(i / 12d, 49), 2);

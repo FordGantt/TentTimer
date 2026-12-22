@@ -74,7 +74,7 @@ internal sealed class RecorderPicker : Window
         var layout = new Grid { RowDefinitions = new("*,Auto") };
         Grid.SetRow(footer, 1);
         layout.Children.AddRange([UI.Scroll(body), footer]);
-        Content = layout;
+        Content = Space.SpaceEnvironment.Frame(this, layout);
         UpdateButtons();
     }
 

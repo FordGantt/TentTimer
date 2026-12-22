@@ -41,7 +41,7 @@ internal sealed class RunPanel : Window
         stopButton.VerticalAlignment = VerticalAlignment.Center;
         stopButton.MaxWidth = 145;
         stopButton.Click += (_, _) => Stop();
-        Content = Card(Pair(body, stopButton), pad: 14, radius: 0);
+        Content = Space.SpaceEnvironment.Frame(this, Card(Pair(body, stopButton), pad: 14, radius: 0));
         if (Screens.Primary is { } screen)
         {
             var area = screen.WorkingArea;

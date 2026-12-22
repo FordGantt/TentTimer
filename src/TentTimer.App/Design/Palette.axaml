@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:TentTimer.App.ViewModels">
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="CanvasBrush" Color="#F1F5FB" />
@@ -81,6 +82,64 @@
       <SolidColorBrush x:Key="SnackBrush" Color="#E4E7ED" />
       <SolidColorBrush x:Key="OnSnackBrush" Color="#242A34" />
     </ResourceDictionary>
+    <ResourceDictionary x:Key="{x:Static vm:Appearance.SpaceVariant}">
+      <!-- Opaque enough for sheets and flyouts over other content. The main page
+           has an independent translucent surface behind its text and controls. -->
+      <SolidColorBrush x:Key="CanvasBrush" Color="#0D1016" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FE121B34" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#C0223051" />
+      <SolidColorBrush x:Key="SearchBrush" Color="#CC1B2A4A" />
+      <SolidColorBrush x:Key="InkBrush" Color="#EDF3FF" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#AFBFDD" />
+      <SolidColorBrush x:Key="OutlineBrush" Color="#47819FD7" />
+      <SolidColorBrush x:Key="StrongOutlineBrush" Color="#647CAB" />
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#91BBFF" />
+      <SolidColorBrush x:Key="OnPrimaryBrush" Color="#0B1A3D" />
+      <SolidColorBrush x:Key="PrimarySoftBrush" Color="#CE29477A" />
+      <SolidColorBrush x:Key="OnSoftBrush" Color="#BAE3FF" />
+      <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,70%">
+        <GradientStop Color="#C5204774" Offset="0" />
+        <GradientStop Color="#CA253966" Offset="0.45" />
+        <GradientStop Color="#B4362D63" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="HeroInkBrush" Color="#F2F8FF" />
+      <RadialGradientBrush x:Key="ClockFaceBrush" Center="34%,17%" GradientOrigin="34%,17%" RadiusX="92%" RadiusY="92%">
+        <GradientStop Color="#26477C" Offset="0" />
+        <GradientStop Color="#152449" Offset=".52" />
+        <GradientStop Color="#0C1634" Offset="1" />
+      </RadialGradientBrush>
+      <LinearGradientBrush x:Key="ClockRingBrush" StartPoint="0%,0%" EndPoint="90%,100%">
+        <GradientStop Color="#78EBFF" Offset="0" />
+        <GradientStop Color="#679DFF" Offset=".48" />
+        <GradientStop Color="#B395FF" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="ClockTicksBrush" Color="#B1C7F8" />
+      <SolidColorBrush x:Key="ClockHandBrush" Color="#EAFDFF" />
+      <SolidColorBrush x:Key="SunBrush" Color="#95EFFF" />
+      <SolidColorBrush x:Key="CloudBrush" Color="#C5B8FF" />
+      <SolidColorBrush x:Key="WakeBrush" Color="#FFD28C" />
+      <SolidColorBrush x:Key="WakeSoftBrush" Color="#644C3A" />
+      <SolidColorBrush x:Key="SleepBrush" Color="#CFBEFF" />
+      <SolidColorBrush x:Key="SleepSoftBrush" Color="#3C3165" />
+      <SolidColorBrush x:Key="RestartBrush" Color="#83F1D7" />
+      <SolidColorBrush x:Key="RestartSoftBrush" Color="#15474F" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FFAFBD" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#562A46" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FFE0AB" />
+      <SolidColorBrush x:Key="WarningSoftBrush" Color="#D5513931" />
+      <SolidColorBrush x:Key="TrackBrush" Color="#35466B" />
+      <SolidColorBrush x:Key="KnobBrush" Color="#B7C6DF" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#208DC7FF" />
+      <SolidColorBrush x:Key="PressBrush" Color="#359CE5FF" />
+      <LinearGradientBrush x:Key="FocusBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#72E4FF" Offset="0" />
+        <GradientStop Color="#80A8FF" Offset=".5" />
+        <GradientStop Color="#BC9CFF" Offset="1" />
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="ScrimBrush" Color="#94030511" />
+      <SolidColorBrush x:Key="SnackBrush" Color="#243969" />
+      <SolidColorBrush x:Key="OnSnackBrush" Color="#F0F7FF" />
+    </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
   <FontFamily x:Key="AppFont">Segoe UI, Noto Sans SC, Microsoft YaHei UI, Nirmala UI, $Default</FontFamily>
@@ -92,9 +151,6 @@
   <x:Double x:Key="SectionSize">18</x:Double>
   <x:Double x:Key="BodySize">14</x:Double>
   <x:Double x:Key="SmallSize">13</x:Double>
-  <x:Double x:Key="SpaceS">8</x:Double>
-  <x:Double x:Key="SpaceM">16</x:Double>
-  <x:Double x:Key="SpaceL">24</x:Double>
   <Thickness x:Key="PageInset">32,22,32,0</Thickness>
   <Thickness x:Key="SectionInset">24,20</Thickness>
   <Thickness x:Key="FieldInset">14,10</Thickness>

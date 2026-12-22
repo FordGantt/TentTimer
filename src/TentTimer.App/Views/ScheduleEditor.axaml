@@ -2,8 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TentTimer.App.ViewModels"
              xmlns:views="using:TentTimer.App.Views"
-             xmlns:core="using:TentTimer.Core"
-             xmlns:design="using:TentTimer.App.Design"
              x:Class="TentTimer.App.Views.ScheduleEditor"
              x:DataType="vm:MainViewModel">
   <UserControl.Styles>

@@ -25,6 +25,7 @@ public sealed partial class MainViewModel
     public bool DisplayLight => !IsCustomizing && IsLightTheme;
     public bool DisplayDark => !IsCustomizing && IsDarkTheme;
     public bool DisplayCustom => IsCustomizing || IsCustomTheme;
+    public bool DisplaySpace => !IsCustomizing && IsSpaceTheme;
     public string DisplayTitle => UiText.Get((studioPage ?? Page) switch
     {
         FilterAll => "AllSchedules", FilterUpcoming => "UpcomingSchedules", FilterPast => "History",
@@ -61,6 +62,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(DisplayLight));
         OnPropertyChanged(nameof(DisplayDark));
         OnPropertyChanged(nameof(DisplayCustom));
+        OnPropertyChanged(nameof(DisplaySpace));
     }
 
     partial void OnStudioChanged(EditSession? value)
@@ -84,7 +86,7 @@ public sealed partial class MainViewModel
         Dismiss();
         StudioError = null;
         var start = services.Settings.CustomThemeId is null && !IsCustomTheme
-            ? ThemeProfile.Default with { BaseTheme = SelectedTheme } : SavedTheme;
+            ? ThemeProfile.Default with { BaseTheme = IsSpaceTheme ? ThemeChoice.Dark : SelectedTheme } : SavedTheme;
         Studio = new EditSession(start);
     }
 
@@ -134,11 +136,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(ActiveProfile));
         }
         else
-        {
-            loadingSettings = true;
-            try { SelectedTheme = ThemeChoice.Custom; }
-            finally { loadingSettings = false; }
-        }
+            RestoreSettings(() => SelectedTheme = ThemeChoice.Custom);
         session.Applied = true;
         var target = afterStudio is null ? studioPage : null;
         Notice = UiText.Get("ThemeApplied");

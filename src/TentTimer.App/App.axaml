@@ -19,5 +19,6 @@
     <StyleInclude Source="/Design/Components.axaml" />
     <StyleInclude Source="/Design/Settings.axaml" />
     <StyleInclude Source="/Design/Modules.axaml" />
+    <StyleInclude Source="/Design/Space.axaml" />
   </Application.Styles>
 </Application>

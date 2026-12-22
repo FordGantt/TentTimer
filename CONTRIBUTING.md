@@ -16,6 +16,7 @@
 | [src/TentTimer.App](src/TentTimer.App) | Avalonia 桌面窗口、视图模型、通知、个性化和启动流程 |
 | [src/TentTimer.Core](src/TentTimer.Core) | 计划计算、执行与恢复、自动化、日志、存储与本地化 |
 | [src/TentTimer.Platform.Windows](src/TentTimer.Platform.Windows) | Windows 任务计划、唤醒来源、会话、桌面交互与电源接口 |
+| [src/TentTimer.Portable](src/TentTimer.Portable) | 便携版入口，打包时用 SDK 编译器和 Windows 自带的 .NET Framework 4.x 程序集构建。使用与主程序相同的图标和版本资源 |
 | [src/TentTimer.Platform.Mac](src/TentTimer.Platform.Mac) | 保留的独立平台适配层。当前仅发布 Windows x64 |
 | [tests](tests) | 每个工程对应的测试和隔离的 Avalonia 窗口用例 |
 | [assets](assets) · [docs](docs) | 应用图标、说明徽章、使用文档和公开示例截图 |

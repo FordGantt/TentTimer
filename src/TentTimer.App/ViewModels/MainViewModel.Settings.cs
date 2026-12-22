@@ -7,27 +7,50 @@ namespace TentTimer.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsSystemTheme), nameof(IsLightTheme), nameof(IsDarkTheme), nameof(IsCustomTheme),
-        nameof(ActiveProfile), nameof(ShowWakeSettingsFallback))]
     ThemeChoice selectedTheme;
+    public ThemeChoice SelectedTheme
+    {
+        get => selectedTheme;
+        set
+        {
+            if (value == selectedTheme || value == ThemeChoice.Space && !IsSpaceUnlocked) return;
+            if (!loadingSettings && !TrySave(services.Settings with { Theme = value.ToString() })) return;
+            SetProperty(ref selectedTheme, value);
+            NotifyAppearance();
+            Appearance.Apply(value == ThemeChoice.Custom ? SavedTheme.BaseTheme : value);
+            OnPropertyChanged(nameof(IsSystemTheme));
+            OnPropertyChanged(nameof(IsLightTheme));
+            OnPropertyChanged(nameof(IsDarkTheme));
+            OnPropertyChanged(nameof(IsCustomTheme));
+            OnPropertyChanged(nameof(IsSpaceTheme));
+            OnPropertyChanged(nameof(ActiveProfile));
+            OnPropertyChanged(nameof(ShowWakeSettingsFallback));
+        }
+    }
 
     public bool IsSystemTheme => SelectedTheme == ThemeChoice.System;
     public bool IsLightTheme => SelectedTheme == ThemeChoice.Light;
     public bool IsDarkTheme => SelectedTheme == ThemeChoice.Dark;
+    public bool IsSpaceTheme => SelectedTheme == ThemeChoice.Space;
+    public bool IsSpaceUnlocked => services.Settings.SpaceUnlocked;
+
+    internal bool UnlockSpace()
+    {
+        if (IsSpaceUnlocked) return true;
+        if (!IsAbout || IsBlocked) return false;
+        // A previously rejected "Space" preference must not activate itself on the next launch.
+        if (!TrySave(services.Settings with { SpaceUnlocked = true, Theme = SelectedTheme.ToString() })) return false;
+        OnPropertyChanged(nameof(IsSpaceUnlocked));
+        return true;
+    }
 
     [RelayCommand]
     void ChooseTheme(string theme)
     {
         var choice = Appearance.Read(theme);
+        if (choice == ThemeChoice.Space && !IsSpaceUnlocked) return;
         if (choice == ThemeChoice.Custom) Customize();
         else RequestExitStudio(() => SelectedTheme = choice);
-    }
-
-    partial void OnSelectedThemeChanged(ThemeChoice value)
-    {
-        NotifyAppearance();
-        Appearance.Apply(value == ThemeChoice.Custom ? SavedTheme.BaseTheme : value);
-        SaveSetting(services.Settings with { Theme = value.ToString() });
     }
 
     public bool CanStartAtLogin => services.LoginItem is not null;
@@ -48,9 +71,7 @@ public sealed partial class MainViewModel
         if (loadingSettings) return;
         if (!ShowModernStandby || IsCustomizing)
         {
-            loadingSettings = true;
-            try { SettingModernStandby = services.Settings.UseModernStandby; }
-            finally { loadingSettings = false; }
+            RestoreSettings(() => SettingModernStandby = services.Settings.UseModernStandby);
             return;
         }
         SaveSetting(services.Settings with { UseModernStandby = value });
@@ -64,20 +85,28 @@ public sealed partial class MainViewModel
     [ObservableProperty] bool settingCheckForUpdates;
     [ObservableProperty] bool settingStartAtLogin;
 
-    void LoadSettings()
+    // Restoring saved values must not write them back, even if another binding fires.
+    void RestoreSettings(Action restore)
     {
+        var loading = loadingSettings;
         loadingSettings = true;
-        SettingDryRun = services.Settings.DryRun;
-        SettingModernStandby = services.Settings.UseModernStandby;
-        SettingReminderSeconds = services.Settings.ReminderSeconds;
-        SettingCheckForUpdates = services.Settings.CheckForUpdates;
+        try { restore(); }
+        finally { loadingSettings = loading; }
+    }
+
+    void LoadSettings() => RestoreSettings(() =>
+    {
+        var settings = services.Settings;
+        SettingDryRun = settings.DryRun;
+        SettingModernStandby = settings.UseModernStandby;
+        SettingReminderSeconds = settings.ReminderSeconds;
+        SettingCheckForUpdates = settings.CheckForUpdates;
         SettingStartAtLogin = services.LoginItem?.IsEnabled == true;
         // A zero threshold in an older JSON file disables prompts even if its flag is true.
-        SettingPauseForActiveUse = services.Settings.PauseForActiveUse && services.Settings.IdleThresholdSeconds > 0;
-        SettingIdleSeconds = services.Settings.IdleThresholdSeconds > 0
-            ? services.Settings.IdleThresholdSeconds : new AppSettings().IdleThresholdSeconds;
-        loadingSettings = false;
-    }
+        SettingPauseForActiveUse = settings.PauseForActiveUse && settings.IdleThresholdSeconds > 0;
+        SettingIdleSeconds = settings.IdleThresholdSeconds > 0
+            ? settings.IdleThresholdSeconds : new AppSettings().IdleThresholdSeconds;
+    });
 
     partial void OnSettingDryRunChanged(bool value) =>
         SaveSetting(services.Settings with { DryRun = value });
@@ -111,9 +140,7 @@ public sealed partial class MainViewModel
         catch (Exception e)
         {
             services.Log.Write($"Start at sign-in failed: {e}");
-            loadingSettings = true;
-            SettingStartAtLogin = !value;
-            loadingSettings = false;
+            RestoreSettings(() => SettingStartAtLogin = !value);
             Error = UiText.Format("LoginError", e.Message);
         }
     }
@@ -123,9 +150,7 @@ public sealed partial class MainViewModel
     {
         if (loadingSettings || TrySave(next)) return;
         LoadSettings();
-        loadingSettings = true;
-        SelectedTheme = Appearance.Read(services.Settings.Theme);
-        loadingSettings = false;
+        RestoreSettings(() => SelectedTheme = Appearance.FromSettings(services.Settings));
     }
 
     bool TrySave(AppSettings settings)

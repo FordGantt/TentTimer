@@ -2,8 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TentTimer.App.ViewModels"
              xmlns:views="using:TentTimer.App.Views"
-             xmlns:core="using:TentTimer.Core"
-             xmlns:design="using:TentTimer.App.Design"
              x:Class="TentTimer.App.Views.SettingsPage"
              x:DataType="vm:MainViewModel">
   <ScrollViewer Classes="gutter" Name="SettingsScroll" VerticalScrollBarVisibility="Auto" BringIntoViewOnFocusChange="True">
@@ -17,39 +15,68 @@
         <Border Classes="divider" />
         <StackPanel Name="ThemeRow" Spacing="12" Margin="0,6" Container.Name="ThemeGroup" Container.Sizing="Width">
           <TextBlock Classes="label" Text="{DynamicResource Loc.Theme}" />
-          <UniformGrid Classes="themeChoices" Margin="-4,0">
-            <Button Name="ChooseSystem" Classes="tile themePreview" Classes.selected="{Binding DisplaySystem}"
-                    Command="{Binding ChooseThemeCommand}" CommandParameter="System"
-                    AutomationProperties.Name="{DynamicResource Loc.ThemeSystem}">
-              <StackPanel Spacing="10">
-                <PathIcon Data="{StaticResource Icon.System}" Width="24" Height="24" />
-                <TextBlock Text="{DynamicResource Loc.ThemeSystem}" TextWrapping="Wrap" TextAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button Name="ChooseLight" Classes="tile themePreview" Classes.selected="{Binding DisplayLight}"
-                    Command="{Binding ChooseThemeCommand}" CommandParameter="Light"
-                    AutomationProperties.Name="{DynamicResource Loc.ThemeLight}">
-              <StackPanel Spacing="10">
-                <PathIcon Data="{StaticResource Icon.Wake}" Width="24" Height="24" />
-                <TextBlock Text="{DynamicResource Loc.ThemeLight}" TextWrapping="Wrap" TextAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button Name="ChooseDark" Classes="tile themePreview" Classes.selected="{Binding DisplayDark}"
-                    Command="{Binding ChooseThemeCommand}" CommandParameter="Dark"
-                    AutomationProperties.Name="{DynamicResource Loc.ThemeDark}">
-              <StackPanel Spacing="10">
-                <PathIcon Data="{StaticResource Icon.Sleep}" Width="24" Height="24" />
-                <TextBlock Text="{DynamicResource Loc.ThemeDark}" TextWrapping="Wrap" TextAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button Name="ChooseCustom" Classes="tile themePreview" Classes.selected="{Binding DisplayCustom}"
-                    Command="{Binding CustomizeCommand}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}">
-              <StackPanel Spacing="10">
-                <PathIcon Data="{StaticResource Icon.Palette}" Width="24" Height="24" />
-                <TextBlock Text="{DynamicResource Loc.ThemeCustom}" TextWrapping="Wrap" TextAlignment="Center" />
-              </StackPanel>
-            </Button>
-          </UniformGrid>
+          <Grid ColumnDefinitions="4*,*" RowDefinitions="Auto,Auto" Margin="-4,0">
+            <Grid.Styles>
+              <Style Selector="Button.themePreview">
+                <Setter Property="ContentTemplate">
+                  <DataTemplate x:DataType="Geometry">
+                    <StackPanel Spacing="10">
+                      <PathIcon Data="{Binding}" Width="24" Height="24" />
+                      <TextBlock Text="{Binding $parent[Button].(AutomationProperties.Name)}" TextWrapping="Wrap"
+                                 TextAlignment="Center" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </Setter>
+              </Style>
+              <Style Selector="UniformGrid.themeChoices">
+                <Setter Property="Grid.ColumnSpan" Value="2" />
+              </Style>
+              <Style Selector="UniformGrid.themeChoices.unlocked">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+              </Style>
+              <Style Selector="Button#ChooseSpace">
+                <Setter Property="Grid.Column" Value="1" />
+              </Style>
+              <ContainerQuery Name="ThemeGroup" Query="max-width:610">
+                <Style Selector="UniformGrid.themeChoices.unlocked">
+                  <Setter Property="Grid.ColumnSpan" Value="2" />
+                </Style>
+                <Style Selector="Button#ChooseSpace">
+                  <Setter Property="Grid.Column" Value="0" />
+                  <Setter Property="Grid.ColumnSpan" Value="2" />
+                  <Setter Property="Grid.Row" Value="1" />
+                  <Setter Property="Margin" Value="4,7,4,0" />
+                  <Setter Property="Padding" Value="8,11" />
+                </Style>
+                <Style Selector="Button#ChooseSpace StackPanel">
+                  <Setter Property="Orientation" Value="Horizontal" />
+                </Style>
+              </ContainerQuery>
+              <ContainerQuery Name="ThemeGroup" Query="max-width:240">
+                <Style Selector="Button#ChooseSpace StackPanel">
+                  <Setter Property="Orientation" Value="Vertical" />
+                </Style>
+              </ContainerQuery>
+            </Grid.Styles>
+            <UniformGrid Classes="themeChoices" Classes.unlocked="{Binding IsSpaceUnlocked}">
+              <Button Name="ChooseSystem" Classes="tile themePreview" Classes.selected="{Binding DisplaySystem}"
+                      Command="{Binding ChooseThemeCommand}" CommandParameter="System"
+                      Content="{StaticResource Icon.System}" AutomationProperties.Name="{DynamicResource Loc.ThemeSystem}" />
+              <Button Name="ChooseLight" Classes="tile themePreview" Classes.selected="{Binding DisplayLight}"
+                      Command="{Binding ChooseThemeCommand}" CommandParameter="Light"
+                      Content="{StaticResource Icon.Wake}" AutomationProperties.Name="{DynamicResource Loc.ThemeLight}" />
+              <Button Name="ChooseDark" Classes="tile themePreview" Classes.selected="{Binding DisplayDark}"
+                      Command="{Binding ChooseThemeCommand}" CommandParameter="Dark"
+                      Content="{StaticResource Icon.Sleep}" AutomationProperties.Name="{DynamicResource Loc.ThemeDark}" />
+              <Button Name="ChooseCustom" Classes="tile themePreview" Classes.selected="{Binding DisplayCustom}"
+                      Command="{Binding CustomizeCommand}"
+                      Content="{StaticResource Icon.Palette}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}" />
+            </UniformGrid>
+            <Button Name="ChooseSpace" Classes="tile themePreview" Classes.selected="{Binding DisplaySpace}"
+                    IsVisible="{Binding IsSpaceUnlocked, FallbackValue=False}"
+                    Command="{Binding ChooseThemeCommand}" CommandParameter="Space"
+                    Content="{StaticResource Icon.Space}" AutomationProperties.Name="{DynamicResource Loc.ThemeSpace}" />
+          </Grid>
         </StackPanel>
       </StackPanel>
 

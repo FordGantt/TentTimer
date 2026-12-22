@@ -139,8 +139,14 @@ public class ArrangementTests
     }
 
     [Fact]
-    public void Adding_the_guide_keeps_legacy_default_pages_native_and_preserves_custom_groups()
+    public void New_about_rows_keep_legacy_pages_native_and_preserve_custom_groups()
     {
+        Assert.Equal(Default, LayoutRegistry.Normalize(Default.Where(s => s.Id != "about.project")));
+        Assert.Equal(Default, LayoutRegistry.Normalize(Default.Where(s => s.Id is not ("about.project" or "about.guide"))));
+        var custom = Hide(Default, "website");
+        var upgraded = LayoutRegistry.Normalize(custom.Where(s => s.Id != "about.project"));
+        Assert.Equal(custom.Where(s => s.Id != "about.project"), upgraded.Where(s => s.Id != "about.project"));
+        Assert.Single(upgraded, s => s.Id == "about.project");
         var old = Default.Where(s => s.Id != "about.guide");
         Assert.Equal(Default, LayoutRegistry.Normalize(old));
         var grouped = Combine(Default, "website", "feedback");
@@ -162,7 +168,7 @@ public class ArrangementTests
         Assert.Equal(hidden, Move(hidden, "filter", Home, "quick.sleep"));
         Assert.Equal(hidden, Restore(hidden, "quick.sleep", Editor));
         var restored = Restore(hidden, "quick.sleep", About, "feedback");
-        Assert.Equal(["version", "about.guide", "about.updates", "website", "quick.sleep", "feedback", "data"], Visible(restored, About));
+        Assert.Equal(["version", "about.guide", "about.updates", "about.project", "website", "quick.sleep", "feedback", "data"], Visible(restored, About));
         Assert.False(Item(restored, "quick.sleep").Hidden);
         Assert.Equal(restored, Restore(restored, "quick.sleep", Home));
         Assert.Equal(Default, Restore(Hide(Default, "quick.wake"), "quick.wake", Home, "quick.sleep"));

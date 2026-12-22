@@ -17,12 +17,16 @@ public partial class MainWindow : Window
     PersonalizationStudio? studio;
     bool leavingStudio;
     readonly Design.SheetMotion sheetMotion;
+    readonly Space.SpaceEnvironment windowSpace;
+    internal Space.SpaceDiscovery Discovery { get; }
 
     public MainWindow() : this(Design.Motion.IsEnabled) { }
 
-    internal MainWindow(bool animateSheet)
+    internal MainWindow(bool animateSheet, TimeProvider? clock = null)
     {
         InitializeComponent();
+        windowSpace = new(this, SceneTheme, StarField, FeedbackLight, Shell);
+        Discovery = new(this, windowSpace, animateSheet, clock ?? TimeProvider.System);
         sheetMotion = new(this, EditorSheet, ModalLayer, animateSheet);
         // Hidden/minimized windows may not receive another animation frame.
         PropertyChanged += (_, e) =>
@@ -54,14 +58,18 @@ public partial class MainWindow : Window
             {
                 sheetMotion.Finish();
                 model.PropertyChanged -= OnStateChanged;
+                model.ScheduleCompleted -= ShowCompletion;
                 model.ChoosePreset = null;
                 model.CommitDateInput = null;
                 model.AnimateEditorClose = null;
             }
+            Discovery.Clear(false);
             model = DataContext as MainViewModel;
+            Discovery.Sync();
             if (model is not null)
             {
                 model.PropertyChanged += OnStateChanged;
+                model.ScheduleCompleted += ShowCompletion;
                 model.ChoosePreset = id => PresetWindow.ChooseAsync(this, model, id);
                 model.CommitDateInput = CommitDateInput;
                 model.AnimateEditorClose = AnimateEditorClose;
@@ -73,6 +81,7 @@ public partial class MainWindow : Window
         {
             if (model is null) return;
             studio?.Disconnect();
+            model.ScheduleCompleted -= ShowCompletion;
             model.PropertyChanged -= OnStateChanged;
             model.ChoosePreset = null;
             model.CommitDateInput = null;
@@ -80,6 +89,11 @@ public partial class MainWindow : Window
             AdvancedHost.Content = null;
             model.Dispose();
         };
+    }
+
+    void ShowCompletion()
+    {
+        if (model is { IsBlocked: false }) windowSpace.Complete(Schedules.ClockModule);
     }
 
     void Adapt(Size size)
@@ -238,14 +252,18 @@ public partial class MainWindow : Window
         switch (args.PropertyName)
         {
             case nameof(MainViewModel.ActiveProfile): ApplyProfile(); return;
-            case nameof(MainViewModel.Page): ShowPage(); return;
+            case nameof(MainViewModel.Page):
+                Discovery.Sync();
+                ShowPage();
+                windowSpace.ChangePage(PageContent);
+                return;
             case "":
                 model.RefreshPresetCaption();
                 if (model.IsAdvanced) AdvancedHost.Content = new AdvancedPage(model, this);
                 return;
             case nameof(MainViewModel.HasSearch) when model.IsSchedules && model.IsCustomTheme: ShowPage(); return;
             case nameof(MainViewModel.Studio): MountStudio(); return;
-            case nameof(MainViewModel.IsBlocked): break;
+            case nameof(MainViewModel.IsBlocked): Discovery.Sync(); break;
             default: return;
         }
         if (model.IsEditorOpen && model.IsDialogOpen)
@@ -285,7 +303,7 @@ public partial class MainWindow : Window
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || model is null) return;
+        if (e.Handled || model is null || Discovery.Showing) return;
         if (studio is not null)
         {
             studio.HandleShortcut(e);

@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:TentTimer.App.ViewModels"
         xmlns:personal="using:TentTimer.App.Personalization"
+        xmlns:space="using:TentTimer.App.Space"
         xmlns:views="using:TentTimer.App.Views"
         x:Class="TentTimer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel" Title="TentTimer"
@@ -105,6 +106,7 @@
     <Grid TextElement.Foreground="{DynamicResource InkBrush}">
       <views:SceneGuard Name="SceneGuard">
         <Grid Name="Scene" Background="{DynamicResource CanvasBrush}">
+          <space:SpaceBackdrop Name="StarField" />
           <personal:WallpaperSurface Name="ActiveWallpaper" Settings="{Binding ActiveProfile.Wallpaper}" />
           <personal:WallpaperSurface Name="PreviewWallpaper" IsVisible="False" />
           <!-- One continuous surface, independent of the card radius, page margins and scrollbar. -->
@@ -150,6 +152,7 @@
                     <PathIcon Data="{StaticResource Icon.Wake}" IsVisible="{Binding DisplayLight}" />
                     <PathIcon Data="{StaticResource Icon.Sleep}" IsVisible="{Binding DisplayDark}" />
                     <PathIcon Data="{StaticResource Icon.Palette}" IsVisible="{Binding DisplayCustom}" />
+                    <PathIcon Data="{StaticResource Icon.Space}" IsVisible="{Binding DisplaySpace}" />
                   </Grid>
                   <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedRight">
@@ -312,7 +315,10 @@
           </Grid>
         </Grid>
       </views:SceneGuard>
+      <space:Starlight Name="FeedbackLight" />
       <Grid Name="StudioHost" IsVisible="{Binding IsCustomizing}"
+            KeyboardNavigation.TabNavigation="Cycle" />
+      <Grid Name="DiscoveryHost" IsVisible="False" IsHitTestVisible="False" FlowDirection="LeftToRight"
             KeyboardNavigation.TabNavigation="Cycle" />
     </Grid>
   </ThemeVariantScope>

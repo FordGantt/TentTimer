@@ -6,9 +6,8 @@ using System.Text;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 
-// The .NET SDK copies the DLL's version resource into apphost.exe. Stamp only RT_VERSION
-// on the intermediate native host, before copying, packaging or signing. Keep RT_GROUP_ICON,
-// the application manifest, the apphost binding and the managed assembly untouched.
+// Apply the same Explorer metadata to the app host and the portable launcher.
+// Only RT_VERSION changes, before packaging or signing. Preserve icons and manifests.
 public sealed class StampWindowsHost : Task
 {
     [Required] public string Host { get; set; }

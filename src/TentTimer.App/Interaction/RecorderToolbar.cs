@@ -87,7 +87,7 @@ internal sealed class RecorderToolbar : Window
         var card = UI.Card(UI.Column(10, handle, details, actions), "SurfaceBrush", 16, 20);
         card.BorderThickness = new Thickness(1);
         card.Bind(Border.BorderBrushProperty, card.GetResourceObservable("StrongOutlineBrush"));
-        Content = card;
+        Content = Space.SpaceEnvironment.Frame(this, card, 18);
         cancel.Click += (_, _) => Close();
         pause.Click += (_, _) =>
         {

@@ -43,7 +43,7 @@ internal sealed class AuditReminderWindow : Window
         var footer = U.Column(8, error, actions);
         Grid.SetRow(footer, 2);
         layout.Children.AddRange([U.Text(title, "title"), content, footer]);
-        Content = layout;
+        Content = Space.SpaceEnvironment.Frame(this, layout);
         Opened += (_, _) =>
         {
             // Use the natural height for short reminders. The content scrolls on a small

@@ -1,43 +1,41 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TentTimer.App.ViewModels"
-             xmlns:views="using:TentTimer.App.Views"
-             xmlns:core="using:TentTimer.Core"
-             xmlns:design="using:TentTimer.App.Design"
              x:Class="TentTimer.App.Views.ThemeOptions"
              x:DataType="vm:MainViewModel">
   <StackPanel Spacing="2">
+    <StackPanel.Styles>
+      <Style Selector="Button.menu">
+        <Setter Property="ContentTemplate">
+          <DataTemplate x:DataType="Geometry">
+            <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
+              <PathIcon Width="19" Height="19" Data="{Binding}" />
+              <TextBlock Grid.Column="1" Text="{Binding $parent[Button].(AutomationProperties.Name)}"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+              <PathIcon Grid.Column="2" Classes="small themeCheck" Data="{StaticResource Icon.Check}" />
+            </Grid>
+          </DataTemplate>
+        </Setter>
+      </Style>
+      <Style Selector="Button.menu:not(.selected) PathIcon.themeCheck">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </StackPanel.Styles>
     <Button Name="SystemButton" Classes="menu" Classes.selected="{Binding IsSystemTheme}"
-            Command="{Binding ChooseThemeCommand}" CommandParameter="System">
-      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
-        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.System}" />
-        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeSystem}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsSystemTheme}" />
-      </Grid>
-    </Button>
+            Command="{Binding ChooseThemeCommand}" CommandParameter="System"
+            Content="{StaticResource Icon.System}" AutomationProperties.Name="{DynamicResource Loc.ThemeSystem}" />
     <Button Name="LightButton" Classes="menu" Classes.selected="{Binding IsLightTheme}"
-            Command="{Binding ChooseThemeCommand}" CommandParameter="Light">
-      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
-        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Wake}" />
-        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeLight}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsLightTheme}" />
-      </Grid>
-    </Button>
+            Command="{Binding ChooseThemeCommand}" CommandParameter="Light"
+            Content="{StaticResource Icon.Wake}" AutomationProperties.Name="{DynamicResource Loc.ThemeLight}" />
     <Button Name="DarkButton" Classes="menu" Classes.selected="{Binding IsDarkTheme}"
-            Command="{Binding ChooseThemeCommand}" CommandParameter="Dark">
-      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
-        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Sleep}" />
-        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeDark}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsDarkTheme}" />
-      </Grid>
-    </Button>
+            Command="{Binding ChooseThemeCommand}" CommandParameter="Dark"
+            Content="{StaticResource Icon.Sleep}" AutomationProperties.Name="{DynamicResource Loc.ThemeDark}" />
     <Button Name="CustomButton" Classes="menu" Classes.selected="{Binding IsCustomTheme}"
-            Command="{Binding CustomizeCommand}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}">
-      <Grid ColumnDefinitions="Auto,*,20" ColumnSpacing="12">
-        <PathIcon Width="19" Height="19" Data="{StaticResource Icon.Palette}" />
-        <TextBlock Grid.Column="1" Text="{DynamicResource Loc.ThemeCustom}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <PathIcon Grid.Column="2" Classes="small" Data="{StaticResource Icon.Check}" IsVisible="{Binding IsCustomTheme}" />
-      </Grid>
-    </Button>
+            Command="{Binding CustomizeCommand}"
+            Content="{StaticResource Icon.Palette}" AutomationProperties.Name="{DynamicResource Loc.ThemeCustom}" />
+    <Button Name="SpaceButton" Classes="menu" Classes.selected="{Binding IsSpaceTheme}"
+            IsVisible="{Binding IsSpaceUnlocked, FallbackValue=False}"
+            Command="{Binding ChooseThemeCommand}" CommandParameter="Space"
+            Content="{StaticResource Icon.Space}" AutomationProperties.Name="{DynamicResource Loc.ThemeSpace}" />
   </StackPanel>
 </UserControl>

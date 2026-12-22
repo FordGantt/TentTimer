@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Vector silhouettes on a 24-unit grid. PathIcon inherits the current text colour. -->
+  <StreamGeometry x:Key="Icon.Space">M10 2 Q11.8 10.2 20 12 Q11.8 13.8 10 22 Q8.2 13.8 0 12 Q8.2 10.2 10 2 Z M19 0 Q19.8 4.2 24 5 Q19.8 5.8 19 10 Q18.2 5.8 14 5 Q18.2 4.2 19 0 Z M20 16 Q20.6 19.4 24 20 Q20.6 20.6 20 24 Q19.4 20.6 16 20 Q19.4 19.4 20 16 Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Add">M11 3H13V11H21V13H13V21H11V13H3V11H11Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Close">M5.7 4.3L12 10.6L18.3 4.3L19.7 5.7L13.4 12L19.7 18.3L18.3 19.7L12 13.4L5.7 19.7L4.3 18.3L10.6 12L4.3 5.7Z</StreamGeometry>
   <StreamGeometry x:Key="Icon.Calendar">F0 M5 3H19A3 3 0 0 1 22 6V19A3 3 0 0 1 19 22H5A3 3 0 0 1 2 19V6A3 3 0 0 1 5 3Z M5 4.8Q3.8 4.8 3.8 6V8H20.2V6Q20.2 4.8 19 4.8Z M3.8 9.8V19Q3.8 20.2 5 20.2H19Q20.2 20.2 20.2 19V9.8Z M6 12H8.4V14.2H6Z M10.8 12H13.2V14.2H10.8Z M15.6 12H18V14.2H15.6Z M6 16H8.4V18.2H6Z M10.8 16H13.2V18.2H10.8Z</StreamGeometry>

@@ -59,6 +59,7 @@ public static class LayoutRegistry
         new("version", "About", "Icon.Info", LayoutPage.About),
         new("about.guide", "Guide", "Icon.Guide", LayoutPage.About, 3, 2),
         new("about.updates", "Updates", "Icon.Restart", LayoutPage.About, Template: "updates"),
+        new("about.project", "ProjectHome", "Icon.Globe", LayoutPage.About, 1),
         new("website", "Attribution", "Icon.Open", LayoutPage.About, 1),
         new("feedback", "ReportBug", "Icon.Open", LayoutPage.About, 1),
         new("data", "OpenData", "Icon.Folder", LayoutPage.About, 1),
@@ -122,25 +123,29 @@ public static class LayoutRegistry
             // Older layouts kept the Advanced settings shortcut under its original ID.
             var slot = originalSlot.Id == "parental" ? originalSlot with { Id = "advanced" } : originalSlot;
             if (!byId.TryGetValue(slot.Id, out var d) || !seen.Add(slot.Id)) continue;
+            var validPage = CanPlace(slot.Id, slot.Page);
             accepted.Add(slot with
             {
-                Page = CanPlace(slot.Id, slot.Page) ? slot.Page : d.Page,
+                Page = validPage ? slot.Page : d.Page,
                 Span = Math.Clamp(slot.Span, d.MinSpan, 3),
                 Size = Math.Clamp(slot.Size, 1, 3),
-                Frame = CanPlace(slot.Id, slot.Page) ? slot.Frame?.Sanitize() : null,
+                Frame = validPage ? slot.Frame?.Sanitize() : null,
                 Group = slot.Hidden || string.IsNullOrWhiteSpace(slot.Group) ? null : slot.Group,
             });
         }
-        // Legacy profiles with an untouched About page should still use the native page.
-        // Insert its new guide in the same order as AboutPage. Never split a custom group.
-        if (!seen.Contains("about.guide") && accepted.Where(s => s.Page == LayoutPage.About)
-                .SequenceEqual(Default.Where(s => s.Page == LayoutPage.About && s.Id != "about.guide")))
+        // An untouched older About page keeps its native layout when new rows appear.
+        // On customized pages append missing rows without moving groups or hidden items.
+        if (seen.Count < All.Count)
         {
-            accepted.Insert(accepted.FindIndex(s => s.Id == "version") + 1, Default.Single(s => s.Id == "about.guide"));
-            seen.Add("about.guide");
+            var about = Default.Where(s => s.Page == LayoutPage.About).ToArray();
+            if (accepted.Where(s => s.Page == LayoutPage.About).SequenceEqual(about.Where(s => seen.Contains(s.Id))))
+            {
+                accepted.RemoveAll(s => s.Page == LayoutPage.About);
+                accepted.AddRange(about);
+                foreach (var row in about) seen.Add(row.Id);
+            }
+            accepted.AddRange(Default.Where(s => !seen.Contains(s.Id)));
         }
-        foreach (var item in Default)
-            if (!seen.Contains(item.Id)) accepted.Add(item);
 
         // Preserve the exact position of hidden items so they can be restored in place.
         var result = accepted.OrderBy(s => s.Page).ToArray();

@@ -33,7 +33,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         if (Design.Motion.IsEnabled) Styles.Add(Design.Motion.Styles());
-        var choice = Appearance.Read(Services?.Settings.Theme);
+        var choice = Appearance.FromSettings(Services?.Settings);
         if (choice == ThemeChoice.Custom && Services is { } services)
             choice = ThemeStore.Read(services.DataDirectory, services.Settings, out _).BaseTheme;
         Appearance.Apply(choice);
@@ -126,7 +126,7 @@ public partial class App : Application
 
     void StartUpdateChecks()
     {
-        if (AppInfo.ReleaseRepository is null) return;
+        if (!updater.IsInstalled) return;
         async void Check()
         {
             if (Services.Settings.CheckForUpdates) await updater.CheckAsync();

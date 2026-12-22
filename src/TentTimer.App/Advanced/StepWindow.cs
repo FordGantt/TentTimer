@@ -44,7 +44,7 @@ internal sealed class StepWindow : Window
         Grid.SetRow(error, 2);
         Grid.SetRow(buttons, 3);
         content.Children.AddRange([Text(heading, "title"), scroll, error, buttons]);
-        Content = content;
+        Content = Space.SpaceEnvironment.Frame(this, content);
 
         kind = Pick("StepKind", Get("Adv.Choose"), manual.Select(k => Get("Step." + k)),
             Math.Max(0, Array.IndexOf(manual, initial.Kind)));

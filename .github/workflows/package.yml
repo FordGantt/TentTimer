@@ -48,6 +48,8 @@ jobs:
           path: |
             artifacts/release/TentTimer-${{ github.ref_name }}-Windows-x64.zip
             artifacts/release/TentTimer-${{ github.ref_name }}-Setup-x64.exe
+            artifacts/release/TentTimer-*-win-x64-full.nupkg
+            artifacts/release/releases.win-x64.json
             artifacts/release/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0

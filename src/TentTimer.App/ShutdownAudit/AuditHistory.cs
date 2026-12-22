@@ -98,7 +98,7 @@ internal sealed class AuditHistory : Window
         Grid.SetRow(paging, 2);
         var grid = new Grid { Margin = new Thickness(20, 16), RowDefinitions = new("Auto,*,Auto"), RowSpacing = 10 };
         grid.Children.AddRange([top, scroll, paging]);
-        Content = grid;
+        Content = Space.SpaceEnvironment.Frame(this, grid);
         Opened += (_, _) =>
         {
             find.Focus();
