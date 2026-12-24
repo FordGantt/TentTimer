@@ -2,7 +2,14 @@
 
 [返回首页](../README.md) · [使用指南](usage.md) · [从源码构建](../CONTRIBUTING.md)
 
-TentTimer v1.0.0 面向 **Windows 11 x64**。发布包包含所需的 .NET 运行时，使用成品无需安装开发工具。在 [GitHub 正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0) 选择便携版或安装版。
+TentTimer v1.0.1 面向 **Windows 11 x64**。发布包包含所需的 .NET 运行时，使用成品无需安装开发工具。在 [GitHub 正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.1) 选择便携版或安装版。
+
+## 从旧版升级
+
+1. 备份[数据目录](#数据位置与备份)，确认当前没有录制、回放或即将执行的电源任务。
+2. 在「关于」或「设置」中选择「立即检查」。下载完成后点「重启并更新」，等待 TentTimer 重新打开。
+3. 从「关于」核对应用版本，在「全部计划」确认时间、重复日期和启用状态。便携版更新的是 `Resources/current` 内的主程序，顶层启动器的文件版本可能保持不变。
+4. 使用唤醒预设时，请在下次执行前[复核启动步骤并重新授权](usage.md#升级后重新授权)。旧预设自动执行暂停期间，独立的关机和重启计划仍然有效。
 
 ## 使用前
 
@@ -12,12 +19,12 @@ Windows 自包含版附带 .NET、Windows 组件、字体和其他第三方软�
 
 ## 选择安装方式
 
-从[正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0)的 Assets 下载所需文件并核对[校验值](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/SHA256SUMS.txt)。自行[编译打包](../CONTRIBUTING.md)时，文件在工程根目录的 `artifacts/release/` 中。
+从[正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.1)的 Assets 下载所需文件并核对[校验值](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/SHA256SUMS.txt)。自行[编译打包](../CONTRIBUTING.md)时，文件在工程根目录的 `artifacts/release/` 中。
 
 | 文件 | 用途 |
 | --- | --- |
-| `TentTimer-v1.0.0-Windows-x64.zip` | 便携版。完整解压到准备长期保留的文件夹，从解压目录顶层运行 `TentTimer.exe`。 |
-| `TentTimer-v1.0.0-Setup-x64.exe` | 安装版。运行安装程序，按提示完成安装，从开始菜单打开 TentTimer。 |
+| `TentTimer-v1.0.1-Windows-x64.zip` | 便携版。完整解压到准备长期保留的文件夹，从解压目录顶层运行 `TentTimer.exe`。 |
+| `TentTimer-v1.0.1-Setup-x64.exe` | 安装版。运行安装程序，按提示完成安装，从开始菜单打开 TentTimer。 |
 | `SHA256SUMS.txt` | 按文件名核对所下载文件的 SHA-256 校验值。 |
 
 **同一 Windows 账户请固定使用一份程序。** 便携版与安装版默认共用用户数据，Windows 计划任务还会记录程序位置。请解压到当前账户有写入权限的目录。不要在压缩包预览窗口中运行，也不要单独移动启动器。便携包顶层只有两项。
@@ -40,8 +47,8 @@ Resources/
 在程序包所在目录打开 PowerShell，按所选版本执行对应的一行。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.0-Windows-x64.zip
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.0-Setup-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.1-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.1-Setup-x64.exe
 ```
 
 将输出中的 `Hash` 与可信来源提供的 `SHA256SUMS.txt` 中**同名文件**的值完整比对。校验值可用于确认文件内容一致，无法单独证明发布者身份。如果来源不明、结果不符或系统发出安全警告，请停止运行并核实文件。可查阅微软的 [Get-FileHash 说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)。
@@ -87,7 +94,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.0-Setup-x64.exe
 
 ## 移动、更新与卸载
 
-- **更换目录或版本**　先记下计划状态，暂停相关计划、关闭登录启动并从托盘退出。将整套程序放到新位置后再打开，按需恢复启动选项与计划，并检查 Windows 任务的程序路径。旧便携版使用 `current\TentTimer.exe`，新版改为 `Resources\current\TentTimer.exe`。不要把 ZIP 直接叠加到旧目录，避免留下两套程序。
+- **手动更换程序目录**　先记下计划状态，暂停相关计划、关闭登录启动并从托盘退出。将整套程序放到新位置后再打开，按需恢复启动选项与计划，并检查 Windows 任务的程序路径。旧便携版使用 `current\TentTimer.exe`，新版改为 `Resources\current\TentTimer.exe`。不要把 ZIP 直接叠加到旧目录，避免留下两套程序。
 - **检查更新**　在「关于」或「设置」点击「立即检查」。正式版使用 `FordGantt/TentTimer` 的 GitHub Releases。开启自动下载后，TT 在启动时及随后每六小时检查一次。查到新版本会自动下载，可以立即重启程序应用，也可等到退出时应用。关闭自动下载后仍可手动检查并下载。仅在仓库公开、有完整的 Windows 更新文件且能连接 GitHub 时，在线更新才可用。
 - **暂时停用**　在「全部计划」中暂停计划。仅退出托盘会停止备用唤醒计时器和后台核查，Windows 仍可能按已经登记的任务启动程序。
 - **卸载**　先备份需要保留的数据。安装版可从 Windows「设置 → 应用 → 已安装的应用」卸载。便携版应先暂停计划并关闭登录启动，退出托盘后再移除程序目录。检查是否仍有对应的任务或启动项。用户数据目录需要单独管理。

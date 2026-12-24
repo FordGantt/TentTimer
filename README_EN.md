@@ -4,7 +4,7 @@
 <h1 align="center">TentTimer</h1>
 <p align="center">Schedule sleep and wake times on Windows and have your apps ready when you return.</p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="v1.0.0"></a>
+  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="v1.0.1"></a>
   <a href="docs/installation.md"><img src="assets/badges/platform.svg" alt="Windows 11 x64"></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT code license"></a>
 </p>
@@ -20,9 +20,11 @@ Let a PC sleep through lunch, wake it before the afternoon session and open a pr
 
 ## Getting started
 
-**Windows 11 x64** · [Portable ZIP](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Windows-x64.zip) · [Installer](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/TentTimer-v1.0.0-Setup-x64.exe) · [Checksums](https://github.com/FordGantt/TentTimer/releases/download/v1.0.0/SHA256SUMS.txt) · [Release notes](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.0)
+**Windows 11 x64** · [Portable ZIP](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/TentTimer-v1.0.1-Windows-x64.zip) · [Installer](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/TentTimer-v1.0.1-Setup-x64.exe) · [Checksums](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/SHA256SUMS.txt) · [Release notes](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.1)
 
 Both packages include .NET and are unsigned. Review the [third-party terms](third_party/README.md) before use. You can also [build from source](#build-from-source).
+
+**Upgrading from an earlier version?** Your schedules and preset bindings are kept. [Review existing wake presets](#faq) before the next wake. Automatic execution stays off until you reapprove the steps and permissions. Independent shutdown and restart schedules remain active.
 
 1. **Choose one copy.** Extract the entire portable ZIP to a permanent location and keep `Resources` next to the top-level `TentTimer.exe`. Launch that executable. For an installed copy, run Setup and launch TentTimer from Start. Check the chosen file against `SHA256SUMS.txt` with `Get-FileHash -Algorithm SHA256`. A checksum alone does not identify the publisher.
 2. **Try a paused schedule.** Select **New schedule**, turn off **Active**, choose **Wake**, set 08:00 on weekdays and save. Edit the entry to check the time and selected days.
