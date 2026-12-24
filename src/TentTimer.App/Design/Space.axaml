@@ -49,21 +49,25 @@
     <Style Selector="^ Button.primary /template/ Border#ButtonSurface">
       <Setter Property="BoxShadow" Value="inset 0 0 0 1 #59C2EEFF, inset 0 0 10 0 #35AAEFFF" />
     </Style>
+    <Style Selector="^ Button.nav, ^ Button.menu.selected, ^ Button.segment.selected, ^ Button.themePreview.selected">
+      <Setter Property="Background" Value="{StaticResource SpaceSelection}" />
+    </Style>
     <Style Selector="^ Button.nav.selected, ^ Button.menu.selected, ^ Button.segment.selected,
                      ^ Button.themePreview.selected">
-      <Setter Property="Background" Value="{StaticResource SpaceSelection}" />
       <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
     <Style Selector="^ Button.nav.selected PathIcon">
       <Setter Property="Foreground" Value="{DynamicResource SunBrush}" />
     </Style>
-    <Style Selector="^ Button.nav.selected /template/ Border#ButtonSurface,
+    <Style Selector="^ Button.nav /template/ Border#ButtonSurface,
                      ^ Button.segment.selected /template/ Border#ButtonSurface,
                      ^ Button.tile /template/ Border#ButtonSurface,
                      ^ Border.action, ^ Border.search">
       <Setter Property="BoxShadow" Value="inset 0 0 0 1 #4388CFFF" />
     </Style>
-    <Style Selector="^ :is(Button):pointerover:not(:disabled) /template/ Border#ButtonSurface,
+    <!-- Keep the hover glow independent of the fading selection rim. -->
+    <Style Selector="^ Button.nav:pointerover:not(:disabled) /template/ Border#StateLayer,
+                     ^ :is(Button):not(.nav):pointerover:not(:disabled) /template/ Border#ButtonSurface,
                      ^ ListBox#ActionChoices ListBoxItem:pointerover /template/ Border">
       <Setter Property="BoxShadow" Value="inset 0 0 0 1 #A7B7EBFF, inset 0 0 13 0 #496796FF" />
     </Style>

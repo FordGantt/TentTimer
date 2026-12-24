@@ -29,7 +29,15 @@
       <Setter Property="RenderTransform" Value="scale(0.96)" />
     </Style>
   </Style>
-  <Style Selector="Button.nav, Button.menu, Button.segment">
+  <!-- Brush interpolation to Transparent passes through white, especially with the space gradient. -->
+  <Style Selector="Button.nav /template/ Border#ButtonSurface">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.menu, Button.segment">
     <Setter Property="Transitions">
       <Transitions>
         <BrushTransition Property="Background" Duration="0:0:0.14" />

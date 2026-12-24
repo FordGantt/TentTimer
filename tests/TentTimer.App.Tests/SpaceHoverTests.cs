@@ -49,7 +49,8 @@ public partial class WindowTests
             static Border Part(Button b, string name) =>
                 b.GetVisualDescendants().OfType<Border>().First(p => p.Name == name);
             var targets = topics.Concat(nav).Select(b =>
-                (Button: b, Point: Centre(w, b), Surface: Part(b, "ButtonSurface"), State: Part(b, "StateLayer"))).ToArray();
+                (Button: b, Point: Centre(w, b), Glow: Part(b, b.Classes.Contains("nav") ? "StateLayer" : "ButtonSurface"),
+                 State: Part(b, "StateLayer"))).ToArray();
 
             // No frame clock or UI pump between moves. A delayed shadow can otherwise
             // light an earlier target long after the pointer has reached the next one.
@@ -60,13 +61,13 @@ public partial class WindowTests
                 foreach (var row in targets)
                 {
                     var over = row.Button == current.Button;
-                    Assert.Equal(over, row.Surface.BoxShadow.Count > 0);
+                    Assert.Equal(over, row.Glow.BoxShadow.Count > 0);
                     Assert.Equal(over, row.State.Background is ISolidColorBrush { Color.A: > 0 });
                 }
             }
             if (scale == 1.25) SpaceFrame(w, "hover-about");
             w.MouseMove(new Point(2, 2));
-            Assert.All(targets, row => Assert.Equal(0, row.Surface.BoxShadow.Count));
+            Assert.All(targets, row => Assert.Equal(0, row.Glow.BoxShadow.Count));
             Assert.True(vm.IsAbout);
             if (scale == 1.25)
             {
@@ -90,7 +91,7 @@ public partial class WindowTests
             Flush(w);
             Assert.DoesNotContain("spaceMotion", w.Classes);
             w.MouseMove(first.Point);
-            Assert.Equal(0, first.Surface.BoxShadow.Count);
+            Assert.Equal(0, first.Glow.BoxShadow.Count);
             if (Motion.IsEnabled) Assert.NotNull(first.State.Transitions);
         }
         finally

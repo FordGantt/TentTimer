@@ -280,8 +280,14 @@
     <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
     <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
   </Style>
-  <Style Selector="Button.tonal, Button.segment.selected, Button.nav.selected, Button.menu.selected">
+  <!-- The navigation pill keeps its fill. Only its surface fades, never the label, focus ring or hover layer. -->
+  <Style Selector="Button.nav:not(.selected) /template/ Border#ButtonSurface">
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Button.tonal, Button.segment.selected, Button.nav, Button.menu.selected">
     <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+  </Style>
+  <Style Selector="Button.tonal, Button.segment.selected, Button.nav.selected, Button.menu.selected">
     <Setter Property="Foreground" Value="{DynamicResource OnSoftBrush}" />
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
