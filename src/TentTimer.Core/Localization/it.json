@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Gli utenti autenticati possono modificare questo percorso, inclusi script o dipendenze.",
   "LaunchReview": "Verifica il programma e gli argomenti, poi salva di nuovo il passaggio per autorizzarlo.",
   "UnsafeProgram": "Scegli un programma locale affidabile. Evita link e cartelle modificabili da altri.",
   "PresetReview": "I preset precedenti o importati sono in pausa. Controlla e salva i passaggi e il preset, poi abilita i permessi necessari.",

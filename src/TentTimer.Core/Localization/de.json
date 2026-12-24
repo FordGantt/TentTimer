@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Authentifizierte Benutzer dürfen diesen Pfad ändern. Andere können Skripte oder Abhängigkeiten ändern.",
   "LaunchReview": "Programm und Argumente prüfen und den Schritt zur Freigabe erneut speichern.",
   "UnsafeProgram": "Ein vertrauenswürdiges lokales Programm wählen. Links und für andere beschreibbare Ordner vermeiden.",
   "PresetReview": "Ältere oder importierte Vorlagen sind pausiert. Schritte und Vorlage prüfen und speichern, dann die nötigen Rechte erteilen.",

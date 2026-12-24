@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Authenticated Users can modify this path. Other users could change scripts or dependencies.",
   "LaunchReview": "Check the program and arguments, then save the step again to approve it.",
   "UnsafeProgram": "Choose a trusted local program. Avoid links and folders writable by others.",
   "PresetReview": "Older or imported presets are paused. Review and save the steps and preset, then enable the permissions you need.",

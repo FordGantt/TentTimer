@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Los usuarios autenticados pueden modificar esta ruta, incluidos los scripts o las dependencias.",
   "LaunchReview": "Revisa el programa y los argumentos y vuelve a guardar el paso para autorizarlo.",
   "UnsafeProgram": "Elige un programa local de confianza. Evita enlaces y carpetas modificables por terceros.",
   "PresetReview": "Los ajustes antiguos o importados están en pausa. Revisa y guarda los pasos y el ajuste y activa los permisos necesarios.",

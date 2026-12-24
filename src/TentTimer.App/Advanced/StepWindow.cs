@@ -21,6 +21,7 @@ internal sealed class StepWindow : Window
     readonly TextBox target, arguments;
     readonly StackPanel fields = new() { Spacing = 14, Margin = new Thickness(1, 4, 12, 8) };
     readonly TextBlock error = Text("", "caption", "DangerBrush");
+    readonly TextBlock review = Text("", "caption", "WarningBrush");
     readonly bool wakeAuthentication;
     readonly ToggleButton background = new() { Classes = { "switch" }, VerticalAlignment = VerticalAlignment.Center };
     readonly NumericUpDown wait, timeout;
@@ -33,7 +34,7 @@ internal sealed class StepWindow : Window
         var heading = Get(original is null ? "Adv.Add" : "Adv.EditStep");
         Prepare(this, heading, 570, 690);
         var content = new Grid { RowDefinitions = new("Auto,*,Auto,Auto"), RowSpacing = 12, Margin = new Thickness(22) };
-        error.IsVisible = false;
+        error.IsVisible = review.IsVisible = false;
         var form = new StackPanel { Spacing = 14, Margin = fields.Margin };
         fields.Margin = default;
         var scroll = Scroll(form);
@@ -45,8 +46,9 @@ internal sealed class StepWindow : Window
         buttons.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetRow(scroll, 1);
         Grid.SetRow(error, 2);
+        Grid.SetRow(review, 2);
         Grid.SetRow(buttons, 3);
-        content.Children.AddRange([Text(heading, "title"), scroll, error, buttons]);
+        content.Children.AddRange([Text(heading, "title"), scroll, error, review, buttons]);
         Content = Space.SpaceEnvironment.Frame(this, content);
 
         kind = Pick("StepKind", Get("Adv.Choose"), manual.Select(k => Get("Step." + k)),
@@ -59,7 +61,12 @@ internal sealed class StepWindow : Window
         // Authorization belongs to this executable and its exact arguments, not the row.
         void RevokeOnEdit(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == TextBox.TextProperty) background.IsChecked = false;
+            if (e.Property != TextBox.TextProperty) return;
+            background.IsChecked = false;
+            error.IsVisible = review.IsVisible = false;
+#if WINDOWS
+            reviewedReplacement = null;
+#endif
         }
         target.PropertyChanged += RevokeOnEdit;
         arguments.PropertyChanged += RevokeOnEdit;
@@ -109,7 +116,10 @@ internal sealed class StepWindow : Window
 
     void Rebuild()
     {
-        error.IsVisible = false;
+        error.IsVisible = review.IsVisible = false;
+#if WINDOWS
+        reviewedReplacement = null;
+#endif
         // Clear temporary containers as well as their contents before reusing inputs.
         foreach (var panel in fields.Children.OfType<Panel>().ToArray())
         {
@@ -196,6 +206,7 @@ internal sealed class StepWindow : Window
 
     void Fail(string reason)
     {
+        review.IsVisible = false;
         error.Text = Get(reason);
         error.IsVisible = true;
     }
@@ -247,13 +258,20 @@ internal sealed class StepWindow : Window
             try
             {
                 var identity = WindowsLaunchSecurity.Authorize(value.Target);
-                if (initial.Kind == StepKind.Launch && initial.Target.Length > 0 &&
+                var replacement = initial.Kind == StepKind.Launch && initial.Target.Length > 0;
+                if ((replacement || identity.SharedAccessHash is not null) &&
                     initial.LaunchIdentity != identity && reviewedReplacement != identity)
                 {
-                    // A timeout edit must not silently grant a new executable unattended launch.
+                    // Review the exact file and grants again on the confirming click.
                     reviewedReplacement = identity;
-                    background.IsChecked = false;
-                    Fail("LaunchReview");
+                    // Editing the target already revoked the previous permission. Keep
+                    // an explicit opt-in the user made after selecting the new target.
+                    if (string.Equals(initial.Target, value.Target, StringComparison.OrdinalIgnoreCase))
+                        background.IsChecked = false;
+                    error.IsVisible = false;
+                    review.Text = identity.SharedAccessHash is null ? Get("LaunchReview")
+                        : Get("SharedLaunchWarning") + " " + Get("LaunchReview");
+                    review.IsVisible = true;
                     return;
                 }
                 value = value with { LaunchIdentity = identity };

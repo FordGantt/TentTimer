@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Kimliği doğrulanmış kullanıcılar bu yolu değiştirebilir. Başka kullanıcılar betikleri veya bağımlılıkları değiştirebilir.",
   "LaunchReview": "Programı ve bağımsız değişkenleri kontrol edin, onaylamak için adımı tekrar kaydedin.",
   "UnsafeProgram": "Güvenilir bir yerel program seçin. Bağlantılardan ve başkalarının yazabildiği klasörlerden kaçının.",
   "PresetReview": "Eski veya içe aktarılan ön ayarlar duraklatıldı. Adımları ve ön ayarı kontrol edip kaydedin, ardından gerekli izinleri açın.",

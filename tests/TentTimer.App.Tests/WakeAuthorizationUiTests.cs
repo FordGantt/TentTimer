@@ -1,4 +1,6 @@
 #if WINDOWS
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -43,6 +45,51 @@ public partial class WindowTests
         {
             if (editor.IsVisible) editor.Close();
             owner.Close();
+        }
+    });
+
+    [Fact]
+    public Task Shared_target_shows_review_then_saves_the_checked_launch() => session.Run(folder =>
+    {
+        UiText.SetLanguage("zh-Hans");
+        var owner = new Window();
+        var editor = new StepWindow(null, wakeAuthentication: true);
+        // The system temp directory may have unrelated writable ACLs.
+        var scratch = Directory.CreateDirectory(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), $"TT-Step-{Guid.NewGuid():N}"));
+        try
+        {
+            var file = new FileInfo(Path.Combine(scratch.FullName, "Fixture.exe"));
+            File.WriteAllText(file.FullName, "test data");
+            var acl = file.GetAccessControl();
+            acl.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null),
+                FileSystemRights.Modify, AccessControlType.Allow));
+            file.SetAccessControl(acl);
+            owner.Show();
+            var result = editor.ShowDialog<AutomationStep?>(owner);
+            Flush(editor);
+            Feature<TextBox>(editor, "StepTarget").Text = file.FullName;
+            Feature<ToggleButton>(editor, "BackgroundLaunch").IsChecked = true;
+            HitFeature(editor, "SaveStep");
+            Assert.False(result.IsCompleted);
+            Assert.Contains(editor.GetVisualDescendants().OfType<TextBlock>(),
+                block => block.IsEffectivelyVisible && block.Text?.Contains(Words.Get("SharedLaunchWarning")) == true);
+            Feature<TextBox>(editor, "StepArguments").Text = "--test";
+            Assert.False(Feature<ToggleButton>(editor, "BackgroundLaunch").IsChecked);
+            HitFeature(editor, "SaveStep");
+            Assert.False(result.IsCompleted);
+            HitFeature(editor, "BackgroundLaunch");
+            HitFeature(editor, "SaveStep");
+            CompleteAdvanced(result);
+            var saved = result.GetAwaiter().GetResult();
+            Assert.NotNull(saved?.LaunchIdentity?.SharedAccessHash);
+            Assert.True(saved.RunInBackground);
+        }
+        finally
+        {
+            if (editor.IsVisible) editor.Close();
+            owner.Close();
+            scratch.Delete(true);
         }
     });
 

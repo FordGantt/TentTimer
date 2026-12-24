@@ -164,7 +164,9 @@ internal sealed class RecorderPicker : Window
     void UpdateButtons()
     {
         start.IsEnabled = !loading && (Selected.Count > 0 || LaunchApproval is not null);
-        status.Text = start.IsEnabled ? "" : T("Select");
+        status.Text = LaunchApproval?.SharedAccessHash is not null
+            ? Words.Get("SharedLaunchWarning")
+            : start.IsEnabled ? "" : T("Select");
         status.IsVisible = true;
         AutomationProperties.SetHelpText(start, status.Text);
     }

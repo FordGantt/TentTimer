@@ -8,7 +8,7 @@ using TentTimer.Core;
 
 namespace TentTimer.Platform.Windows;
 
-/// <summary>Binds an approved launch to one protected, non-reparse executable until process creation completes.</summary>
+/// <summary>Binds an approved launch to one verified, non-reparse executable until process creation completes.</summary>
 public static class WindowsLaunchSecurity
 {
     const uint GenericRead = 0x80000000;
@@ -53,7 +53,8 @@ public static class WindowsLaunchSecurity
             if (root is null || new DriveInfo(root).DriveType != DriveType.Fixed) throw new StepException(failure);
             using var userToken = WindowsIdentity.GetCurrent();
             var currentUser = userToken.User?.Value ?? throw new StepException(failure);
-            PinParents(fullPath, currentUser, failure, directories, create: false, profile: false);
+            var review = new SharedLaunchAccess();
+            PinParents(fullPath, currentUser, failure, directories, create: false, review);
 
             var executable = CreateFileW(fullPath, GenericRead | ReadControl, ShareRead, 0, OpenExisting,
                 OpenReparsePoint, 0);
@@ -65,7 +66,7 @@ public static class WindowsLaunchSecurity
             }
             try { file = new FileStream(executable, FileAccess.Read); }
             catch { executable.Dispose(); throw; }
-            var info = VerifyObject(executable, currentUser, failure, directory: false);
+            var info = VerifyObject(executable, currentUser, failure, review, directory: false);
             var canonical = FinalPath(executable);
             // Never dispatch a different spelling (e.g. a short-name alias) without
             // applying the same program policy and pinning its directory chain.
@@ -77,7 +78,8 @@ public static class WindowsLaunchSecurity
                 CanonicalPath = canonical,
                 VolumeSerialNumber = info.VolumeSerialNumber,
                 FileId = ((ulong)info.FileIndexHigh << 32) | info.FileIndexLow,
-                Sha256 = Convert.ToHexString(SHA256.HashData(file))
+                Sha256 = Convert.ToHexString(SHA256.HashData(file)),
+                SharedAccessHash = review.Fingerprint()
             };
             if (!identity.IsValid() || expected is not null && !SameIdentity(expected, identity))
                 throw new StepException(failure);
@@ -112,7 +114,7 @@ public static class WindowsLaunchSecurity
                 throw new InvalidDataException("UnsafeStorage");
             using var token = WindowsIdentity.GetCurrent();
             PinParents(path, token.User?.Value ?? throw new UnauthorizedAccessException(),
-                "UnsafeStorage", pins, create, profile: true);
+                "UnsafeStorage", pins, create, review: null);
             return pins;
         }
         catch (Exception e)
@@ -125,7 +127,7 @@ public static class WindowsLaunchSecurity
     }
 
     static void PinParents(string fullPath, string currentUser, string failure,
-        List<SafeFileHandle> directories, bool create, bool profile)
+        List<SafeFileHandle> directories, bool create, SharedLaunchAccess? review)
     {
         var parent = Path.GetDirectoryName(fullPath);
         foreach (var directory in ParentDirectories(fullPath))
@@ -141,8 +143,8 @@ public static class WindowsLaunchSecurity
             }
             directories.Add(handle);
             var directParent = string.Equals(directory, parent, StringComparison.OrdinalIgnoreCase);
-            VerifyObject(handle, currentUser, failure, directory: true, directParent);
-            if (profile && directParent && !string.Equals(directory, FinalPath(handle), StringComparison.OrdinalIgnoreCase))
+            VerifyObject(handle, currentUser, failure, review, directory: true, directParent);
+            if (review is null && directParent && !string.Equals(directory, FinalPath(handle), StringComparison.OrdinalIgnoreCase))
                 throw new StepException(failure);
         }
     }
@@ -161,17 +163,18 @@ public static class WindowsLaunchSecurity
     }
 
     static FileInformation VerifyObject(SafeFileHandle handle, string currentUser, string failure,
-        bool directory, bool directParent = false)
+        SharedLaunchAccess? review, bool directory, bool directParent = false)
     {
         if (!GetFileInformationByHandle(handle, out var info)) throw new Win32Exception(Marshal.GetLastWin32Error());
         if ((info.FileAttributes & ReparsePoint) != 0 ||
             ((info.FileAttributes & Directory) != 0) != directory ||
-            !ProtectedAcl(handle, currentUser, directory, directParent))
+            !ProtectedAcl(handle, currentUser, directory, directParent, review))
             throw new StepException(failure);
         return info;
     }
 
-    static bool ProtectedAcl(SafeFileHandle handle, string currentUser, bool directory, bool directParent)
+    static bool ProtectedAcl(SafeFileHandle handle, string currentUser, bool directory, bool directParent,
+        SharedLaunchAccess? review)
     {
         var result = GetSecurityInfo(handle, 1, OwnerSecurityInformation | DaclSecurityInformation,
             out var owner, out _, out var dacl, out _, out var descriptor);
@@ -179,19 +182,25 @@ public static class WindowsLaunchSecurity
         try
         {
             if (owner == 0 || !IsValidSid(owner) || dacl == 0 || !Trusted(owner, currentUser)) return false;
+            // Profiles never receive an exception, even for grants approved for a launch.
+            review?.BeginObject(directory);
             var count = (ushort)Marshal.ReadInt16(dacl, 4);
             for (var i = 0; i < count; i++)
             {
                 if (!GetAce(dacl, i, out var ace)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 var type = Marshal.ReadByte(ace);
-                if (type is not (0 or 4 or 5 or 9 or 11)) continue; // access-allowed ACE variants
-                var flags = Marshal.ReadByte(ace, 1);
+                if ((Marshal.ReadByte(ace, 1) & InheritOnlyAce) != 0) continue;
                 var mask = (uint)Marshal.ReadInt32(ace, 4);
+                if (type == 1 && review is not null && IsValidSid(ace + 8))
+                    review.Deny(new SecurityIdentifier(ace + 8), mask);
+                if (type is not (0 or 4 or 5 or 9 or 11)) continue; // access-allowed ACE variants
                 var sid = type == 4 ? 0 : AllowedSid(ace, type);
-                var trusted = sid != 0 && IsValidSid(sid) && Trusted(sid, currentUser);
-                if (UnsafeAccess(mask, directory, (flags & InheritOnlyAce) != 0, trusted, directParent)) return false;
+                var valid = sid != 0 && IsValidSid(sid);
+                if (!UnsafeAccess(mask, directory, false, valid && Trusted(sid, currentUser), directParent)) continue;
+                if (!valid || type != 0 || review is null || !review.Allow(new SecurityIdentifier(sid), mask))
+                    return false;
             }
-            return true;
+            return review is null || review.EndObject();
         }
         finally { if (descriptor != 0) LocalFree(descriptor); }
     }
@@ -221,7 +230,7 @@ public static class WindowsLaunchSecurity
     {
         if (!expected.IsValid() || !actual.IsValid() || !string.Equals(expected.CanonicalPath, actual.CanonicalPath,
             StringComparison.OrdinalIgnoreCase) || expected.VolumeSerialNumber != actual.VolumeSerialNumber ||
-            expected.FileId != actual.FileId) return false;
+            expected.FileId != actual.FileId || expected.SharedAccessHash != actual.SharedAccessHash) return false;
         return CryptographicOperations.FixedTimeEquals(Convert.FromHexString(expected.Sha256),
             Convert.FromHexString(actual.Sha256));
     }

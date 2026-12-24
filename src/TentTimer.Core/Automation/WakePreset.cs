@@ -16,7 +16,12 @@ public sealed record LaunchIdentity
     public ulong FileId { get; init; }
     public string Sha256 { get; init; } = "";
 
+    // Absent for protected paths, including existing approvals. A new shared grant requires review.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SharedAccessHash { get; init; }
+
     public bool IsValid() => Version == 1 && FileId != 0 && CanonicalPath is { Length: >= 3 and <= 2048 } &&
+        (SharedAccessHash is null || SharedAccessHash.Length == 64 && SharedAccessHash.All(Uri.IsHexDigit)) &&
         char.IsAsciiLetter(CanonicalPath[0]) && CanonicalPath[1] == ':' && CanonicalPath[2] == '\\' &&
         !CanonicalPath.Any(char.IsControl) && Sha256 is { Length: 64 } && Sha256.All(Uri.IsHexDigit);
 }

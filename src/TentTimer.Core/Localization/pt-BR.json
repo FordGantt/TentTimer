@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Usuários autenticados podem modificar este caminho. Outros usuários podem alterar scripts ou dependências.",
   "LaunchReview": "Confira o programa e os argumentos e salve a etapa novamente para autorizar.",
   "UnsafeProgram": "Escolha um programa local confiável. Evite links e pastas que outras pessoas possam alterar.",
   "PresetReview": "Predefinições antigas ou importadas estão em pausa. Revise e salve as etapas e a predefinição e habilite as permissões necessárias.",

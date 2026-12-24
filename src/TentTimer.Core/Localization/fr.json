@@ -1,4 +1,5 @@
 {
+  "SharedLaunchWarning": "Les utilisateurs authentifiés peuvent modifier ce chemin, y compris les scripts ou les dépendances.",
   "LaunchReview": "Vérifiez le programme et ses arguments, puis enregistrez à nouveau l’étape pour l’autoriser.",
   "UnsafeProgram": "Choisissez une application locale fiable. Évitez les liens et les dossiers modifiables par des tiers.",
   "PresetReview": "Les anciens préréglages et ceux importés sont suspendus. Vérifiez et enregistrez les étapes et le préréglage, puis accordez les droits nécessaires.",
