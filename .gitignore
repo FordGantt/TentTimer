@@ -84,6 +84,7 @@ Thumbs.db
 /userdata/
 /TentTimer-data/
 settings.json*
+update-check.json*
 options.json
 presented.json
 mac-wakes.json

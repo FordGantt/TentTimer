@@ -10,9 +10,11 @@
       <ToggleButton Grid.Column="1" Name="SettingCheckForUpdatesSwitch" Classes="switch"
                     IsChecked="{Binding SettingCheckForUpdates, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Loc.AutoUpdate}" />
     </Grid>
-    <TextBlock Classes="caption" Text="{Binding Updater.Status}" IsVisible="{Binding Updater.HasStatus}" AutomationProperties.LiveSetting="Polite" />
+    <TextBlock Classes="caption" Text="{Binding Updater.Status}" IsVisible="{Binding Updater.HasStatus}"
+               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
     <WrapPanel ItemSpacing="10" LineSpacing="8">
-      <Button Classes="tonal" Content="{DynamicResource Loc.CheckNow}" Command="{Binding CheckForUpdatesCommand}" />
+      <Button Classes="tonal" Content="{DynamicResource Loc.CheckNow}" Command="{Binding CheckForUpdatesCommand}"
+              IsEnabled="{Binding !Updater.IsChecking}" IsVisible="{Binding !Updater.IsUpdateReady}" />
       <Button Classes="primary" Content="{DynamicResource Loc.UpdateNow}" Command="{Binding RestartToUpdateCommand}"
               IsVisible="{Binding Updater.IsUpdateReady}" />
     </WrapPanel>

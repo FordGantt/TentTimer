@@ -1,14 +1,59 @@
-using System.Text;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.VisualTree;
+using TentTimer.App.ViewModels;
 using TentTimer.App.Views;
 using TentTimer.Core;
-using Velopack.Logging;
-using Velopack.Sources;
+using Velopack;
+using Velopack.Locators;
 
 namespace TentTimer.App.Tests;
 
 public partial class WindowTests
 {
+    [Theory]
+    [InlineData("About", "zh-Hans", 920, 1.25)]
+    [InlineData("Settings", "en", 420, 1.5)]
+    public Task Update_panels_show_localized_retry_time_after_reopening(string page, string language, int width,
+        double scale) => session.Run(folder =>
+    {
+        var (services, clock, backend, _) = Fixture(folder);
+        var state = UpdateCheckState.After("1.0.1", clock.GetUtcNow(), UpdateResult.Limited, null,
+            TimeSpan.FromMinutes(35));
+        state.Save(folder);
+        // Even if the cooldown regresses, this manager can only read the temporary local directory.
+        var updater = new Updater(services.Log,
+            () => new UpdateManager(folder, null, new TestVelopackLocator("TentTimer", "1.0.1", folder)),
+            folder, clock, (_, _) => throw new InvalidOperationException("Automatic checks are off."));
+        using var vm = new MainViewModel(services, updater);
+        var window = new MainWindow { Width = width, Height = 620, DataContext = vm };
+        try
+        {
+            window.Show();
+            window.SetRenderScaling(scale);
+            Flush(window);
+            if (vm.IsDialogOpen) Click(window, window.ConfirmDialog);
+            vm.NavigateCommand.Execute(page);
+            Flush(window);
+            vm.CheckForUpdatesCommand.Execute(null);
+            vm.SelectedLanguage = UiText.Preference(language);
+            Flush(window);
+            var panel = window.GetVisualDescendants().OfType<UpdatePanel>().Single(p => p.IsEffectivelyVisible);
+            var button = panel.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.CheckForUpdatesCommand);
+            button.BringIntoView();
+            Flush(window);
+            var expected = state.NextCheck(false).ToLocalTime().ToString("G", UiText.Culture);
+            Assert.Contains(expected, updater.Status);
+            var message = panel.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == updater.Status);
+            Assert.True(message.IsEffectivelyVisible);
+            Assert.InRange(message.Bounds.Width, 1, panel.Bounds.Width);
+            Assert.True(button.IsEffectivelyEnabled);
+            Assert.Equal(0, backend.Calls);
+            SpaceFrame(window, "update-retry-" + page);
+        }
+        finally { window.Close(); }
+    });
+
     [Fact]
     public Task About_links_the_project_and_bug_report_separately_from_offline_notices() => session.Run(folder =>
     {
@@ -43,46 +88,4 @@ public partial class WindowTests
         }
         finally { window.Close(); }
     });
-}
-
-public class ReleaseSourceTests
-{
-    [Fact]
-    public async Task Only_stable_releases_from_our_windows_channel_are_selected()
-    {
-        var downloader = new RecordedResponses();
-        var source = Updater.ReleaseSource(downloader);
-        var feed = await source.GetReleaseFeed(NullVelopackLogger.Instance, "TentTimer", "win-x64", null, null);
-        Assert.Equal("https://api.github.com/repos/FordGantt/TentTimer/releases", downloader.Requests[0].GetLeftPart(UriPartial.Path));
-        Assert.Equal("/stable/releases.win-x64.json", downloader.Requests[1].AbsolutePath);
-        Assert.Equal("TentTimer-1.0.1-win-x64-full.nupkg", Assert.Single(feed.Assets).FileName);
-    }
-
-    // Drive the real GitHub source without contacting GitHub or applying an update.
-    sealed class RecordedResponses : IFileDownloader
-    {
-        public List<Uri> Requests { get; } = [];
-
-        public Task<string> DownloadString(string url, IDictionary<string, string>? headers, double timeout)
-        {
-            Requests.Add(new Uri(url));
-            return Task.FromResult(Requests.Count == 1 ? """
-                [
-                  {"prerelease":true,"tag_name":"v2.0.0-beta","assets":[
-                    {"name":"releases.win-x64.json","browser_download_url":"https://example.org/beta/releases.win-x64.json"}]},
-                  {"prerelease":false,"tag_name":"v1.0.1","assets":[
-                    {"name":"releases.win-x64.json","browser_download_url":"https://example.org/stable/releases.win-x64.json"},
-                    {"name":"TentTimer-1.0.1-win-x64-full.nupkg","browser_download_url":"https://example.org/stable/package"}]}
-                ]
-                """ : """
-                {"Assets":[{"PackageId":"TentTimer","Version":"1.0.1","Type":"Full","FileName":"TentTimer-1.0.1-win-x64-full.nupkg"}]}
-                """);
-        }
-
-        public async Task<byte[]> DownloadBytes(string url, IDictionary<string, string>? headers, double timeout) =>
-            Encoding.UTF8.GetBytes(await DownloadString(url, headers, timeout));
-
-        public Task DownloadFile(string url, string targetFile, Action<int> progress, IDictionary<string, string>? headers,
-            double timeout, CancellationToken cancelToken) => throw new InvalidOperationException("Unexpected package download.");
-    }
 }

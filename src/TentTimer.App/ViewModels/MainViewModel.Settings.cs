@@ -127,7 +127,7 @@ public sealed partial class MainViewModel
     partial void OnSettingCheckForUpdatesChanged(bool value)
     {
         SaveSetting(services.Settings with { CheckForUpdates = value });
-        if (value && SettingCheckForUpdates && !loadingSettings) _ = Updater.CheckAsync();
+        if (!loadingSettings && value == SettingCheckForUpdates) _ = Updater.SetAutomaticAsync(value);
     }
 
     partial void OnSettingStartAtLoginChanged(bool value)

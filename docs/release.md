@@ -36,6 +36,8 @@ Get-Content ./artifacts/release/SHA256SUMS.txt
 
 公开发布时，将五个文件放入同一个正式 Release。程序通过 `releases.win-x64.json` 查找完整包，文件名、版本、长度和摘要必须一致。不要把更新清单或完整包再压入用户下载的 ZIP。便携版的顶层入口只负责启动 `Resources/current/TentTimer.exe`。在线更新替换内部程序，若改动了顶层启动器，需要提示便携版用户重新下载 ZIP。
 
+确认正式版在 GitHub 上标为 Latest，标签使用 `vX.Y.Z`。从 `/releases/latest/download/releases.win-x64.json` 匿名读取清单，再按清单中的版本访问同仓库的 `/releases/download/vX.Y.Z/<完整包文件名>`。发布后按这个顺序核对两项附件，避免新版本上线时下载到与清单不匹配的包。检查过程无需列举仓库的所有 Releases。
+
 发布前确认 `.github/ISSUE_TEMPLATE/bug_report.yml` 位于默认分支且已启用 Issues，实测「关于 → 反馈问题」打开缺陷表单、「关于 → 项目主页」打开正确的公开仓库。仓库地址集中在 [AppInfo.cs](../src/TentTimer.App/AppInfo.cs)。
 
 程序版本和依赖由清单固定。打包时间戳等因素可能改变不同批次的文件摘要。请为每次最终分发的文件重新核对摘要。

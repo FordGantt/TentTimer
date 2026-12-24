@@ -15,7 +15,7 @@ try {
     $files = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $privatePath = @(
         '(^|/)(bin|obj|artifacts|TestResults|test-results|\.vs|\.idea|\.vscode|\.nuget|\.dotnet|\.ssh|\.aws|profiles|wallpapers|recordings|backups?|shutdown-audit|automation/runs|[^/]+\.runs)(/|$)'
-        '(^|/)(settings\.json.*|options\.json|presented\.json|mac-wakes\.json|schedules\.json.*|history\.json.*|theme-[a-f0-9]{32}\.json.*|presets\.dat.*|\.env(\..*)?|secrets\.json|id_rsa|id_ed25519)$'
+        '(^|/)(settings\.json.*|update-check\.json.*|options\.json|presented\.json|mac-wakes\.json|schedules\.json.*|history\.json.*|theme-[a-f0-9]{32}\.json.*|presets\.dat.*|\.env(\..*)?|secrets\.json|id_rsa|id_ed25519)$'
         '\.(exe|dll|so|dylib|msi|msix|zip|rar|7z|bundle|nupkg|bak|user|lnk|log|db|dat|sqlite3?|pfx|pem|key|crt|cer|snk|p12|pdb|binlog|trx|dmp|vhdx?|iso)$'
     ) -join '|'
     foreach ($row in $index) {

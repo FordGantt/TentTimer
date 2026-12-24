@@ -17,8 +17,6 @@ namespace TentTimer.App;
 
 public partial class App : Application
 {
-    static readonly TimeSpan UpdateInterval = TimeSpan.FromHours(6);
-
     public static AppServices Services { get; set; } = null!;
     public static SingleInstance Instance { get; set; } = null!;
 
@@ -105,7 +103,7 @@ public partial class App : Application
             };
 
             if (desktop.Args?.Contains("--tray") != true) ShowWindow();
-            StartUpdateChecks();
+            _ = updater.SetAutomaticAsync(Services.Settings.CheckForUpdates);
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -122,17 +120,6 @@ public partial class App : Application
         {
             Services.Log.Write($"Turning on start at sign-in failed: {e.Message}");
         }
-    }
-
-    void StartUpdateChecks()
-    {
-        if (!updater.IsInstalled) return;
-        async void Check()
-        {
-            if (Services.Settings.CheckForUpdates) await updater.CheckAsync();
-        }
-        Check();
-        new DispatcherTimer(UpdateInterval, DispatcherPriority.Background, (_, _) => Check()).Start();
     }
 
     void CreateTrayIcon(IClassicDesktopStyleApplicationLifetime desktop)
