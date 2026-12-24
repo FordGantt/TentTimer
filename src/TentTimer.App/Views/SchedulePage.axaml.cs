@@ -4,7 +4,11 @@ namespace TentTimer.App.Views;
 
 public partial class SchedulePage : UserControl
 {
-    public SchedulePage() => InitializeComponent();
+    public SchedulePage()
+    {
+        InitializeComponent();
+        Design.ScheduleRowMotion.Attach(ScheduleList, RowFlight);
+    }
 
     internal bool FlexibleClock { get; set; }
 

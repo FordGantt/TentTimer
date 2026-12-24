@@ -1,3 +1,4 @@
+using Avalonia.Collections;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TentTimer.Core;
@@ -111,13 +112,14 @@ public sealed partial class MainViewModel
             services.Log.Write($"Pause/resume failed: {e}");
             Error = UiText.Format("ChangeError", e.Message);
         }
-        Refresh();
+        Refresh(HasError ? null : row);
         if (enable && !HasError) WakeActivated(s with { Enabled = true });
     }
 
     internal event Action? ScheduleCompleted;
+    internal event Action<EntryRow>? ScheduleReordering;
 
-    void Refresh()
+    void Refresh(EntryRow? toggled = null)
     {
         var now = services.Schedules.Now;
         // Preserve focus and scroll position while the clock or a background run updates the list.
@@ -153,20 +155,37 @@ public sealed partial class MainViewModel
         ClockLabel = UiText.Get(next is null ? "LocalTime" : "NextEvent");
         ClockDetail = next is null ? display.ToString("D", UiText.Culture) :
             $"{next.Name}  ·  {next.DateLabel}  ·  {next.RelativeText}";
-        ApplyFilters();
+        ApplyFilters(toggled);
         UpdatePreview();
     }
 
     // Typing in the search box only filters this snapshot. No disk reads per keystroke.
-    void ApplyFilters()
+    void ApplyFilters(EntryRow? toggled = null)
     {
         var selection = SelectSchedules(IsSchedules ? SelectedFilter?.Key ?? FilterAll : FilterAll);
-        if (!Rows.SequenceEqual(selection.Rows)) Rows = selection.Rows;
+        if (!Rows.SequenceEqual(selection.Rows) && !MoveToggledRow(toggled, selection.Rows))
+            Rows = new AvaloniaList<EntryRow>(selection.Rows);
         IsEmpty = selection.Empty;
         IsFiltered = selection.Filtered;
         ShowQuickCreate = selection.Quick;
         ShowListTools = selection.Tools;
         CanClearHistory = selection.Clearable;
         EmptyText = selection.EmptyLabel;
+    }
+
+    bool MoveToggledRow(EntryRow? row, EntryRow[] next)
+    {
+        if (row is null || Rows is not AvaloniaList<EntryRow> visible || visible.Count != next.Length) return false;
+        var from = visible.IndexOf(row);
+        var to = Array.IndexOf(next, row);
+        if (from < 0 || to < 0 || from == to ||
+            !visible.Where(r => r != row).SequenceEqual(next.Where(r => r != row))) return false;
+
+        // Moving the neighbours keeps the clicked switch alive, including focus and
+        // its thumb animation. A reset would recycle it before the next hit test.
+        ScheduleReordering?.Invoke(row);
+        if (from < to) visible.MoveRange(from + 1, to - from, from);
+        else visible.MoveRange(to, from - to, from);
+        return true;
     }
 }

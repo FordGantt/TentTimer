@@ -29,13 +29,33 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Template">
         <ControlTemplate>
-          <ContentPresenter Name="RowPresenter" Background="Transparent" Content="{TemplateBinding Content}"
+          <ContentPresenter Name="RowPresenter" Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch" />
         </ControlTemplate>
       </Setter>
     </Style>
+    <!-- Keep the toggled row legible as neighbouring rows slide underneath it. -->
+    <Style Selector="ListBox.scheduleList ListBoxItem.travelling">
+      <Setter Property="ZIndex" Value="1" />
+      <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="ListBox.scheduleList ListBoxItem /template/ ContentPresenter#RowPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.scheduleList ListBoxItem.travelling /template/ ContentPresenter#RowPresenter,
+                     ContentPresenter.travelling">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BoxShadow" Value="0 2 7 0 #24091C42" />
+    </Style>
+    <Style Selector="ListBoxItem.travelling Border.row, ContentPresenter.travelling Border.row">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
     <Style Selector="Border.row">
       <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource OutlineBrush}" />
       <Setter Property="Padding" Value="10,10,6,10" />
     </Style>
     <Style Selector="Border.row:pointerover, ListBoxItem:focus-visible Border.row">
@@ -218,7 +238,7 @@
                Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="{DynamicResource Loc.Schedules}">
         <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:EntryRow">
-              <Border Classes="row" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="0,1,0,0"
+              <Border Classes="row" BorderThickness="0,1,0,0"
                       ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding Summary}">
                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="70">
                   <views:ActionBadge Grid.Column="0" Classes="rowAction" DataContext="{Binding Style}" />
@@ -251,6 +271,7 @@
             </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+      <Canvas Name="RowFlight" ClipToBounds="True" />
 
       <ScrollViewer Classes="gutter" Name="EmptyQuickActions" IsVisible="{Binding ShowQuickCreate}" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="8" Margin="2,22,2,18">
