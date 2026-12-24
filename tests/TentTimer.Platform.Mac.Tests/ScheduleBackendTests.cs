@@ -8,6 +8,7 @@ namespace TentTimer.Platform.Mac.Tests;
 
 public class LaunchJobTests
 {
+    internal static readonly string Token = new('A', 64);
     static readonly Schedule Shutdown = new() { Name = "Night", Action = PowerAction.Shutdown, Time = new(1, 30) };
     // 22:30 UTC on 1 November is 01:30 on 2 November in Istanbul.
     static readonly DateTimeOffset RunAt = new(2026, 11, 1, 22, 30, 0, TimeSpan.Zero);
@@ -29,11 +30,12 @@ public class LaunchJobTests
     [Fact]
     public void Runs_the_app_with_the_schedule_id_and_due_time()
     {
-        var doc = LaunchJob.Build(Shutdown, RunAt, "/Applications/TentTimer.app/Contents/MacOS/TentTimer", Zones.Istanbul);
+        var doc = LaunchJob.Build(Shutdown, RunAt, "/Applications/TentTimer.app/Contents/MacOS/TentTimer", Zones.Istanbul, Token);
 
         Assert.Equal(LaunchJob.Label(Shutdown.Id, RunAt), Value(doc, "Label").Value);
         Assert.Equal(
-            ["/Applications/TentTimer.app/Contents/MacOS/TentTimer", "--run", Shutdown.Id.ToString(), "--at", "1793572200"],
+            ["/Applications/TentTimer.app/Contents/MacOS/TentTimer",
+                .. ScheduleTrigger.Arguments(Shutdown, RunAt).Split(' '), "--authorization", Token],
             Value(doc, "ProgramArguments").Elements("string").Select(e => e.Value));
         Assert.Equal(RunAt, DateTimeOffset.FromUnixTimeSeconds(1793572200));
     }
@@ -41,7 +43,7 @@ public class LaunchJobTests
     [Fact]
     public void Calendar_interval_is_local_wall_time()
     {
-        var interval = Value(LaunchJob.Build(Shutdown, RunAt, "/x", Zones.Istanbul), "StartCalendarInterval");
+        var interval = Value(LaunchJob.Build(Shutdown, RunAt, "/x", Zones.Istanbul, Token), "StartCalendarInterval");
 
         Assert.Equal(new Dictionary<string, string> { ["Month"] = "11", ["Day"] = "2", ["Hour"] = "1", ["Minute"] = "30" }, Dict(interval));
         Assert.All(interval.Elements().Where(e => e.Name != "key"), e => Assert.Equal("integer", e.Name.LocalName));
@@ -50,14 +52,14 @@ public class LaunchJobTests
     [Fact]
     public void Job_knows_its_own_label()
     {
-        var doc = LaunchJob.Build(Shutdown, RunAt, "/x", Zones.Istanbul);
+        var doc = LaunchJob.Build(Shutdown, RunAt, "/x", Zones.Istanbul, Token);
         Assert.Equal(LaunchJob.Label(Shutdown.Id, RunAt), Dict(Value(doc, "EnvironmentVariables"))[LaunchJob.EnvironmentVariable]);
     }
 
     [Fact]
     public void Plist_text_has_the_apple_doctype_and_escapes_values()
     {
-        var text = Plist.ToText(LaunchJob.Build(Shutdown, RunAt, "/Users/a&b/<TentTimer>", Zones.Istanbul));
+        var text = Plist.ToText(LaunchJob.Build(Shutdown, RunAt, "/Users/a&b/<TentTimer>", Zones.Istanbul, Token));
 
         Assert.StartsWith("<?xml version=\"1.0\" encoding=\"utf-8\"?>", text);
         Assert.Contains("<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">", text);
@@ -412,4 +414,11 @@ public class AppleScriptTests
         Assert.False(AppleScript.WasCanceled(new(1, "", "execution error: something else (-1743)")));
         Assert.False(AppleScript.WasCanceled(new(0, "button returned:Cancel (-128)", "")));
     }
+}
+
+internal static class TestRegistration
+{
+    // Transport tests provide a fixture nonce. Only AuthorizedMacScheduler issues real grants.
+    internal static void Register(this MacScheduleBackend backend, Schedule schedule, DateTimeOffset due) =>
+        backend.Register(schedule, due, LaunchJobTests.Token);
 }

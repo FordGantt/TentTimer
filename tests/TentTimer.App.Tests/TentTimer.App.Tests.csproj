@@ -12,4 +12,8 @@
     <ProjectReference Include="../../src/TentTimer.App/TentTimer.App.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../MemoryAuthority.cs" Link="MemoryAuthority.cs" />
+  </ItemGroup>
+
 </Project>

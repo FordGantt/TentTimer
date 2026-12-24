@@ -48,4 +48,5 @@ public sealed record PointerAction
     static bool Unit(double n) => n is >= 0 and <= 1;
 }
 
-public sealed record CapturedAction(CapturedKind Kind, string ApplicationPath, int DelayMs = 0, PointerAction? Pointer = null);
+public sealed record CapturedAction(CapturedKind Kind, string ApplicationPath, int DelayMs = 0,
+    PointerAction? Pointer = null, LaunchIdentity? LaunchIdentity = null);

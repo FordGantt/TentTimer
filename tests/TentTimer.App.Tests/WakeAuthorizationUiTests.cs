@@ -12,6 +12,40 @@ namespace TentTimer.App.Tests;
 
 public partial class WindowTests
 {
+    [Fact]
+    public Task Legacy_step_needs_review_and_never_inherits_unattended_approval() => session.Run(folder =>
+    {
+        UiText.SetLanguage("zh-Hans");
+        var owner = new Window();
+        var editor = new StepWindow(new()
+        {
+            Kind = StepKind.Launch, Target = Path.Combine(Environment.SystemDirectory, "whoami.exe"),
+            RunInBackground = true
+        }, wakeAuthentication: true);
+        owner.Show();
+        try
+        {
+            var result = editor.ShowDialog<AutomationStep?>(owner);
+            Flush(editor);
+            HitFeature(editor, "SaveStep");
+            Assert.False(result.IsCompleted);
+            Assert.False(Feature<ToggleButton>(editor, "BackgroundLaunch").IsChecked);
+            Assert.Contains(editor.GetVisualDescendants().OfType<TextBlock>(),
+                block => block.IsEffectivelyVisible && block.Text == Words.Get("LaunchReview"));
+            HitFeature(editor, "SaveStep");
+            CompleteAdvanced(result);
+            var saved = result.GetAwaiter().GetResult();
+            Assert.NotNull(saved);
+            Assert.True(saved.LaunchIdentity?.IsValid());
+            Assert.False(saved.RunInBackground);
+        }
+        finally
+        {
+            if (editor.IsVisible) editor.Close();
+            owner.Close();
+        }
+    });
+
     [Theory]
     [InlineData(1200, 830, 1.0, "zh-Hans", false)]
     [InlineData(920, 720, 1.25, "en", true)]

@@ -52,7 +52,7 @@ public partial class WindowTests
         Flush(empty);
         Assert.True(Part<Button>(empty, "ChooseRecorderExe").IsEffectivelyVisible);
         Assert.False(Part<Button>(empty, "StartRecorder").IsEnabled);
-        Assert.Null(empty.LaunchPath);
+        Assert.Null(empty.LaunchApproval);
         Capture(empty, "interaction-empty");
         empty.Close();
         Assert.Equal(before, services.Settings);

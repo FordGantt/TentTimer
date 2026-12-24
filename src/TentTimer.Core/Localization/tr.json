@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Programı ve bağımsız değişkenleri kontrol edin, onaylamak için adımı tekrar kaydedin.",
+  "UnsafeProgram": "Güvenilir bir yerel program seçin. Bağlantılardan ve başkalarının yazabildiği klasörlerden kaçının.",
+  "PresetReview": "Eski veya içe aktarılan ön ayarlar duraklatıldı. Adımları ve ön ayarı kontrol edip kaydedin, ardından gerekli izinleri açın.",
+  "UnsafeStorage": "Yerel klasör veya izinler doğrulanamadı. Otomasyon duraklatıldı.",
+  "ScheduleReview": "Plan onayı doğrulanamadı. Anahtar Zinciri erişimini kontrol edin, planı özgün profilde inceleyip tekrar kaydedin.",
   "LastWake": "Son uyanma",
   "ModernStandby": "Windows uyku modunu kullan (S0 Modern Bekleme)",
   "ModernStandbyOn": "Güç durumunu Windows seçer. TentTimer, uyku veya ekranın kapanması sırasında hazırda bekletmeyi zorlamaz. Zamanlanmış uyandırmayı bu bilgisayarda deneyin.",

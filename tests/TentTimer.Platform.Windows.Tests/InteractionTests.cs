@@ -68,7 +68,9 @@ public class InteractionTests
     public void Interaction_recording_generates_launch_wait_switch_and_accurate_delays()
     {
         var buffer = Capture();
-        buffer.Launch(app);
+        var identity = new LaunchIdentity { CanonicalPath = app.Path, VolumeSerialNumber = 12, FileId = 34,
+            Sha256 = new string('A', 64) };
+        buffer.Launch(app, identity);
         buffer.Focus(app, 77, 1200);
         buffer.Focus(app, 77, 1300);
         Assert.True(buffer.Record(canvas, button, a, a, 2000, 2030, PointerKind.LeftClick));
@@ -80,6 +82,7 @@ public class InteractionTests
             StepKind.Delay, StepKind.Pointer, StepKind.Delay, StepKind.WaitForWindow, StepKind.Focus,
             StepKind.Delay, StepKind.Focus], steps.Select(s => s.Kind));
         Assert.Equal([1200, 800, 2, 200], steps.Where(s => s.Kind == StepKind.Delay).Select(s => s.DelayMs));
+        Assert.Equal(identity, steps[0].LaunchIdentity);
         Assert.All(steps, s => Assert.Null(s.Validate()));
         Assert.Equal("OpenProject", steps[5].Pointer!.AutomationId);
     }

@@ -27,6 +27,16 @@ public interface IScheduleBackend
     void Unregister(Guid scheduleId);
 }
 
+/// <summary>For schedulers whose job definitions are writable by the interactive user.
+/// Save is the only origin of trust. Restore, repeat and postpone must retain that scope.</summary>
+public interface IAuthorizedScheduleBackend : IScheduleBackend
+{
+    void Save(Schedule schedule, Schedule? previous, DateTimeOffset? next, bool approvedEdit, Action persist);
+    void Restore(Schedule schedule);
+    bool Verify(Schedule schedule, ScheduleTrigger trigger, bool consume);
+    bool CanPerform(Schedule schedule, ScheduleTrigger trigger);
+}
+
 public interface ICapabilityProbe
 {
     PowerCapabilities Probe();

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace TentTimer.Core;
 
-/// <summary>Version-independent command line for the scheduled process. Old registrations have no plan stamp.</summary>
+/// <summary>Calendar stamps detect edits. A platform may additionally require a protected one-use grant.</summary>
 public readonly record struct ScheduleTrigger(Guid ScheduleId, DateTimeOffset? Due, string? Plan = null)
 {
     /// <summary>The stamp identifies a specific schedule snapshot. It is not an authorization credential.</summary>
@@ -15,6 +15,7 @@ public readonly record struct ScheduleTrigger(Guid ScheduleId, DateTimeOffset? D
     // A weekly trigger keeps one static command line. Due is its first possible
     // instant (or an explicit retry), never the time the process happened to start.
     public bool Weekly { get; init; }
+    public string? Authorization { get; init; }
 
     // Changing retry consent invalidates the OS command, never an already consumed or postponed occurrence.
     internal static string CalendarStamp(Schedule schedule) =>
@@ -44,8 +45,15 @@ public readonly record struct ScheduleTrigger(Guid ScheduleId, DateTimeOffset? D
         return last > first ? last : first;
     }
 
-    // Never downgrade a malformed --at or --plan to the legacy unqualified --run form.
+    // Only registration inspection/migration may recognize legacy forms. Never execute them.
     public static bool TryParse(string[] args, out ScheduleTrigger trigger)
+    {
+        if (TryReadRegistration(args, out trigger) && trigger.Plan is not null) return true;
+        trigger = default;
+        return false;
+    }
+
+    public static bool TryReadRegistration(string[] args, out ScheduleTrigger trigger)
     {
         trigger = default;
         if (args is not ["--run", var raw, ..] || !Guid.TryParse(raw, out var id) || id == Guid.Empty) return false;
@@ -55,7 +63,9 @@ public readonly record struct ScheduleTrigger(Guid ScheduleId, DateTimeOffset? D
             return true;
         }
         var weekly = args is [_, _, _, _, _, _, "--weekly"];
-        if (args is not [_, _, "--at", var at, ..] || (!weekly && args.Length is not (4 or 6)) ||
+        var authorized = args is [_, _, _, _, _, _, "--authorization", { Length: 64 } token] &&
+            token.All(char.IsAsciiHexDigit);
+        if (args is not [_, _, "--at", var at, ..] || (!weekly && !authorized && args.Length is not (4 or 6)) ||
             !long.TryParse(at, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) ||
             seconds > DateTimeOffset.MaxValue.ToUnixTimeSeconds()) return false;
         string? plan = null;
@@ -64,7 +74,10 @@ public readonly record struct ScheduleTrigger(Guid ScheduleId, DateTimeOffset? D
             if (args[4] != "--plan" || args[5].Length != 64 || !args[5].All(char.IsAsciiHexDigit)) return false;
             plan = args[5];
         }
-        trigger = new(id, DateTimeOffset.FromUnixTimeSeconds(seconds), plan) { Weekly = weekly };
+        trigger = new(id, DateTimeOffset.FromUnixTimeSeconds(seconds), plan)
+        {
+            Weekly = weekly, Authorization = authorized ? args[7] : null
+        };
         return true;
     }
 }

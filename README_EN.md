@@ -84,6 +84,8 @@ See [Contributing](CONTRIBUTING.md) and the [release checklist](docs/release.md)
 
 **Why was a missed run skipped?** A stale power request is skipped to avoid an unexpected shutdown when you return. Recurring schedules continue on their next calendar occurrence. Review History and the next scheduled time.
 
+**Upgrading to a build with executable verification?** Review imported or older presets, including recorded launch steps. Check the program and arguments, save each launch step again when prompted, then save the preset and enable only the permissions you need. Reapprove a program after an update or replacement. Windows Credential Manager stores a separate revision check. Restoring an older preset file cannot recover revoked permissions.
+
 **Why did the computer wake without starting my preset?** Check the wake source, preset binding, permissions and automation history. The step may be waiting for an interactive session or may have timed out.
 
 **Where does the portable version store my data?** The default location is `%APPDATA%\TentTimer`. Open the data folder from About, back up the full profile and keep the wallpaper originals. Windows protects presets for the current user. A copy may not decrypt on a different account or PC. [Security and privacy](SECURITY.md)

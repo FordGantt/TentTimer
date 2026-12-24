@@ -5,6 +5,9 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
     /// <summary>Oldest records are dropped beyond this, so the history file stays small.</summary>
     public const int HistoryLimit = 500;
     readonly ScheduleCheckpoints checkpoints = new(store);
+    internal IAuthorizedScheduleBackend? Authority => backend as IAuthorizedScheduleBackend;
+    readonly HashSet<Guid> review = [];
+    public bool RequiresReview => review.Count != 0;
 
     // Acquire the task first, then only the file being changed. Never wait for the OS
     // backend, an activity dialog or a power action with a list transaction open.
@@ -18,8 +21,7 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
         var storeKey = store is JsonScheduleStore disk
             ? StoreLease.Key(disk.FileName)
             : $"{Environment.ProcessId}-{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(store)}";
-        var handle = new Mutex(false, $"TentTimer-Power-{storeKey}-{id:N}-{occurrence.ToUnixTimeSeconds():X}",
-            new NamedWaitHandleOptions { CurrentUserOnly = false, CurrentSessionOnly = false }, out var first);
+        var handle = UserMutex.Create($"TentTimer-Power-{storeKey}-{id:N}-{occurrence.ToUnixTimeSeconds():X}", out var first);
         if (first) return handle;
         handle.Dispose();
         return null;
@@ -69,7 +71,7 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
 
     internal bool MatchesTrigger(Schedule schedule, DateTimeOffset? scheduledFor, string? plan, bool simulation)
     {
-        if (scheduledFor is not { } due) return plan is null; // legacy --run <id>
+        if (scheduledFor is not { } due) return plan is null; // in-process callers only
         if (plan is not null && !string.Equals(plan, ScheduleTrigger.Stamp(schedule, due), StringComparison.OrdinalIgnoreCase))
             return false;
         if (plan is not null && Superseded(schedule, due)) return false;
@@ -86,9 +88,8 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
         // need not be on the original calendar. Retain time-injected legacy dry-run scenarios.
         if (plan is not null || simulation || OccursAt(schedule, due)) return early <= ScheduledRunner.EarlyLimit;
 
-        // Before stamps (and on launchd), a delayed check and an obsolete trigger share the
-        // same syntax. Accept only a recorded chain of postponements from this calendar.
-        // launchd fires at the start of the minute even when a postponement includes seconds.
+        // Only the in-process compatibility API can omit the stamp. It must still
+        // follow a recorded chain of postponements from this calendar.
         if (early >= TimeSpan.FromMinutes(1)) return false;
         if (checkpoints.Read(schedule)?.PostponedTo?.ToUnixTimeSeconds() == due.ToUnixTimeSeconds()) return true;
         foreach (var prior in history.Load().Where(r => r.ScheduleId == schedule.Id).OrderByDescending(r => r.RanAt))
@@ -125,16 +126,25 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
     public IReadOnlyList<string> Save(Schedule schedule)
     {
         using var edit = Edit(schedule.Id);
-        return SaveCurrent(schedule);
+        return SaveCurrent(schedule, approvedEdit: true);
     }
 
-    IReadOnlyList<string> SaveCurrent(Schedule schedule)
+    IReadOnlyList<string> SaveCurrent(Schedule schedule, bool approvedEdit = false)
     {
         var errors = Validate(schedule);
         if (errors.Count > 0) return errors;
 
-        // Arm first: if the OS refuses (e.g. the user cancels the admin prompt on macOS) nothing is saved.
         var previous = Find(schedule.Id);
+        if (Authority is { } authority)
+        {
+            authority.Save(schedule, previous, NextRun(schedule), approvedEdit, () => Replace(schedule));
+            review.Remove(schedule.Id);
+            if (approvedEdit) checkpoints.Remove(schedule.Id);
+            Changed?.Invoke();
+            return [];
+        }
+
+        // Arm first: if the OS refuses (e.g. the user cancels the admin prompt on macOS) nothing is saved.
         var keep = schedule.Enabled && previous is { Enabled: true } && checkpoints.Read(schedule) is not null;
         DateTimeOffset? first = null;
         if (keep) ArmCurrent(schedule);
@@ -162,8 +172,13 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
         if (schedule.Recurrence.IsOnce && checkpoints.Read(schedule)?.PostponedTo is { } retry &&
             (retry > Now || !enabled && retry >= Now - ScheduledRunner.LateLimit))
         {
-            ArmCurrent(changed);
-            SaveOrRestore(id, schedule, () => Replace(changed));
+            if (Authority is { } authority)
+                authority.Save(changed, schedule, null, approvedEdit: false, () => Replace(changed));
+            else
+            {
+                ArmCurrent(changed);
+                SaveOrRestore(id, schedule, () => Replace(changed));
+            }
             Changed?.Invoke();
             return [];
         }
@@ -198,6 +213,7 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
             store.Save(store.Load().Where(s => s.Id != id).ToList());
         });
         checkpoints.Remove(id);
+        review.Remove(id);
         log.Write($"Removed schedule {id}");
         Changed?.Invoke();
     }
@@ -262,6 +278,7 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
             }
             catch (Exception e)
             {
+                if (Authority is not null && schedule.Enabled) review.Add(schedule.Id);
                 // One schedule the OS refuses must not stop the others from being armed.
                 log.Write($"Arming '{schedule.Name}' failed: {e.Message}");
             }
@@ -309,6 +326,9 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
     {
         using var edit = Edit(schedule.Id);
         if (!CanDispatch(schedule, scheduledFor)) return;
+        // launchd has minute resolution. Never schedule before the promised postponement.
+        if (Authority is not null)
+            until = DateTimeOffset.FromUnixTimeSeconds((until.ToUnixTimeSeconds() + 59) / 60 * 60);
         RegisterRetry(schedule, until);
         checkpoints.Save(schedule, scheduledFor, until);
         log.Write($"Postponing '{schedule.Name}' ({schedule.Action}) until {TimeZoneInfo.ConvertTime(until, Zone):yyyy-MM-dd HH:mm zzz}");
@@ -316,6 +336,12 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
 
     void ArmCurrent(Schedule schedule)
     {
+        if (Authority is { } authority)
+        {
+            authority.Restore(schedule);
+            review.Remove(schedule.Id);
+            return;
+        }
         var state = schedule.Enabled ? checkpoints.Read(schedule) : null;
         if (state?.PostponedTo is { } retry && retry >= Now - ScheduledRunner.LateLimit)
         {

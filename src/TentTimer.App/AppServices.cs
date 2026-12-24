@@ -15,6 +15,7 @@ public sealed class AppServices
     public required PowerCapabilities Capabilities { get; init; }
     internal ICapabilityProbe? WakeProbe { get; set; }
 #if WINDOWS
+    internal IAutomationAuthority AutomationAuthority { get; init; } = new WindowsAutomationAuthority();
     internal WindowsScheduleMonitor? ScheduleMonitor { get; init; }
 #endif
     WakeTimerGuide? wakeGuide;
@@ -73,11 +74,15 @@ public sealed class AppServices
         Log.Write("Uninstalling: removed scheduled tasks and the login item");
     }
 
-    public static AppServices Create()
+    public static AppServices Create(bool scheduled = false)
     {
-        var dir = AppPaths.EnsureDataDirectory();
+        var requireExisting = scheduled && OperatingSystem.IsMacOS();
+        var dir = requireExisting ? AppPaths.DataDirectory : AppPaths.EnsureDataDirectory();
+        var path = Path.Combine(dir, "settings.json");
+        var settings = requireExisting
+            ? AppSettings.ReadExisting(path) ?? throw new InvalidDataException("Missing schedule profile")
+            : AppSettings.Load(path);
         var log = new FileLog(Path.Combine(dir, "tenttimer.log"));
-        var settings = AppSettings.Load(Path.Combine(dir, "settings.json"));
         UiText.SetLanguage(settings.Language);
         var exe = Environment.ProcessPath!;
         AppServices? services = null;
@@ -104,7 +109,7 @@ public sealed class AppServices
         {
             capabilities = new MacCapabilityProbe().Probe();
             realPower = new MacPowerController(log);
-            backend = new MacScheduleBackend(exe, dir, log);
+            backend = new AuthorizedMacScheduler(exe, dir, log, () => services!.Settings);
             verifier = new MacWakeVerifier(log);
             loginItem = new MacLoginItem(exe);
             idleTime = new MacIdleTimeProvider();

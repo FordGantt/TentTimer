@@ -186,8 +186,12 @@ internal sealed class RecorderToolbar : Window
     void ShowError(Exception error)
     {
         Present(RecorderState.Failed, null, TimeSpan.Zero, recording?.Count ?? 0, recording?.Skipped ?? 0);
-        title.Text = error is InvalidOperationException ex && InteractionWords.Entries.ContainsKey(ex.Message)
-            ? Words.Get(ex.Message) : T("LaunchError");
+        title.Text = error switch
+        {
+            StepException e => Words.Get(e.Code),
+            InvalidOperationException ex when InteractionWords.Entries.ContainsKey(ex.Message) => Words.Get(ex.Message),
+            _ => T("LaunchError")
+        };
         stop.IsEnabled = recording is { Count: > 0 };
     }
 

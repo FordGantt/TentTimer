@@ -40,7 +40,7 @@ public sealed class AutomationTests : IDisposable
     [Fact]
     public void All_permissions_default_off_and_revocation_is_transitive()
     {
-        var store = new AutomationStore(folder.FullName, new TestVault());
+        var store = new AutomationStore(folder.FullName, new TestVault(), new MemoryAuthority());
         var initial = store.Load();
         Assert.Empty(initial.Presets);
         Assert.False(store.Exists);
@@ -57,7 +57,7 @@ public sealed class AutomationTests : IDisposable
     [Fact]
     public void Persist_independent_presets_reject_invalid_targets_and_do_not_overwrite_on_failure()
     {
-        var store = new AutomationStore(folder.FullName, new TestVault());
+        var store = new AutomationStore(folder.FullName, new TestVault(), new MemoryAuthority());
         var first = Plan(App, Delay).Preset;
         var second = Plan(Site).Preset with { Name = "Browser" };
         var saved = store.Save(new() { Options = Allowed, Presets = [first, second] });
@@ -277,9 +277,12 @@ public sealed class AutomationTests : IDisposable
     {
         var action = new PointerAction { Kind = PointerKind.DoubleClick, X = .3, Y = .6, AutomationId = "Open",
             ControlType = 50000, WindowClass = "SampleWindow" };
+        var identity = new LaunchIdentity { CanonicalPath = App.Target, VolumeSerialNumber = 12, FileId = 34,
+            Sha256 = new string('A', 64) };
         var steps = WakePreset.FromRecording([
-            new(CapturedKind.Launch, App.Target), new(CapturedKind.WaitForWindow, App.Target),
+            new(CapturedKind.Launch, App.Target, LaunchIdentity: identity), new(CapturedKind.WaitForWindow, App.Target),
             new(CapturedKind.Focus, App.Target), new(CapturedKind.Pointer, App.Target, 3, action)]).ToArray();
+        Assert.Equal(identity, steps[0].LaunchIdentity);
         Assert.Equal(StepKind.Delay, steps[3].Kind);
         Assert.Equal(3, steps[3].DelayMs);
         Assert.Equal(action, steps[4].Pointer);
@@ -314,6 +317,21 @@ public sealed class AutomationTests : IDisposable
         Assert.False(Valid(s with { Time = new(8, 27) }));
     }
 
+    [Theory]
+    [InlineData(RunMode.Scheduled, OnFailure.RetryOnce)]
+    [InlineData(RunMode.Scheduled, OnFailure.Continue)]
+    [InlineData(RunMode.Play, OnFailure.Continue)]
+    [InlineData(RunMode.Test, OnFailure.RetryOnce)]
+    public async Task Unapproved_executable_stops_before_dependent_actions(RunMode mode, OnFailure policy)
+    {
+        desktop.FailureCode = "LaunchReview";
+        var run = await Run(Plan(App with { OnFailure = policy }, Site) with { Mode = mode });
+        Assert.Equal(RunStatus.Failed, run.Status);
+        Assert.Equal("LaunchReview", run.Events.Last().Message);
+        Assert.Equal(StepKind.Launch, Assert.Single(desktop.Steps).Kind);
+        Assert.DoesNotContain(run.Events, e => e.Message == "Retry");
+    }
+
     sealed class TestVault : IAutomationVault
     {
         public byte[] Protect(byte[] plain) => plain.ToArray();
@@ -324,12 +342,14 @@ public sealed class AutomationTests : IDisposable
     {
         public readonly List<AutomationStep> Steps = [];
         public int Fail, SessionReads;
+        public string? FailureCode;
         public bool Hang, Uncertain;
         public DesktopState Session = DesktopState.Ready;
         public DesktopState State { get { SessionReads++; return Session; } }
         public async Task ExecuteAsync(AutomationStep step, CancellationToken cancellation)
         {
             Steps.Add(step);
+            if (FailureCode is not null) throw new StepException(FailureCode);
             if (Uncertain) throw new StepException("Interaction.Busy", uncertain: true);
             if (Hang) await Task.Delay(Timeout.Infinite, cancellation);
             if (Fail-- > 0) throw new StepException("NotFound");

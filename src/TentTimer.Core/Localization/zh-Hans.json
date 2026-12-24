@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "请核对启动程序和参数，再次保存步骤以重新授权。",
+  "UnsafeProgram": "请选择可信的本地程序，避开共享可写目录和链接。",
+  "PresetReview": "旧版或导入的预设已暂停。请核对并保存步骤和预设，再开启所需权限。",
+  "UnsafeStorage": "无法核验本地预设目录或授权记录，自动化已暂停。",
+  "ScheduleReview": "无法核验计划授权。请检查钥匙串访问权限，在原配置中核对计划并重新保存。",
   "LastWake": "上次唤醒",
   "ModernStandby": "使用 Windows 原生睡眠（S0 现代待机）",
   "ModernStandbyOn": "Windows 决定实际睡眠状态。TentTimer 不再把睡眠或熄屏转为休眠。定时唤醒仍需在本机验证。",

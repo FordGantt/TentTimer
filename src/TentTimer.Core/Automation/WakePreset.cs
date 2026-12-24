@@ -7,6 +7,20 @@ public enum OnFailure { Stop, Continue, RetryOnce }
 public enum WhenLocked { Wait, Skip, Stop }
 public enum RunMode { Scheduled, Test, Play, Preview }
 
+/// <summary>Immutable Windows identity captured when the user approves an executable.</summary>
+public sealed record LaunchIdentity
+{
+    public int Version { get; init; } = 1;
+    public string CanonicalPath { get; init; } = "";
+    public uint VolumeSerialNumber { get; init; }
+    public ulong FileId { get; init; }
+    public string Sha256 { get; init; } = "";
+
+    public bool IsValid() => Version == 1 && FileId != 0 && CanonicalPath is { Length: >= 3 and <= 2048 } &&
+        char.IsAsciiLetter(CanonicalPath[0]) && CanonicalPath[1] == ':' && CanonicalPath[2] == '\\' &&
+        !CanonicalPath.Any(char.IsControl) && Sha256 is { Length: 64 } && Sha256.All(Uri.IsHexDigit);
+}
+
 /// <summary>Desktop recording, unattended playback and launching other processes are separate opt-ins.</summary>
 public sealed record AutomationOptions
 {
@@ -46,6 +60,7 @@ public sealed record AutomationStep
     public PointerAction? Pointer { get; init; }
     // Only a direct, user-approved executable can opt into noninteractive launch. Never a click or file association.
     public bool RunInBackground { get; init; }
+    public LaunchIdentity? LaunchIdentity { get; init; }
 
     [JsonIgnore] public bool OpensTarget => Kind is StepKind.Launch or StepKind.OpenFile or StepKind.OpenFolder or StepKind.Website;
     [JsonIgnore] public bool RequiresDesktop => Kind != StepKind.Delay && !(Kind == StepKind.Launch && RunInBackground);
@@ -61,6 +76,8 @@ public sealed record AutomationStep
         if (Target is null or { Length: > 2048 } || Target.Any(char.IsControl) || Target != Target.Trim()) return "BadTarget";
         if (Kind == StepKind.Pointer ? Pointer is null || !Pointer.IsValid() : Pointer is not null)
             return "InvalidGesture";
+        if (LaunchIdentity is not null && (Kind != StepKind.Launch || !LaunchIdentity.IsValid()))
+            return "InvalidStep";
         return Kind switch
         {
             StepKind.Delay => Target.Length == 0 ? null : "BadTarget",
@@ -100,6 +117,9 @@ public sealed record WakePreset
     public Guid Id { get; init; } = Guid.NewGuid();
     public string Name { get; init; } = "";
     public AutomationStep[] Steps { get; init; } = [];
+    // A copied preset keeps its content and task bindings, never the source profile's consent.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RequiresReview { get; init; }
 
     public string? Validate()
     {
@@ -130,6 +150,7 @@ public sealed record WakePreset
                     _ => throw new ArgumentOutOfRangeException(nameof(actions))
                 },
                 Pointer = item.Pointer,
+                LaunchIdentity = item.Kind == CapturedKind.Launch ? item.LaunchIdentity : null,
                 TimeoutSeconds = item.Pointer is { DurationMs: > 20000 } ? 60 : 30
             };
         }

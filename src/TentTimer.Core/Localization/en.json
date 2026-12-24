@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Check the program and arguments, then save the step again to approve it.",
+  "UnsafeProgram": "Choose a trusted local program. Avoid links and folders writable by others.",
+  "PresetReview": "Older or imported presets are paused. Review and save the steps and preset, then enable the permissions you need.",
+  "UnsafeStorage": "Cannot verify the local preset folder or permissions. Automation is paused.",
+  "ScheduleReview": "Schedule approval could not be verified. Check Keychain access, review the schedule in the original profile and save it again.",
   "LastWake": "Last wake",
   "ModernStandby": "Use Windows sleep (S0 Modern Standby)",
   "ModernStandbyOn": "Windows selects the power state. TentTimer won’t convert sleep or screen-off to hibernation. Test scheduled wake on this PC.",

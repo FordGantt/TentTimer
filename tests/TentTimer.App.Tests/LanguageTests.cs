@@ -63,6 +63,9 @@ public partial class WindowTests(DesktopSession session) : IClassFixture<Desktop
         Assert.Equal("", settings.Language);
         var services = new AppServices
         {
+#if WINDOWS
+            AutomationAuthority = new MemoryAuthority(),
+#endif
             DataDirectory = directory,
             Settings = settings,
             Capabilities = new(true, false, true, false, false, true),

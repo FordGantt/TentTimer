@@ -25,16 +25,25 @@ public sealed class AutomationWindowsTests(ITestOutputHelper output)
         var dir = Directory.CreateTempSubdirectory("TentTimer-Vault-");
         try
         {
-            var store = new AutomationStore(dir.FullName, new WindowsAutomationVault());
+            var approval = new MemoryAuthority();
+            var store = new AutomationStore(dir.FullName, new WindowsAutomationVault(), approval);
             var entry = new WakePreset
             {
-                Name = "Sample", Steps = [new() { Target = @"C:\Tools\Sample.exe", Arguments = "--local-example" }]
+                Name = "Sample", Steps = [new()
+                {
+                    Target = @"C:\Tools\Sample.exe", Arguments = "--local-example",
+                    LaunchIdentity = new()
+                    {
+                        CanonicalPath = @"C:\Tools\Sample.exe", VolumeSerialNumber = 7, FileId = 11,
+                        Sha256 = new string('A', 64)
+                    }
+                }]
             };
             var saved = store.Save(new AutomationConfig { Presets = [entry] });
             var file = Path.Combine(dir.FullName, "automation", "presets.dat");
             var bytes = File.ReadAllBytes(file);
             Assert.DoesNotContain("local-example", Encoding.UTF8.GetString(bytes));
-            var reloaded = new AutomationStore(dir.FullName, new WindowsAutomationVault()).Load();
+            var reloaded = new AutomationStore(dir.FullName, new WindowsAutomationVault(), approval).Load();
             Assert.Equal(saved.Revision, reloaded.Revision);
             Assert.Equal(entry.Steps, Assert.Single(reloaded.Presets).Steps);
             bytes[bytes.Length / 2] ^= 1;
@@ -51,7 +60,7 @@ public sealed class AutomationWindowsTests(ITestOutputHelper output)
         try
         {
             var vault = new WindowsAutomationVault();
-            var store = new AutomationStore(dir.FullName, vault);
+            var store = new AutomationStore(dir.FullName, vault, new MemoryAuthority());
             var folder = Directory.CreateDirectory(Path.Combine(dir.FullName, "automation"));
             var file = Path.Combine(folder.FullName, "presets.dat");
             var id = Guid.NewGuid();
@@ -72,9 +81,16 @@ public sealed class AutomationWindowsTests(ITestOutputHelper output)
             var config = store.Load();
             var preset = Assert.Single(config.Presets);
             Assert.Equal(id, preset.Id);
-            Assert.True(config.Options.WakeEnabled && config.Options.AllowLaunch);
+            Assert.True(preset.RequiresReview);
+            Assert.False(config.Options.WakeEnabled);
+            Assert.False(config.Options.AllowLaunch);
             Assert.False(config.Options.WakeAuthentication);
-            Assert.Equal(SessionRequirement.Interactive, WakeAccess.Classify(Assert.Single(preset.Steps), config.Options));
+            var step = Assert.Single(preset.Steps);
+            Assert.Null(step.LaunchIdentity);
+            Assert.Equal(SessionRequirement.PermissionMissing, WakeAccess.Classify(step, config.Options));
+            Assert.False(step.RunInBackground);
+            var reviewed = config.Options with { WakeEnabled = true, AllowLaunch = true, WakeAuthentication = true };
+            Assert.Equal(SessionRequirement.Interactive, WakeAccess.Classify(step, reviewed));
 
             store.Save(config);
             using var saved = JsonDocument.Parse(vault.Unprotect(File.ReadAllBytes(file)));
@@ -84,6 +100,34 @@ public sealed class AutomationWindowsTests(ITestOutputHelper output)
             Assert.Equal(id, Assert.Single(store.Load().Presets).Id);
         }
         finally { dir.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(0x00000001u, false, false, false, false)] // read data
+    [InlineData(0x00000002u, false, false, false, true)]  // write file data
+    [InlineData(0x00000002u, true, false, false, false)]   // add sibling file
+    [InlineData(0x00000040u, true, false, false, true)]    // delete child
+    [InlineData(0x40000000u, true, false, false, true)]    // generic write
+    [InlineData(0x00000002u, false, true, false, false)]   // inherit-only ACE
+    [InlineData(0x00000002u, false, false, true, false)]   // approved owner or system principal
+    public void Launch_acl_allows_reads_and_trusted_writes_but_rejects_lower_trust_mutation(
+        uint mask, bool directory, bool inheritOnly, bool trusted, bool unsafeAccess)
+    {
+        Assert.Equal(unsafeAccess, WindowsLaunchSecurity.UnsafeAccess(mask, directory, inheritOnly, trusted));
+    }
+
+    [Fact]
+    public void Launch_identity_requires_the_same_path_file_and_digest()
+    {
+        var approved = new LaunchIdentity
+        {
+            CanonicalPath = @"C:\Apps\Sample.exe", VolumeSerialNumber = 7, FileId = 11,
+            Sha256 = new string('A', 64)
+        };
+        Assert.True(WindowsLaunchSecurity.SameIdentity(approved,
+            approved with { CanonicalPath = @"c:\apps\SAMPLE.exe" }));
+        Assert.False(WindowsLaunchSecurity.SameIdentity(approved, approved with { FileId = 12 }));
+        Assert.False(WindowsLaunchSecurity.SameIdentity(approved, approved with { Sha256 = new string('B', 64) }));
     }
 
     sealed class TestWindow : System.Windows.Forms.NativeWindow

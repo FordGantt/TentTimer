@@ -15,7 +15,8 @@ internal sealed class CapturedSequence(int doubleClickMs, int dragWidth, int dra
     public IReadOnlyList<CapturedAction> Actions => actions;
     public bool Full => actions.Count >= MaxActions;
 
-    public void Launch(RecorderApplication app) => Add(CapturedKind.Launch, app.Path, 0);
+    public void Launch(RecorderApplication app, LaunchIdentity identity) =>
+        Add(CapturedKind.Launch, app.Path, 0, identity: identity);
 
     public void Focus(RecorderApplication app, nint foreground, int at)
     {
@@ -82,10 +83,10 @@ internal sealed class CapturedSequence(int doubleClickMs, int dragWidth, int dra
         return true;
     }
 
-    void Add(CapturedKind kind, string path, int time, PointerAction? pointer = null)
+    void Add(CapturedKind kind, string path, int time, PointerAction? pointer = null, LaunchIdentity? identity = null)
     {
         if (Full) return;
-        actions.Add(new(kind, path, Math.Clamp(time - lastTime, 0, 300000), pointer));
+        actions.Add(new(kind, path, Math.Clamp(time - lastTime, 0, 300000), pointer, identity));
         lastTime = time;
     }
 }

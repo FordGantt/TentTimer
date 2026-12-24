@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "請核對啟動程式和參數，再次儲存步驟以重新授權。",
+  "UnsafeProgram": "請選擇可信的本機程式，避開共享可寫目錄及連結。",
+  "PresetReview": "舊版或匯入的預設已暫停。請核對並儲存步驟和預設，再啟用所需權限。",
+  "UnsafeStorage": "無法驗證本機預設目錄或授權記錄，自動化已暫停。",
+  "ScheduleReview": "無法驗證排程授權。請檢查鑰匙圈權限，在原設定中核對排程並重新儲存。",
   "LastWake": "上次喚醒",
   "ModernStandby": "使用 Windows 原生睡眠（S0 新式待命）",
   "ModernStandbyOn": "由 Windows 決定實際睡眠狀態。TentTimer 不再將睡眠或關閉螢幕轉為休眠。排程喚醒仍需在本機驗證。",

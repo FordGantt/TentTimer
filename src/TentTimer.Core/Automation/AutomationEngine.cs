@@ -57,6 +57,8 @@ public sealed class AutomationEngine(IAutomationDesktop desktop, AutomationJourn
             return done;
         }
 
+        if (preset.RequiresReview && !request.Simulation) return Finish(RunStatus.Skipped, "PresetReview");
+
         // Read-only previews cannot compete with a timer for the desktop or its occurrence.
         var requiresLease = request.IsScheduled || !request.Simulation;
         var candidate = requiresLease ? journal.TryAcquire() : null;
@@ -272,7 +274,7 @@ public sealed class AutomationEngine(IAutomationDesktop desktop, AutomationJourn
                         if (current.WhenLocked == WhenLocked.Stop) throw new StepException("SessionStop");
                         await Task.Delay(TimeSpan.FromMilliseconds(250), time, token).ConfigureAwait(false);
                     }
-                    catch (StepException e) when (!e.Uncertain && e.Code != "Changed")
+                    catch (StepException e) when (!e.Uncertain && e.Code is not ("Changed" or "LaunchReview" or "UnsafeProgram"))
                     {
                         if (retries-- > 0)
                         {

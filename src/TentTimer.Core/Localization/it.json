@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Verifica il programma e gli argomenti, poi salva di nuovo il passaggio per autorizzarlo.",
+  "UnsafeProgram": "Scegli un programma locale affidabile. Evita link e cartelle modificabili da altri.",
+  "PresetReview": "I preset precedenti o importati sono in pausa. Controlla e salva i passaggi e il preset, poi abilita i permessi necessari.",
+  "UnsafeStorage": "Impossibile verificare la cartella locale o i permessi. Automazione in pausa.",
+  "ScheduleReview": "Impossibile verificare il piano. Controlla l’accesso al portachiavi, rivedi il piano nel profilo originale e salvalo di nuovo.",
   "LastWake": "Ultima riattivazione",
   "ModernStandby": "Usa la sospensione di Windows (Modern Standby S0)",
   "ModernStandbyOn": "Windows sceglie lo stato energetico. TentTimer non forza più l’ibernazione alla sospensione o allo spegnimento dello schermo. Verifica la riattivazione pianificata su questo PC.",

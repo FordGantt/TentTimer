@@ -61,9 +61,9 @@ public sealed partial class TaskSchedulerBackend
 
         var actions = root.Element(ns + "Actions");
         var exec = actions?.Element(ns + "Exec");
-        ScheduleTrigger? trigger = ScheduleTrigger.TryParse(
+        ScheduleTrigger? trigger = ScheduleTrigger.TryReadRegistration(
             (exec?.Element(ns + "Arguments")?.Value ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries), out var parsed)
-            && parsed.ScheduleId == schedule.Id ? parsed : null;
+            && parsed.ScheduleId == schedule.Id && parsed.Authorization is null ? parsed : null;
         ScheduleRegistration Report(RegistrationState status, string? problem = null) =>
             new(status, trigger, next, result, problem);
 

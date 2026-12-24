@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Programm und Argumente prüfen und den Schritt zur Freigabe erneut speichern.",
+  "UnsafeProgram": "Ein vertrauenswürdiges lokales Programm wählen. Links und für andere beschreibbare Ordner vermeiden.",
+  "PresetReview": "Ältere oder importierte Vorlagen sind pausiert. Schritte und Vorlage prüfen und speichern, dann die nötigen Rechte erteilen.",
+  "UnsafeStorage": "Lokaler Ordner oder Berechtigungen nicht verifizierbar. Automatisierung pausiert.",
+  "ScheduleReview": "Zeitplanfreigabe nicht verifizierbar. Schlüsselbundzugriff und Zeitplan im ursprünglichen Profil prüfen und erneut speichern.",
   "LastWake": "Letztes Aufwachen",
   "ModernStandby": "Windows-Energiesparmodus verwenden (S0 Modern Standby)",
   "ModernStandbyOn": "Windows wählt den Energiezustand. TentTimer erzwingt beim Energiesparen oder Ausschalten des Bildschirms keinen Ruhezustand. Testen Sie das zeitgesteuerte Aufwecken auf diesem PC.",

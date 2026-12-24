@@ -45,6 +45,12 @@ internal sealed class AdvancedPage : UserControl
         try { config = store.Load(); }
         catch (Exception e) when (AutomationFeature.StorageError(e))
         {
+            if (e.Message is "UnsafeStorage" or "AuthorityUnavailable")
+            {
+                sections.Children.AddRange([AuditFeature.CreateSettings(model.Runtime, owner),
+                    Section("Icon.Warning", Get("Adv.Presets"), Text(Get("UnsafeStorage")))]);
+                return;
+            }
             var reset = Button("ResetBrokenPresets", Get("Adv.Reset"), "danger");
             reset.Click += async (_, _) =>
             {
@@ -68,7 +74,9 @@ internal sealed class AdvancedPage : UserControl
         refresh.Add(() =>
         {
             count.Text = Format("Adv.Count", config.Presets.Length);
-            wakeHelp.IsVisible = !Options.WakeEnabled;
+            var review = config.Presets.Any(p => p.RequiresReview);
+            wakeHelp.IsVisible = review || !Options.WakeEnabled;
+            wakeHelp.Text = Get(review ? "PresetReview" : "Adv.NeedWake");
         });
 
         var wake = Section("Icon.Wake", Get("Adv.Presets"),
@@ -144,7 +152,12 @@ internal sealed class AdvancedPage : UserControl
         try { config = store.Save(config with { Options = options }); }
         catch (Exception e) when (AutomationFeature.StorageError(e))
         {
-            model.Error = Get(e is InvalidDataException { Message: "Changed" } ? "Changed" : "Adv.SaveFailed");
+            model.Error = Get(e.Message switch
+            {
+                "UnsafeStorage" or "AuthorityUnavailable" => "UnsafeStorage",
+                "Changed" => "Changed",
+                _ => "Adv.SaveFailed"
+            });
             Build();
             return;
         }

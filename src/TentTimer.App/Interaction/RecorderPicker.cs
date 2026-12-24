@@ -24,7 +24,7 @@ internal sealed class RecorderPicker : Window
     readonly Button remove = UI.Tool("ForgetLaunch", T("Remove"), "Icon.Close");
     readonly Func<Task<IReadOnlyList<AppChoice>>> findApps;
     internal HashSet<int> Selected { get; } = [];
-    internal string? LaunchPath { get; private set; }
+    internal LaunchIdentity? LaunchApproval { get; private set; }
     internal TimeSpan Limit => TimeSpan.FromMinutes(minutes[Math.Max(0, duration.SelectedIndex)]);
     bool loading;
 
@@ -140,20 +140,30 @@ internal sealed class RecorderPicker : Window
             status.Text = T("Invalid");
             return;
         }
-        SetLaunch(path);
+        SetLaunch(null);
+#if WINDOWS
+        try
+        {
+            // Bind the file selected in the picker. Pressing Start must never approve
+            // a replacement that arrived while the user was choosing other apps.
+            var approval = await Task.Run(() => Platform.Windows.WindowsLaunchSecurity.Authorize(path));
+            if (IsVisible) SetLaunch(approval);
+        }
+        catch (StepException error) { status.Text = Words.Get(error.Code); }
+#endif
     }
 
-    void SetLaunch(string? path)
+    void SetLaunch(LaunchIdentity? approval)
     {
-        LaunchPath = path;
-        chosenFile.Text = path;
-        chosenFile.IsVisible = remove.IsVisible = path is not null;
+        LaunchApproval = approval;
+        chosenFile.Text = approval?.CanonicalPath;
+        chosenFile.IsVisible = remove.IsVisible = approval is not null;
         UpdateButtons();
     }
 
     void UpdateButtons()
     {
-        start.IsEnabled = !loading && (Selected.Count > 0 || LaunchPath is not null);
+        start.IsEnabled = !loading && (Selected.Count > 0 || LaunchApproval is not null);
         status.Text = start.IsEnabled ? "" : T("Select");
         status.IsVisible = true;
         AutomationProperties.SetHelpText(start, status.Text);

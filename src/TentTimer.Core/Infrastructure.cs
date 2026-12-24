@@ -60,16 +60,13 @@ internal sealed class StoreLease : IDisposable
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(file)));
     }
 
-    public StoreLease(string path, Guid? task = null)
+    public StoreLease(string path, Guid? task = null, TimeSpan? timeout = null)
     {
         var key = Key(path);
-        // Keep the OS default ACL. Requiring an exact user-only descriptor rejects handles
-        // created by another process with a different token, even under the same account.
-        mutex = new Mutex(false, $"TentTimer-{key}-{task:N}",
-            new NamedWaitHandleOptions { CurrentUserOnly = false, CurrentSessionOnly = false });
+        mutex = UserMutex.Create($"TentTimer-{key}-{task:N}", out _);
         try
         {
-            if (!mutex.WaitOne(TimeSpan.FromSeconds(5)))
+            if (!mutex.WaitOne(timeout ?? TimeSpan.FromSeconds(5)))
                 throw new IOException("The TentTimer data file is busy.");
         }
         catch (AbandonedMutexException) { } // We own it now. Only complete JSON files were published.

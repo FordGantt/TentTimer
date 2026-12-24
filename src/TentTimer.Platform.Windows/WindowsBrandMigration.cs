@@ -161,8 +161,8 @@ public static class WindowsBrandMigration
             principal.Element(Ns + "RunLevel")?.Value is not (null or "LeastPrivilege") ||
             exec?.Name != Ns + "Exec" || exec.Element(Ns + "WorkingDirectory") != null ||
             !IsExecutable(cmd, product) || (expectedExe != null && !string.Equals(cmd, expectedExe, StringComparison.OrdinalIgnoreCase)) ||
-            !ScheduleTrigger.TryParse(args.Split(' ', StringSplitOptions.RemoveEmptyEntries), out var trigger) ||
-            trigger.ScheduleId != plan.Id || (trigger.Plan != null && !trigger.Matches(plan)) ||
+            !ScheduleTrigger.TryReadRegistration(args.Split(' ', StringSplitOptions.RemoveEmptyEntries), out var trigger) ||
+            trigger.Authorization != null || trigger.ScheduleId != plan.Id || (trigger.Plan != null && !trigger.Matches(plan)) ||
             root.Element(Ns + "Triggers")?.Elements().All(t => t.Name == Ns + "TimeTrigger" || t.Name == Ns + "CalendarTrigger") != true)
             throw new InvalidOperationException($"Cannot verify {product} registration for {plan.Id:N}.");
         return root;

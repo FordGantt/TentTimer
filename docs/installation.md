@@ -70,6 +70,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.0-Setup-x64.exe
 
 在没有任务即将触发、没有录制或回放正在进行时，从托盘退出。将**整个数据目录**复制到安全的本地位置，并另存壁纸原图。恢复时留意程序位置、计划启用状态以及 Windows 中的注册项。
 
+**更新到带有程序身份校验的版本时**，请先阅读[升级后重新授权](usage.md#升级后重新授权)。Windows 凭据管理器单独保留当前预设版本的校验信息。恢复较早的预设文件可能会被拒绝，切勿将回滚文件当作恢复授权的方式。
+
 预设文件使用 Windows 当前用户的数据保护功能加密。跨电脑或更换账户后，即使复制了文件，也可能无法解密。迁移前请在原环境保留可用副本。参见微软的 [Windows 数据保护说明](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)。日志和其他配置可能含计划名称、路径及使用时间，分享诊断信息前请先[检查隐私内容](../SECURITY.md)。
 
 ## 从 NapPilot 迁移

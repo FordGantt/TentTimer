@@ -18,7 +18,7 @@ internal static class LaunchJob
     public static string Label(Guid scheduleId, DateTimeOffset runAt) =>
         $"{Prefix(scheduleId)}.{runAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture)}";
 
-    public static XDocument Build(Schedule schedule, DateTimeOffset runAt, string exePath, TimeZoneInfo zone)
+    public static XDocument Build(Schedule schedule, DateTimeOffset runAt, string exePath, TimeZoneInfo zone, string token)
     {
         var label = Label(schedule.Id, runAt);
         // launchd has no year; the job is replaced after it runs, long before the date comes round again.
@@ -26,10 +26,8 @@ internal static class LaunchJob
         return Plist.Build(new Dictionary<string, object>
         {
             ["Label"] = label,
-            ["ProgramArguments"] = new[]
-            {
-                exePath, "--run", schedule.Id.ToString(), "--at", runAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture),
-            },
+            ["ProgramArguments"] = (string[])[exePath, .. ScheduleTrigger.Arguments(schedule, runAt).Split(' '),
+                "--authorization", token],
             ["StartCalendarInterval"] = new Dictionary<string, object>
             {
                 ["Month"] = local.Month,
@@ -68,7 +66,7 @@ internal sealed class WakeLedger(string path)
 /// One LaunchAgent per schedule runs the app at the next occurrence. Wake schedules also get pmset hardware wakes,
 /// which need root: they are scheduled 30 days ahead in one admin prompt so the daily re-arm does not ask again.
 /// </summary>
-public sealed class MacScheduleBackend : IScheduleBackend
+internal sealed class MacScheduleBackend : ILaunchAgent
 {
     internal static readonly TimeSpan WakeLead = TimeSpan.FromMinutes(1);
     internal static readonly TimeSpan WakeHorizon = TimeSpan.FromDays(30);
@@ -104,7 +102,22 @@ public sealed class MacScheduleBackend : IScheduleBackend
         launchd = new LaunchdDomain(runner);
     }
 
-    public void Register(Schedule schedule, DateTimeOffset runAt)
+    public bool OwnsJob(Guid id, DateTimeOffset due)
+    {
+        var label = LaunchJob.Label(id, due);
+        if (currentJob != label || MacProfile.ParentPid() != 1) return false;
+        var result = launchd.Print(label);
+        return result.Succeeded && HasPid(result.Output, Environment.ProcessId);
+    }
+
+    // Only accept the live job's top-level PID. The label in the environment is not proof.
+    internal static bool HasPid(string output, int pid)
+    {
+        var ids = output.Split('\n').Where(line => line.StartsWith("\tpid = ", StringComparison.Ordinal)).ToArray();
+        return ids.Length == 1 && ids[0].TrimEnd() == FormattableString.Invariant($"\tpid = {pid}");
+    }
+
+    public void Register(Schedule schedule, DateTimeOffset runAt, string token)
     {
         var zone = time.LocalTimeZone;
         // Wakes first: if the user cancels the password prompt nothing else changes and Core does not save.
@@ -112,7 +125,7 @@ public sealed class MacScheduleBackend : IScheduleBackend
 
         var label = LaunchJob.Label(schedule.Id, runAt);
         var path = PlistPath(label);
-        var text = Plist.ToText(LaunchJob.Build(schedule, runAt, exePath, zone));
+        var text = Plist.ToText(LaunchJob.Build(schedule, runAt, exePath, zone, token));
 
         var loaded = launchd.Print(label).Succeeded;
         // Already armed (e.g. re-armed at startup): reloading would stop the job if it is running right now.

@@ -4,6 +4,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using TentTimer.Core;
+#if WINDOWS
+using TentTimer.Platform.Windows;
+#endif
 using static TentTimer.App.Advanced.AdvancedUi;
 using static TentTimer.App.Advanced.Words;
 
@@ -197,6 +200,10 @@ internal sealed class StepWindow : Window
         error.IsVisible = true;
     }
 
+#if WINDOWS
+    LaunchIdentity? reviewedReplacement;
+#endif
+
     void Accept()
     {
         if (Kind == StepKind.Delay && wait.Value is null || Kind != StepKind.Delay && timeout.Value is null ||
@@ -230,9 +237,33 @@ internal sealed class StepWindow : Window
             Arguments = Kind == StepKind.Launch ? arguments.Text?.Trim() ?? "" : "",
             DelayMs = (int)(wait.Value ?? 2000), TimeoutSeconds = (int)(timeout.Value ?? 30),
             WhenLocked = (WhenLocked)locked.SelectedIndex, OnFailure = (OnFailure)failure.SelectedIndex,
-            RunInBackground = Kind == StepKind.Launch && background.IsChecked == true, Pointer = pointer
+            RunInBackground = Kind == StepKind.Launch && background.IsChecked == true, Pointer = pointer,
+            LaunchIdentity = null
         };
         if (value.Validate() is { } issue) { Fail(issue); return; }
+        if (value.Kind == StepKind.Launch)
+        {
+#if WINDOWS
+            try
+            {
+                var identity = WindowsLaunchSecurity.Authorize(value.Target);
+                if (initial.Kind == StepKind.Launch && initial.Target.Length > 0 &&
+                    initial.LaunchIdentity != identity && reviewedReplacement != identity)
+                {
+                    // A timeout edit must not silently grant a new executable unattended launch.
+                    reviewedReplacement = identity;
+                    background.IsChecked = false;
+                    Fail("LaunchReview");
+                    return;
+                }
+                value = value with { LaunchIdentity = identity };
+            }
+            catch (StepException e) { Fail(e.Code); return; }
+#else
+            Fail("BadProgram");
+            return;
+#endif
+        }
         Close(value);
     }
 }

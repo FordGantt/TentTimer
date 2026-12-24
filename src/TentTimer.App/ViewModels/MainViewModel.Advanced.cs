@@ -45,6 +45,7 @@ public sealed partial class MainViewModel
             var config = AutomationFeature.Store(services).Load();
             var selected = config.Presets.FirstOrDefault(p => p.Id == id);
             PresetCaption = selected is null ? Words.Get("Adv.Missing") :
+                selected.RequiresReview ? Words.Get("PresetReview") :
                 config.Options.WakeEnabled ? selected.Name : selected.Name + " · " + Words.Get("Adv.DisabledPreset");
         }
         catch (Exception e) when (AutomationFeature.StorageError(e)) { PresetCaption = Words.Get("ConfigInvalid"); }

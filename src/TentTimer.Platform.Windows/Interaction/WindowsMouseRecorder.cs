@@ -39,7 +39,7 @@ public sealed class WindowsMouseRecorder : IDisposable
     public static IReadOnlyList<RecorderApplication> Applications() => PointerScope.Applications();
 
     public WindowsMouseRecorder(nint visibleToolbar, IEnumerable<RecorderApplication> applications,
-        TimeSpan duration, string? launch = null)
+        TimeSpan duration, LaunchIdentity? launch = null, Func<bool>? stillAllowed = null)
     {
         if (duration <= TimeSpan.Zero || duration > TimeSpan.FromMinutes(5)) throw Denied("Invalid");
         if (WindowsSession.Current != DesktopState.Ready || Pid(visibleToolbar) != Environment.ProcessId ||
@@ -50,18 +50,16 @@ public sealed class WindowsMouseRecorder : IDisposable
         if (launch is not null)
         {
             // Called only after the user chose an executable and explicitly pressed Start.
-            if (!AllowedPath(launch) || !File.Exists(launch) ||
-                (File.GetAttributes(launch) & FileAttributes.ReparsePoint) != 0 ||
-                new DriveInfo(Path.GetPathRoot(launch)!).DriveType != DriveType.Fixed) throw Denied("Invalid");
-            using var process = Process.Start(new ProcessStartInfo(launch)
-            {
-                WorkingDirectory = Path.GetDirectoryName(launch)!,
-                UseShellExecute = false
-            });
-            if (process is null || Identity(process.Id) is not { } app ||
-                !string.Equals(app.Path, launch, StringComparison.OrdinalIgnoreCase)) throw Denied("LaunchError");
+            if (!AllowedPath(launch.CanonicalPath)) throw Denied("Invalid");
+            using var approved = WindowsLaunchSecurity.Open(launch.CanonicalPath, launch);
+            if (stillAllowed?.Invoke() != true || WindowsSession.Current != DesktopState.Ready)
+                throw new StepException("Changed");
+            using var process = approved.Start("", createNoWindow: false);
+            if (Identity(process.Id) is not { } app ||
+                !string.Equals(app.Path, approved.Identity.CanonicalPath, StringComparison.OrdinalIgnoreCase))
+                throw Denied("LaunchError");
             allowed[app.ProcessId] = app;
-            sequence.Launch(app);
+            sequence.Launch(app, approved.Identity);
         }
         if (allowed.Count == 0) throw Denied("Select");
     }

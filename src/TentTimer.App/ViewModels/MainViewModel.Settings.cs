@@ -157,7 +157,15 @@ public sealed partial class MainViewModel
     {
         try
         {
+#if !WINDOWS
+            bool review = OperatingSystem.IsMacOS() &&
+                Platform.Mac.AuthorizedMacScheduler.PolicyChanged(services.Settings, settings) &&
+                services.Schedules.All().Any(s => s.Enabled);
+#endif
             services.SaveSettings(settings);
+#if !WINDOWS
+            if (review) Error = UiText.Get("ScheduleReview");
+#endif
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

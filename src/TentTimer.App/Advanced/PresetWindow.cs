@@ -152,6 +152,7 @@ internal sealed partial class PresetWindow : Window
             buttons.VerticalAlignment = VerticalAlignment.Center;
             var summary = Column(4, Text(preset.Name, "label"), Text(Format("Adv.Steps", preset.Steps.Length), "caption"));
             summary.VerticalAlignment = VerticalAlignment.Center;
+            if (preset.RequiresReview) summary.Children.Add(Text(Get("PresetReview"), "caption", "WarningBrush"));
             var entry = Column(12, Pair(Pair(AdvancedUi.Icon(active ? "Icon.Check" : "Icon.Play"), summary, true), buttons));
             if (choose)
             {
@@ -294,7 +295,12 @@ internal sealed partial class PresetWindow : Window
     void SaveDraft()
     {
         if (initial is null || interacting) return;
-        var draft = Draft();
+        var draft = Draft() with { RequiresReview = false };
+        if (draft.Steps.Any(s => s is { Enabled: true, Kind: StepKind.Launch, LaunchIdentity: null }))
+        {
+            Message("LaunchReview");
+            return;
+        }
         if (draft.Validate() is { } code) { Message(code); return; }
         var items = config.Presets.ToList();
         var index = items.FindIndex(p => p.Id == draft.Id);
@@ -322,7 +328,13 @@ internal sealed partial class PresetWindow : Window
         try
         {
             var recorded = await RecorderDialog.RecordAsync(this, lifetime.Token,
-                config.Options.AllowLaunch && !model.Runtime.Settings.DryRun);
+                config.Options.AllowLaunch && !model.Runtime.Settings.DryRun, () =>
+                {
+                    var current = store.Load();
+                    return current.Revision == config.Revision && current.Options.RecordEnabled &&
+                        current.Options.AllowLaunch && !model.Runtime.Settings.DryRun &&
+                        AppSettings.ReadExisting(Path.Combine(model.Runtime.DataDirectory, "settings.json")) is { DryRun: false };
+                });
             if (recorded is null || recorded.Count == 0 || !IsVisible) return;
             var additions = WakePreset.FromRecording(recorded).ToArray();
             if (steps.Count + additions.Length > WakePreset.StepLimit) { Message("BadCount"); return; }
@@ -355,6 +367,7 @@ internal sealed partial class PresetWindow : Window
         if (preset.Name.Length == 0) preset = preset with { Name = Get("Adv.New") };
         if (!preset.Steps.Any(s => s.Enabled)) { Message("Adv.NeedEnabled"); return; }
         if (preset.Validate() is { } invalid) { Message(invalid); return; }
+        if (mode != RunMode.Preview && preset.RequiresReview) { Message("PresetReview"); return; }
         if (mode != RunMode.Preview && !config.Options.WakeEnabled) { Message("Adv.NeedWake"); return; }
         interacting = true;
         try

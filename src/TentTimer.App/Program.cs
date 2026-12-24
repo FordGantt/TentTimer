@@ -8,7 +8,28 @@ namespace TentTimer.App;
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args)
+    public static int Main(string[] args) => RunGuarded(() => Start(args), StartupDiagnostic.Report);
+
+    internal static int RunGuarded(Func<int> run, Action<Exception> report)
+    {
+        try { return run(); }
+        catch (Exception e) when (StartupDiagnostic.Expected(e))
+        {
+            report(e);
+            return 2;
+        }
+    }
+
+    internal static bool ScheduledArguments(string[] args, bool defaultProfile, bool mac, out ScheduleTrigger trigger)
+    {
+        trigger = default;
+        if (!defaultProfile || !ScheduleTrigger.TryParse(args, out var parsed) ||
+            mac != (parsed.Authorization is not null)) return false;
+        trigger = parsed;
+        return true;
+    }
+
+    static int Start(string[] args)
     {
         // Must run first: the installer and updater start the exe with hook arguments and expect it to exit.
         var velopack = VelopackApp.Build();
@@ -18,6 +39,13 @@ internal static class Program
         velopack.Run();
 
         var scheduled = args is ["--run", ..];
+        ScheduleTrigger trigger = default;
+        // Reject ambiguous arguments before reading, creating or migrating a profile.
+        if (scheduled && !ScheduledArguments(args, AppPaths.UsesDefaultDirectory, OperatingSystem.IsMacOS(), out trigger))
+        {
+            StartupDiagnostic.Report(new InvalidDataException("Invalid scheduled invocation"));
+            return 2;
+        }
         using var instance = scheduled ? null : SingleInstance.TryClaim();
         if (!scheduled && instance is null) return 0;
 
@@ -36,17 +64,12 @@ internal static class Program
             return ProductMigration.ReportStartupError(error);
         }
         using var legacy = reservation;
-        var services = AppServices.Create();
+        var services = AppServices.Create(scheduled);
         App.Services = services;
 
-        // New Windows tasks include the plan stamp. Older tasks and launchd use the original arguments.
+        // The platform backend verifies OS provenance separately from argument formatting.
         if (scheduled)
         {
-            if (!ScheduleTrigger.TryParse(args, out var trigger))
-            {
-                services.Log.Write("Invalid scheduled run arguments");
-                return 2;
-            }
             try
             {
                 return services.Runner.Run(trigger) ? 0 : 1;
@@ -58,7 +81,9 @@ internal static class Program
             }
             catch (Exception e)
             {
-                services.Log.Write($"Run {trigger.ScheduleId} failed ({e.GetType().Name})");
+                // A failed lock cannot safely be reacquired to write a normal log.
+                if (StartupDiagnostic.Expected(e)) StartupDiagnostic.Report(e);
+                else services.Log.Write($"Run {trigger.ScheduleId} failed ({e.GetType().Name})");
                 return 2;
             }
 #if WINDOWS

@@ -1,6 +1,6 @@
 namespace TentTimer.Core;
 
-/// <summary>Runs a schedule when the OS scheduler starts the app with <c>--run &lt;id&gt; [--at &lt;unix seconds&gt; [--plan &lt;stamp&gt;]]</c>.</summary>
+/// <summary>Runs a schedule after checking the platform's trigger and occurrence evidence.</summary>
 public sealed class ScheduledRunner(
     ScheduleService schedules, IPowerController power, IWakeVerifier wakeVerifier, Func<bool> dryRun, ILog log,
     IIdleTimeProvider idleTime, IActivityPrompt activityPrompt, bool pauseForActiveUse, TimeSpan idleThreshold,
@@ -32,8 +32,13 @@ public sealed class ScheduledRunner(
             log.Write($"Run {id}: no enabled schedule with that id");
             return false;
         }
-        // Only legacy --run lacks a timestamp. Deduplicate those by their launch minute,
-        // keeping the original null in history and in the verifier's wake evidence.
+        var authority = schedules.Authority;
+        if (authority is null ? trigger.Authorization is not null : !authority.Verify(schedule, trigger, consume: false))
+        {
+            log.Write($"Run {id}: scheduler authorization not verified");
+            return false;
+        }
+        // The in-process API can still omit time for callers other than the CLI.
         var started = schedules.Now;
         if (trigger.Weekly)
         {
@@ -100,6 +105,12 @@ public sealed class ScheduledRunner(
                 return true;
             }
 
+            // Revalidate after the prompt and spend the OS grant before any effects.
+            if (authority is not null && !authority.Verify(schedule, trigger, consume: true))
+            {
+                log.Write($"Run {id}: scheduler authorization expired");
+                return false;
+            }
             if (trigger.Weekly) schedules.RecordPriorGaps(schedule, occurrence);
             // The system may have slept while a prompt was open or a file lease was busy.
             isLate |= DeadlinePassed() &&
@@ -150,6 +161,8 @@ public sealed class ScheduledRunner(
 
         try
         {
+            if (authority is not null && !authority.CanPerform(schedule, trigger))
+                throw new OperationCanceledException(UiText.Get("ScheduleReview"));
             switch (schedule.Action)
             {
                 case PowerAction.Shutdown:
@@ -242,7 +255,7 @@ public sealed class ScheduledRunner(
         {
             schedules.Advance(schedule, scheduledFor);
         }
-        catch (Exception e) when (!schedule.Recurrence.IsOnce)
+        catch (Exception e) when (!schedule.Recurrence.IsOnce && schedules.Authority is null)
         {
             log.Write($"Re-arming '{schedule.Name}' failed, running it anyway: {e.Message}");
         }

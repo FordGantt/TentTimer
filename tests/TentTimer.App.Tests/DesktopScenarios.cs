@@ -42,6 +42,9 @@ public partial class WindowTests
             new JsonHistoryStore(Path.Combine(dir, "history.json")), backend, time, log);
         var services = new AppServices
         {
+#if WINDOWS
+            AutomationAuthority = new MemoryAuthority(),
+#endif
             DataDirectory = dir, Log = log, Settings = new()
             {
                 Theme = "Light", Language = "zh-Hans", CheckForUpdates = false, DryRun = true,

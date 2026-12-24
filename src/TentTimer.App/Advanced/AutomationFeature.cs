@@ -19,7 +19,7 @@ internal sealed class AutomationFeature(Func<AppServices> getServices) : ISchedu
     internal static AutomationStore Store(AppServices services)
     {
 #if WINDOWS
-        return new AutomationStore(services.DataDirectory, new WindowsAutomationVault());
+        return new AutomationStore(services.DataDirectory, new WindowsAutomationVault(), services.AutomationAuthority);
 #else
         throw new PlatformNotSupportedException();
 #endif
@@ -38,7 +38,7 @@ internal sealed class AutomationFeature(Func<AppServices> getServices) : ISchedu
         if (!store.Exists) return initial;
         var config = store.Load();
         if (!config.Options.WakeEnabled || config.Options.WhenAlreadyAwake ||
-            !config.Presets.Any(p => p.Id == id)) return initial;
+            !config.Presets.Any(p => p.Id == id && !p.RequiresReview)) return initial;
         // Some devices publish the resume event shortly after starting the task. Record the
         // final result only once, so the history and the authorization decision agree.
         for (var i = 0; initial is not (WakeCheck.WokeOnSchedule or WakeCheck.ResumedLate) && i < 3; i++)
@@ -75,6 +75,11 @@ internal sealed class AutomationFeature(Func<AppServices> getServices) : ISchedu
             {
                 Status = RunStatus.Skipped, Finished = now, Events = [new StepReport(0, null, "Adv.Missing", now)]
             });
+            return;
+        }
+        if (preset.RequiresReview)
+        {
+            app.Log.Write($"Wake automation {schedule.Id}: preset requires approval");
             return;
         }
         var request = new AutomationRequest(preset, config.Options, RunMode.Scheduled, simulated, schedule.Id,
@@ -124,6 +129,7 @@ internal sealed class AutomationJob(AppServices services, Guid revision, Automat
             var current = AutomationFeature.Store(services).Load();
             if (!current.Options.WakeEnabled || current.Revision != revision) return false;
             if (schedule is null) return true;
+            if (!current.Presets.Any(p => p.Id == request.Preset.Id && !p.RequiresReview)) return false;
             var saved = services.Schedules.Find(schedule.Id);
             // Advance() has already disabled this particular one-shot.
             return saved is { Action: PowerAction.Wake } && (saved.Enabled || schedule.Recurrence.IsOnce) &&

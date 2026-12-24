@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\src\TentTimer.Platform.Windows\TentTimer.Platform.Windows.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../MemoryAuthority.cs" Link="MemoryAuthority.cs" />
+  </ItemGroup>
+
 </Project>

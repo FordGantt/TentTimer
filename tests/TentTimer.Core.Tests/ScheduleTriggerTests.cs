@@ -32,13 +32,15 @@ public sealed class ScheduleTriggerTests
     }
 
     [Fact]
-    public void Parsing_preserves_old_commands_but_never_downgrades_a_malformed_command()
+    public void Only_migration_reads_legacy_registrations_and_malformed_commands_never_downgrade()
     {
         var id = original.Id.ToString();
-        Assert.True(ScheduleTrigger.TryParse(["--run", id], out var oldest));
+        Assert.False(ScheduleTrigger.TryParse(["--run", id], out _));
+        Assert.True(ScheduleTrigger.TryReadRegistration(["--run", id], out var oldest));
         Assert.Equal(new ScheduleTrigger(original.Id, null), oldest);
         var seconds = Due.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
-        Assert.True(ScheduleTrigger.TryParse(["--run", id, "--at", seconds], out var old));
+        Assert.False(ScheduleTrigger.TryParse(["--run", id, "--at", seconds], out _));
+        Assert.True(ScheduleTrigger.TryReadRegistration(["--run", id, "--at", seconds], out var old));
         Assert.Equal(new ScheduleTrigger(original.Id, Due), old);
         string[][] invalid =
         [

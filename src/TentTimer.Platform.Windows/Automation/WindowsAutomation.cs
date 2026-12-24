@@ -37,7 +37,7 @@ public sealed class WindowsAutomation(Func<bool>? stillAllowed = null, bool allo
                 if (dispatch) mayHaveActed = true;
             }
             Guard();
-            if (step.Kind != StepKind.Website)
+            if (step.Kind is not (StepKind.Website or StepKind.Launch))
             {
                 var root = Path.GetPathRoot(step.Target);
                 if (root is null || new DriveInfo(root).DriveType is not (DriveType.Fixed or DriveType.Removable))
@@ -48,13 +48,8 @@ public sealed class WindowsAutomation(Func<bool>? stillAllowed = null, bool allo
             switch (step.Kind)
             {
                 case StepKind.Launch:
-                    Guard(dispatch: true);
-                    using (Process.Start(new ProcessStartInfo
-                    {
-                        FileName = step.Target, Arguments = step.Arguments, UseShellExecute = false,
-                        WorkingDirectory = Path.GetDirectoryName(step.Target)!,
-                        CreateNoWindow = step.RunInBackground
-                    }) ?? throw new StepException("OpenFailed")) { }
+                    DispatchLaunch(step, () => Guard(dispatch: true),
+                        launch => { using var process = launch.Start(step.Arguments, step.RunInBackground); });
                     break;
                 case StepKind.Website:
                 case StepKind.OpenFile:
@@ -107,6 +102,16 @@ public sealed class WindowsAutomation(Func<bool>? stillAllowed = null, bool allo
         {
             throw new StepException("OpenFailed");
         }
+    }
+
+    // The file and directory handles remain open through the last revocation check and process creation.
+    internal static void DispatchLaunch(AutomationStep step, Action recheck, Action<WindowsLaunchSecurity.OpenedLaunch> start)
+    {
+        if (step.Kind != StepKind.Launch || step.LaunchIdentity is not { } identity)
+            throw new StepException("LaunchReview");
+        using var launch = WindowsLaunchSecurity.Open(step.Target, identity);
+        recheck();
+        start(launch);
     }
 
     // WaitForInputIdle is process-wide, can succeed on an unrelated thread, and can fail for

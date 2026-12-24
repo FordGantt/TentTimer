@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Vérifiez le programme et ses arguments, puis enregistrez à nouveau l’étape pour l’autoriser.",
+  "UnsafeProgram": "Choisissez une application locale fiable. Évitez les liens et les dossiers modifiables par des tiers.",
+  "PresetReview": "Les anciens préréglages et ceux importés sont suspendus. Vérifiez et enregistrez les étapes et le préréglage, puis accordez les droits nécessaires.",
+  "UnsafeStorage": "Dossier local ou autorisations invérifiables. Automatisation suspendue.",
+  "ScheduleReview": "Autorisation du planning invérifiable. Vérifiez l’accès au trousseau, vérifiez le planning dans le profil d’origine et enregistrez-le à nouveau.",
   "LastWake": "Dernier réveil",
   "ModernStandby": "Utiliser la veille Windows (veille moderne S0)",
   "ModernStandbyOn": "Windows choisit le mode de veille. TentTimer ne force plus la veille prolongée à la mise en veille ou à l’extinction de l’écran. Testez le réveil programmé sur ce PC.",

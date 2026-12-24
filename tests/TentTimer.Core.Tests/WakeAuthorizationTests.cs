@@ -40,7 +40,7 @@ public sealed class WakeAuthorizationTests : IDisposable
                 Privacy = new { Style = "RetiredStyle", WindowsVerification = true }
             }
         };
-        var store = new AutomationStore(root.FullName, new ClearVault());
+        var store = new AutomationStore(root.FullName, new ClearVault(), new MemoryAuthority());
         var directory = Directory.CreateDirectory(Path.Combine(root.FullName, "automation"));
         var file = Path.Combine(directory.FullName, "presets.dat");
         var bytes = JsonSerializer.SerializeToUtf8Bytes(old, Json.Options);
@@ -48,13 +48,17 @@ public sealed class WakeAuthorizationTests : IDisposable
 
         var config = store.Load();
         Assert.Equal(bytes, File.ReadAllBytes(file));
-        Assert.Equal(revision, config.Revision);
-        Assert.Equal(Grant with { WakeAuthentication = authorized, UnlockTimeoutSeconds = 95 }, config.Options);
+        Assert.NotEqual(revision, config.Revision);
+        Assert.Equal(new AutomationOptions { UnlockTimeoutSeconds = 95 }, config.Options);
         var loaded = Assert.Single(config.Presets);
         Assert.Equal(preset.Id, loaded.Id);
-        Assert.Equal(preset.Steps, loaded.Steps);
+        Assert.True(loaded.RequiresReview);
+        Assert.Equal(Start with { RunInBackground = false }, Assert.Single(loaded.Steps));
 
-        var plan = Plan(Start) with { Options = config.Options, Preset = loaded };
+        var awaiting = await Run(Plan(Start) with { Preset = loaded });
+        Assert.Equal(RunStatus.Skipped, awaiting.Status);
+        Assert.Empty(desktop.Actions);
+        var plan = Plan(Start) with { Preset = loaded with { Steps = [Start], RequiresReview = false } };
         var run = await Run(plan);
         Assert.Equal(RunStatus.Completed, run.Status);
         Assert.Equal(["Confirmed", "StepStarted", "StepDone"], run.Events.Select(e => e.Message));

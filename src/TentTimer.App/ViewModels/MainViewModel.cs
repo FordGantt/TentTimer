@@ -87,6 +87,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         noticeTimer.Tick += (_, _) => Notice = null;
         clock.Start();
         Refresh();
+        if (services.Schedules.RequiresReview) Error = UiText.Get("ScheduleReview");
     }
 
     TimeSpan NextRefresh() => TimeSpan.FromSeconds(Math.Min(20, 60 - services.Schedules.Now.Second));

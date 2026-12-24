@@ -25,6 +25,9 @@ internal static class ScheduleWorkflow
             new JsonHistoryStore(Path.Combine(folder, "history.json")), platform, TimeProvider.System, platform);
         var services = new AppServices
         {
+#if WINDOWS
+            AutomationAuthority = new MemoryAuthority(),
+#endif
             DataDirectory = folder, Settings = settings, Capabilities = new(true, false, true, false, false, true),
             LoginItem = null, Log = platform, Power = platform, Schedules = schedules,
             SleepRequests = new SleepRequestMarker(Path.Combine(folder, "sleep.txt"), TimeProvider.System),

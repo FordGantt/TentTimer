@@ -11,10 +11,10 @@ namespace TentTimer.App.Interaction;
 public static class RecorderDialog
 {
     public static Task<IReadOnlyList<CapturedAction>?> RecordAsync(Window owner,
-        CancellationToken cancellationToken = default, bool allowLaunch = false)
+        CancellationToken cancellationToken = default, bool allowLaunch = false, Func<bool>? stillAllowed = null)
     {
 #if WINDOWS
-        return RecordWindowsAsync(owner, cancellationToken, allowLaunch);
+        return RecordWindowsAsync(owner, cancellationToken, allowLaunch && stillAllowed is not null, stillAllowed);
 #else
         return Task.FromException<IReadOnlyList<CapturedAction>?>(new PlatformNotSupportedException());
 #endif
@@ -22,7 +22,7 @@ public static class RecorderDialog
 
 #if WINDOWS
     static async Task<IReadOnlyList<CapturedAction>?> RecordWindowsAsync(Window owner, CancellationToken cancel,
-        bool allowLaunch)
+        bool allowLaunch, Func<bool>? stillAllowed)
     {
         cancel.ThrowIfCancellationRequested();
         IReadOnlyList<RecorderApplication> snapshot = [];
@@ -35,11 +35,12 @@ public static class RecorderDialog
         if (!await picker.ShowDialog<bool>(owner) || cancel.IsCancellationRequested) return null;
 
         var selection = snapshot.Where(app => picker.Selected.Contains(app.ProcessId)).ToList();
-        var path = allowLaunch ? picker.LaunchPath : null;
-        if (selection.Count == 0 && path is null) return null;
+        var approval = allowLaunch ? picker.LaunchApproval : null;
+        if (selection.Count == 0 && approval is null) return null;
         var toolbar = new RecorderToolbar();
         using var cancelToolbar = CloseWith(toolbar, cancel);
-        toolbar.Attach(handle => new WindowsMouseRecorder(handle, selection, picker.Limit, path), cancel);
+        toolbar.Attach(handle => new WindowsMouseRecorder(handle, selection, picker.Limit, approval,
+            () => !cancel.IsCancellationRequested && stillAllowed?.Invoke() == true), cancel);
         return await toolbar.ShowDialog<IReadOnlyList<CapturedAction>?>(owner);
     }
 

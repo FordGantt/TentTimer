@@ -1,4 +1,9 @@
 {
+  "LaunchReview": "Confira o programa e os argumentos e salve a etapa novamente para autorizar.",
+  "UnsafeProgram": "Escolha um programa local confiável. Evite links e pastas que outras pessoas possam alterar.",
+  "PresetReview": "Predefinições antigas ou importadas estão em pausa. Revise e salve as etapas e a predefinição e habilite as permissões necessárias.",
+  "UnsafeStorage": "Não foi possível verificar a pasta local ou as permissões. Automação em pausa.",
+  "ScheduleReview": "Não foi possível verificar a autorização. Confira o acesso às Chaves, revise o agendamento no perfil original e salve novamente.",
   "LastWake": "Último despertar",
   "ModernStandby": "Usar a suspensão do Windows (suspensão moderna S0)",
   "ModernStandbyOn": "O Windows escolhe o estado de energia. O TentTimer não força a hibernação ao suspender ou desligar a tela. Teste a ativação agendada neste PC.",
