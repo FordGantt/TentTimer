@@ -11,7 +11,40 @@ namespace TentTimer.App.Design;
 /// <summary>Animate the visible portion of a successful toggle. The scheduler and list order commit immediately.</summary>
 internal sealed class ScheduleRowMotion(ListBox list, Canvas flight)
 {
-    sealed record Slide(Control Item, EntryRow Row, TranslateTransform Offset, double From);
+    sealed record Slide(Control Item, EntryRow Row, TranslateTransform Offset, double From)
+    {
+        RectangleGeometry? overlap;
+        GeometryGroup? mask;
+
+        // Both rows are transparent. Cut the intersection out of the lower row so
+        // text never doubles up and the wallpaper stays visible through the upper row.
+        public void ClipBehind(Control upper)
+        {
+            if (upper.TranslatePoint(default, Item) is not { } origin) return;
+            var bounds = new Rect(Item.Bounds.Size);
+            var covered = bounds.Intersect(new Rect(origin, upper.Bounds.Size));
+            if (overlap is null)
+            {
+                if (covered.Width <= 0 || covered.Height <= 0 || Item.Clip is not null) return;
+                overlap = new RectangleGeometry();
+                mask = new GeometryGroup
+                {
+                    FillRule = FillRule.EvenOdd,
+                    Children = { new RectangleGeometry(bounds), overlap }
+                };
+                Item.Clip = mask;
+            }
+            overlap.Rect = covered;
+        }
+
+        public void Reset()
+        {
+            if (mask is not null && Item.Clip == mask) Item.ClearValue(Visual.ClipProperty);
+            if (Item.RenderTransform == Offset) Item.ClearValue(Visual.RenderTransformProperty);
+            Item.Classes.Remove("travelling");
+        }
+    }
+
     readonly List<Slide> slides = [];
     readonly Dictionary<EntryRow, Rect> positions = [];
     int sourceIndex;
@@ -104,6 +137,15 @@ internal sealed class ScheduleRowMotion(ListBox list, Canvas flight)
         positions.Clear();
         if (slides.Count == 0) { Stop(); return; }
 
+        var upper = slides.Find(s => s.Row == active)?.Item;
+        void ClipCrossingRows()
+        {
+            if (upper is null) return;
+            foreach (var slide in slides)
+                if (slide.Item != upper) slide.ClipBehind(upper);
+        }
+        ClipCrossingRows();
+
         var distance = slides.Max(s => Math.Abs(s.From));
         var duration = Math.Clamp(235 + distance * .38, 240, 365);
         var token = generation;
@@ -131,6 +173,7 @@ internal sealed class ScheduleRowMotion(ListBox list, Canvas flight)
                 if (slide.Item.DataContext != slide.Row) { Stop(); return; }
                 slide.Offset.Y = slide.From * remaining;
             }
+            ClipCrossingRows();
             window.RequestAnimationFrame(Tick);
         }
         window.RequestAnimationFrame(Tick);
@@ -141,7 +184,7 @@ internal sealed class ScheduleRowMotion(ListBox list, Canvas flight)
         if (Math.Abs(delta) < .5) return;
         var offset = new TranslateTransform(0, delta);
         item.RenderTransform = offset;
-        if (row == active) item.Classes.Add("travelling");
+        if (row == active && item is ListBoxItem) item.Classes.Add("travelling");
         slides.Add(new(item, row, offset, delta));
     }
 
@@ -165,11 +208,7 @@ internal sealed class ScheduleRowMotion(ListBox list, Canvas flight)
     void ResetSlides()
     {
         generation++;
-        foreach (var slide in slides)
-        {
-            if (slide.Item.RenderTransform == slide.Offset) slide.Item.ClearValue(Visual.RenderTransformProperty);
-            slide.Item.Classes.Remove("travelling");
-        }
+        foreach (var slide in slides) slide.Reset();
         slides.Clear();
         flight.Children.Clear();
     }

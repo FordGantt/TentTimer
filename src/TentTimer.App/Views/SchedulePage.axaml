@@ -34,24 +34,12 @@
         </ControlTemplate>
       </Setter>
     </Style>
-    <!-- Keep the toggled row legible as neighbouring rows slide underneath it. -->
+    <!-- Reordering changes stacking only. Keep the normal wallpaper, hover and focus paint. -->
     <Style Selector="ListBox.scheduleList ListBoxItem.travelling">
       <Setter Property="ZIndex" Value="1" />
-      <Setter Property="ClipToBounds" Value="False" />
     </Style>
     <Style Selector="ListBox.scheduleList ListBoxItem /template/ ContentPresenter#RowPresenter">
       <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.scheduleList ListBoxItem.travelling /template/ ContentPresenter#RowPresenter,
-                     ContentPresenter.travelling">
-      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-      <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="BoxShadow" Value="0 2 7 0 #24091C42" />
-    </Style>
-    <Style Selector="ListBoxItem.travelling Border.row, ContentPresenter.travelling Border.row">
-      <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Border.row">
       <Setter Property="Background" Value="Transparent" />

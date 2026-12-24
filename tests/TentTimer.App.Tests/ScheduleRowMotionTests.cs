@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -19,6 +20,16 @@ public partial class WindowTests
 
     static Button PlanSwitch(Control item) =>
         item.GetVisualDescendants().OfType<Button>().Single(b => b.Classes.Contains("switch"));
+
+    static void AssertNoSlideSurface(Control item)
+    {
+        var presenter = item as ContentPresenter ?? item.GetVisualDescendants().OfType<ContentPresenter>()
+            .Single(p => p.Name == "RowPresenter");
+        Assert.True(presenter.Background is null or ISolidColorBrush { Color.A: 0 },
+            $"Unexpected slide background: {presenter.Background}");
+        Assert.Equal(0, presenter.BoxShadow.Count);
+        Assert.Equal(default, presenter.CornerRadius);
+    }
 
     static void WithPlans(string folder, string theme, double scale, int count, bool animate,
         Action<MainWindow, MainViewModel, ListBox> test)
@@ -108,7 +119,39 @@ public partial class WindowTests
                 Assert.Equal(pause ? bottom : top, finished.TranslatePoint(default, list)!.Value.Y, 1);
                 Assert.Equal(0, finished.ZIndex);
                 Assert.DoesNotContain("travelling", finished.Classes);
+                Assert.Null(PlanItem(list, other)!.Clip);
             }
+        }));
+
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    [InlineData("Space")]
+    [InlineData("Custom")]
+    public Task Schedule_slide_preserves_row_paint_and_masks_only_the_crossing_area(string theme) =>
+        session.Run(folder => WithPlans(folder, theme, 1.25, 2, true, (window, vm, list) =>
+        {
+            if (!Motion.IsEnabled) return;
+            var first = vm.Rows[0];
+            var other = vm.Rows[1];
+            var item = PlanItem(list, first)!;
+            var row = item.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("row"));
+            var paint = (row.Background, row.BorderBrush, row.CornerRadius, row.BoxShadow);
+            vm.ToggleCommand.Execute(first);
+            window.UpdateLayout();
+            AssertNoSlideSurface(item);
+            Assert.Equal(paint, (row.Background, row.BorderBrush, row.CornerRadius, row.BoxShadow));
+            var neighbour = PlanItem(list, other)!;
+            PumpUntil(() => item.TranslatePoint(default, list)!.Value.Y > 4);
+            var area = new Rect(item.TranslatePoint(default, neighbour)!.Value, item.Bounds.Size);
+            var covered = area.Intersect(new Rect(neighbour.Bounds.Size));
+            Assert.True(covered.Height > 0);
+            Assert.NotNull(neighbour.Clip);
+            Assert.False(neighbour.Clip.FillContains(covered.Center));
+            if (covered.Bottom < neighbour.Bounds.Height - 1)
+                Assert.True(neighbour.Clip.FillContains(new Point(20, neighbour.Bounds.Height - .5)));
+            PumpUntil(() => item.RenderTransform is not TranslateTransform);
+            Assert.Null(neighbour.Clip);
         }));
 
     [Fact]
@@ -132,7 +175,11 @@ public partial class WindowTests
             vm.SearchText = "Plan 01";
             Flush(window);
             Assert.Single(vm.Rows);
-            Assert.All(list.GetRealizedContainers(), item => Assert.IsNotType<TranslateTransform>(item.RenderTransform));
+            Assert.All(list.GetRealizedContainers(), item =>
+            {
+                Assert.IsNotType<TranslateTransform>(item.RenderTransform);
+                Assert.Null(item.Clip);
+            });
         }));
 
     [Fact]
@@ -145,8 +192,14 @@ public partial class WindowTests
             window.UpdateLayout();
             Assert.Same(first, vm.Rows[^1]);
             Assert.Null(PlanItem(list, first));
-            if (Motion.IsEnabled) Assert.Same(first, Assert.Single(flight.Children).DataContext);
+            if (Motion.IsEnabled)
+            {
+                var departing = Assert.Single(flight.Children);
+                Assert.Same(first, departing.DataContext);
+                AssertNoSlideSurface(departing);
+            }
             PumpUntil(() => flight.Children.Count == 0);
+            Assert.All(list.GetRealizedContainers(), item => Assert.Null(item.Clip));
             Assert.True(list.GetRealizedContainers().Count() < vm.Rows.Count);
             Assert.Equal(0, list.GetVisualDescendants().OfType<ScrollViewer>().First().Offset.Y);
         }));
