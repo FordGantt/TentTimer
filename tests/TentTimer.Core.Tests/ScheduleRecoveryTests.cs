@@ -37,6 +37,12 @@ public sealed class ScheduleRecoveryTests
         public bool Reject;
         public Action? DuringRead;
         public Action? DuringWrite;
+        public Action<Schedule>? BeforeRecoveryRead;
+        public ScheduleRegistration InspectForRecovery(Schedule plan)
+        {
+            BeforeRecoveryRead?.Invoke(plan);
+            return Inspect(plan);
+        }
         public void Register(Schedule plan, DateTimeOffset at)
         {
             Writes++;
@@ -50,6 +56,24 @@ public sealed class ScheduleRecoveryTests
             DuringRead?.Invoke();
             return found;
         }
+    }
+
+    [Fact]
+    public void Startup_checks_each_enabled_plan_and_does_not_recreate_a_relocated_job()
+    {
+        Assert.Empty(service.Save(morning));
+        Assert.Empty(service.Save(off));
+        var jobs = os.Jobs.ToDictionary();
+        os.Jobs.Clear();
+        var before = os.Writes;
+        os.BeforeRecoveryRead = plan => os.Jobs.Add(plan.Id, jobs[plan.Id]);
+        var result = service.Reconcile("startup");
+        Assert.Equal(2, result.Checked);
+        Assert.Equal(0, result.Failed);
+        Assert.Equal(2, os.Jobs.Count);
+        Assert.Equal(before, os.Writes);
+        Assert.Empty(power.Calls);
+        Assert.Empty(history.Items);
     }
 
     sealed class DelayedPrompt(Action wait) : IActivityPrompt

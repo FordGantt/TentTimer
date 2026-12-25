@@ -15,6 +15,8 @@ public sealed record ScheduleRegistration(RegistrationState State, ScheduleTrigg
 public interface IScheduleInspector
 {
     ScheduleRegistration Inspect(Schedule schedule);
+    // Called under the plan edit lease. A normal readback never changes the registration.
+    ScheduleRegistration InspectForRecovery(Schedule schedule) => Inspect(schedule);
 }
 
 public readonly record struct WakeSlot(Guid Id, DateTimeOffset Due);
@@ -167,7 +169,7 @@ public sealed partial class ScheduleService
                 using var lease = Edit(snapshot.Id);
                 if (!Current(snapshot)) continue;
                 report.Checked++;
-                var observed = inspector.Inspect(snapshot);
+                var observed = inspector.InspectForRecovery(snapshot);
                 if (!Current(snapshot)) continue;
                 ReconcileOne(snapshot, observed, inspector, report, reason, retryWake, lastSleep);
             }

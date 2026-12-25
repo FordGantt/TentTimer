@@ -149,7 +149,8 @@ public static class WindowsBrandMigration
     static bool IsExecutable(string path, string product) => Path.IsPathFullyQualified(path) &&
         string.Equals(Path.GetFileName(path), product + ".exe", StringComparison.OrdinalIgnoreCase);
 
-    static XElement Inspect(Schedule plan, RegisteredPlan task, string product, string? expectedExe, string account, string? sid)
+    internal static XElement Inspect(Schedule plan, RegisteredPlan task, string product, string? expectedExe,
+        string account, string? sid, bool requireStamp = false)
     {
         var root = XElement.Parse(task.Xml);
         var principal = root.Element(Ns + "Principals")?.Elements().SingleOrDefault();
@@ -162,8 +163,9 @@ public static class WindowsBrandMigration
             exec?.Name != Ns + "Exec" || exec.Element(Ns + "WorkingDirectory") != null ||
             !IsExecutable(cmd, product) || (expectedExe != null && !string.Equals(cmd, expectedExe, StringComparison.OrdinalIgnoreCase)) ||
             !ScheduleTrigger.TryReadRegistration(args.Split(' ', StringSplitOptions.RemoveEmptyEntries), out var trigger) ||
-            trigger.Authorization != null || trigger.ScheduleId != plan.Id || (trigger.Plan != null && !trigger.Matches(plan)) ||
-            root.Element(Ns + "Triggers")?.Elements().All(t => t.Name == Ns + "TimeTrigger" || t.Name == Ns + "CalendarTrigger") != true)
+            trigger.Authorization != null || trigger.ScheduleId != plan.Id || (trigger.Plan == null ? requireStamp : !trigger.Matches(plan)) ||
+            root.Element(Ns + "Triggers") is not { HasElements: true } triggers ||
+            !triggers.Elements().All(t => t.Name == Ns + "TimeTrigger" || t.Name == Ns + "CalendarTrigger"))
             throw new InvalidOperationException($"Cannot verify {product} registration for {plan.Id:N}.");
         return root;
     }

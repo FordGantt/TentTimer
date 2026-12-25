@@ -10,7 +10,12 @@ public sealed partial class TaskSchedulerBackend
 {
     // Read only the known root task. No localized schtasks /Query output, credential
     // prompt or enumeration of other applications' scheduled commands is necessary.
-    public ScheduleRegistration Inspect(Schedule schedule)
+    public ScheduleRegistration Inspect(Schedule schedule) => Inspect(schedule, relocate: false);
+
+    ScheduleRegistration IScheduleInspector.InspectForRecovery(Schedule schedule) =>
+        Inspect(schedule, relocate: portable != null);
+
+    ScheduleRegistration Inspect(Schedule schedule, bool relocate)
     {
         object? service = null, folder = null, task = null;
         try
@@ -27,7 +32,25 @@ public sealed partial class TaskSchedulerBackend
             int result = registration.LastTaskResult;
             DateTime next = registration.NextRunTime;
             using var user = WindowsIdentity.GetCurrent();
-            return ReadRegistration(schedule, (string)registration.Xml, exePath, user.Name, user.User?.Value,
+            string xml = registration.Xml;
+            var root = XElement.Parse(xml);
+            if (portable != null && state is 1 or 3)
+            {
+                var command = root.Element(TaskXml.Ns + "Actions")?
+                    .Element(TaskXml.Ns + "Exec")?.Element(TaskXml.Ns + "Command")?.Value;
+                if (command != null && !PortableInstallation.Same(command, exePath))
+                {
+                    // A second working installation, uncertainty or a failed update must not fall
+                    // through to normal calendar recreation (which would overwrite that task).
+                    using var store = new WindowsBrandMigrationStore(user.Name);
+                    if (!relocate || !TryRelocateTask(schedule, new(xml, state, (bool)registration.Enabled),
+                        portable, user.Name, user.User?.Value, store.Read, store.Update))
+                        return new(RegistrationState.Unknown, Problem: "different-installation");
+                    PortableInstallation.Report(log, "task");
+                    return Inspect(schedule);
+                }
+            }
+            return ReadRegistration(schedule, root, exePath, user.Name, user.User?.Value,
                 state, next.Year > 1900 ? new DateTimeOffset(DateTime.SpecifyKind(next, DateTimeKind.Local)) : null, result);
         }
         catch (Exception error)
@@ -42,6 +65,25 @@ public sealed partial class TaskSchedulerBackend
         }
     }
 
+    internal static bool TryRelocateTask(Schedule schedule, RegisteredPlan original, PortableInstallation installation,
+        string account, string? sid, Func<string, RegisteredPlan?> read, Action<string, string, bool> update)
+    {
+        var name = TaskXml.TaskName(schedule.Id);
+        var ns = TaskXml.Ns;
+        var xml = WindowsBrandMigration.Inspect(schedule, original, AppPaths.ProductName, null, account, sid, requireStamp: true);
+        var command = xml.Element(ns + "Actions")!.Element(ns + "Exec")!.Element(ns + "Command")!;
+        if (PortableInstallation.Same(command.Value, installation.Host) || !installation.CanRedirect(command.Value)) return false;
+        command.Value = installation.Host;
+        if (read(name) != original) throw new IOException("Task changed during relocation.");
+        update(name, xml.ToString(), original.Enabled);
+        var saved = read(name) ?? throw new IOException("Missing task after relocation.");
+        var verified = WindowsBrandMigration.Inspect(schedule, saved, AppPaths.ProductName, installation.Host, account, sid);
+        if (saved.Enabled != original.Enabled || !XNode.DeepEquals(xml.Element(ns + "Actions"), verified.Element(ns + "Actions")) ||
+            !XNode.DeepEquals(xml.Element(ns + "Triggers"), verified.Element(ns + "Triggers")))
+            throw new IOException("Task relocation readback failed.");
+        return true;
+    }
+
     internal static bool HasRegistrationOwner(XElement root, string author, string account, string? sid)
     {
         var ns = TaskXml.Ns;
@@ -51,10 +93,13 @@ public sealed partial class TaskSchedulerBackend
     }
 
     internal static ScheduleRegistration ReadRegistration(Schedule schedule, string xml, string exe, string account,
+        string? sid, int state, DateTimeOffset? next, int result) =>
+        ReadRegistration(schedule, XElement.Parse(xml), exe, account, sid, state, next, result);
+
+    static ScheduleRegistration ReadRegistration(Schedule schedule, XElement root, string exe, string account,
         string? sid, int state, DateTimeOffset? next, int result)
     {
         var ns = TaskXml.Ns;
-        var root = XElement.Parse(xml);
         var user = root.Element(ns + "Principals")?.Element(ns + "Principal");
         if (!HasRegistrationOwner(root, AppPaths.ProductName, account, sid))
             return new(RegistrationState.Unknown, Problem: "ownership");

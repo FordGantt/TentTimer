@@ -11,7 +11,7 @@ public static class StartAtSignIn
     {
         if (settings.StartAtSignInDefaultApplied) return settings;
 
-        if (!loginItem.IsEnabled)
+        if (!loginItem.HasExistingChoice)
         {
             loginItem.SetEnabled(true);
             log.Write("Start at sign-in turned on (first start of this install)");

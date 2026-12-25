@@ -87,6 +87,7 @@ public interface IWakeVerifier
 public interface ILoginItem
 {
     bool IsEnabled { get; }
+    bool HasExistingChoice => IsEnabled;
     void SetEnabled(bool enabled);
 }
 

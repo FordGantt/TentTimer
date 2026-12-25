@@ -4,9 +4,10 @@ namespace TentTimer.Core.Tests;
 
 public class StartAtSignInTests
 {
-    sealed class FakeLoginItem(bool enabled) : ILoginItem
+    sealed class FakeLoginItem(bool enabled, bool disabledByUser = false) : ILoginItem
     {
         public bool IsEnabled { get; private set; } = enabled;
+        public bool HasExistingChoice => disabledByUser || IsEnabled;
         public int Changes { get; private set; }
 
         public void SetEnabled(bool value)
@@ -17,6 +18,16 @@ public class StartAtSignInTests
     }
 
     readonly ListLog log = new();
+
+    [Fact]
+    public void A_disabled_windows_entry_survives_a_missing_first_run_marker()
+    {
+        var item = new FakeLoginItem(enabled: false, disabledByUser: true);
+        var settings = StartAtSignIn.ApplyDefault(new AppSettings(), item, log);
+        Assert.False(item.IsEnabled);
+        Assert.Equal(0, item.Changes);
+        Assert.True(settings.StartAtSignInDefaultApplied);
+    }
 
     [Fact]
     public void First_start_turns_it_on_and_remembers()

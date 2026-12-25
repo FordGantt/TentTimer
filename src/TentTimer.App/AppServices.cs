@@ -74,7 +74,7 @@ public sealed class AppServices
         Log.Write("Uninstalling: removed scheduled tasks and the login item");
     }
 
-    public static AppServices Create(bool scheduled = false)
+    public static AppServices Create(bool scheduled = false, bool primary = false)
     {
         var requireExisting = scheduled && OperatingSystem.IsMacOS();
         var dir = requireExisting ? AppPaths.DataDirectory : AppPaths.EnsureDataDirectory();
@@ -92,7 +92,12 @@ public sealed class AppServices
         var capabilities = probe.Probe();
         bool NativeSleep() => services!.Settings.UseModernStandby;
         IPowerController realPower = new WindowsPowerController(capabilities, log, NativeSleep);
-        IScheduleBackend backend = new TaskSchedulerBackend(exe, log);
+        // Only an ordinary primary desktop/tray start may relocate an existing installation.
+        // Velopack hooks, scheduled runners and alternate test profiles must not claim shell entries.
+        var portable = primary && !scheduled && AppPaths.UsesDefaultDirectory
+            ? PortableInstallation.Detect(exe, log) : null;
+        portable?.RepairShell();
+        IScheduleBackend backend = new TaskSchedulerBackend(exe, log, portable);
         IWakeVerifier verifier = new WindowsWakeVerifier(log);
         ILoginItem? loginItem = new WindowsLoginItem(exe);
         IIdleTimeProvider idleTime = new WindowsIdleTimeProvider();

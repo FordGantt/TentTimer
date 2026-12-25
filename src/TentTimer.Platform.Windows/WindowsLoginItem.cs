@@ -17,6 +17,18 @@ public sealed class WindowsLoginItem(
     internal static string StartupCommand(string exe) => $"\"{exe}\" --tray";
     string Command => StartupCommand(exePath);
 
+    // A stale path or an OS-side disable is still a choice, even if this profile lost its first-run flag.
+    public bool HasExistingChoice
+    {
+        get
+        {
+            using var run = Registry.CurrentUser.OpenSubKey(runKeyPath);
+            using var approved = Registry.CurrentUser.OpenSubKey(approvedKeyPath);
+            return run?.GetValue(ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) != null ||
+                approved?.GetValue(ValueName) is byte[] { Length: > 0 } state && (state[0] & 1) != 0;
+        }
+    }
+
     public bool IsEnabled
     {
         get

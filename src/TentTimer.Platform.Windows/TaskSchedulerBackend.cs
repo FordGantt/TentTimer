@@ -79,7 +79,8 @@ public static class TaskXml
     }
 }
 
-public sealed partial class TaskSchedulerBackend(string exePath, ILog log) : IScheduleBackend, IScheduleInspector
+public sealed partial class TaskSchedulerBackend(string exePath, ILog log, PortableInstallation? portable = null)
+    : IScheduleBackend, IScheduleInspector
 {
     public void Register(Schedule schedule, DateTimeOffset runAt) => RegisterRetry(schedule, runAt, null);
 

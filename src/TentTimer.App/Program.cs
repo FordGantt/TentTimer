@@ -64,7 +64,7 @@ internal static class Program
             return ProductMigration.ReportStartupError(error);
         }
         using var legacy = reservation;
-        var services = AppServices.Create(scheduled);
+        var services = AppServices.Create(scheduled, primary: !scheduled);
         App.Services = services;
 
         // The platform backend verifies OS provenance separately from argument formatting.

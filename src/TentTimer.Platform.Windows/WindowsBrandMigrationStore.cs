@@ -57,6 +57,15 @@ internal sealed class WindowsBrandMigrationStore(string account) : IBrandMigrati
         Marshal.ReleaseComObject(task);
     }
 
+    public void Update(string name, string xml, bool enabled)
+    {
+        // Update only: never recreate a concurrent deletion or run a registration trigger.
+        const int update = 4, disable = 8, ignoreRegistrationTriggers = 32, interactiveToken = 3;
+        object task = Root.RegisterTask(name, xml, update | ignoreRegistrationTriggers | (enabled ? 0 : disable),
+            account, null, interactiveToken, null);
+        Marshal.ReleaseComObject(task);
+    }
+
     public void SetEnabled(string name, bool enabled)
     {
         object task = Root.GetTask(name);
