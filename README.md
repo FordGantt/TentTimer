@@ -4,7 +4,7 @@
 <h1 align="center">TentTimer</h1>
 <p align="center">为 Windows 安排睡眠与唤醒，让常用程序按计划就绪。</p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="v1.0.1"></a>
+  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="v1.0.2"></a>
   <a href="docs/installation.md"><img src="assets/badges/platform.svg" alt="Windows 11 x64"></a>
   <a href="LICENSE"><img src="assets/badges/license.svg" alt="代码许可 MIT"></a>
 </p>
@@ -20,9 +20,11 @@
 
 ## 第一次使用
 
-**Windows 11 x64**　[下载便携版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/TentTimer-v1.0.1-Windows-x64.zip) · [下载安装版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/TentTimer-v1.0.1-Setup-x64.exe) · [校验文件](https://github.com/FordGantt/TentTimer/releases/download/v1.0.1/SHA256SUMS.txt) · [版本说明](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.1)
+**Windows 11 x64**　[下载便携版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/TentTimer-v1.0.2-Windows-x64.zip) · [下载安装版](https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/TentTimer-v1.0.2-Setup-x64.exe) · [校验文件](https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/SHA256SUMS.txt) · [版本说明](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.2)
 
-**从旧版升级**　原计划和预设绑定保留。请在下次唤醒前[复核旧预设并重新授权](docs/usage.md#升级后重新授权)。完成复核前，预设暂停自动执行，独立的关机和重启计划仍然有效。
+**从旧版升级**　原计划、预设绑定和有效授权保留。首次升级到带有程序身份校验的版本或导入旧预设时，请在下次唤醒前[复核自动执行权限](docs/usage.md#升级后重新授权)。
+
+**移动便携版**　先从托盘退出，再移动整个文件夹。双击新目录顶层的 `TentTimer.exe`，TT 会[检查并修复已有的快捷方式、图标、登录启动项和计划任务路径](docs/installation.md#移动更新与卸载)。
 
 1. **选择一份程序。** 目标系统为 Windows 11 x64。便携版需完整解压，将 `TentTimer.exe` 和 `Resources` 放在一起，双击顶层 `TentTimer.exe`。安装版从开始菜单启动。两者都带有 .NET 运行时。已有计划的用户请先查看[备份与迁移](docs/installation.md)。
 2. **先试一条暂停的计划。** 点「新建计划」，关闭右上角「已启用」，选「唤醒」，设为工作日 08:00。保存后从列表中编辑，检查星期、时间和下一次执行日期。

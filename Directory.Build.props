@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <!-- Version is the single source for the app, Windows file resources and the pack script. -->
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Product>TentTimer</Product>
     <Company>FordGantt</Company>
     <Authors>$(Company)</Authors>
