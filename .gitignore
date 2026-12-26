@@ -138,12 +138,17 @@ wake-timer-guide.state
 !/assets/badges/version.svg
 !/assets/badges/platform.svg
 !/assets/badges/license.svg
+!/assets/badges/languages.svg
 !/docs/screenshots/overview-zh.png
 !/docs/screenshots/overview-en.png
 !/docs/screenshots/editor-zh.png
 !/docs/screenshots/editor-en.png
 !/docs/screenshots/advanced-zh.png
+!/docs/screenshots/advanced-en.png
 !/docs/screenshots/appearance-zh.png
+!/docs/screenshots/appearance-en.png
+!/docs/screenshots/presets-zh.png
+!/docs/screenshots/presets-en.png
 
 # Credentials, publishing keys and signing identities
 .env

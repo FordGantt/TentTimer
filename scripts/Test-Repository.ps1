@@ -24,12 +24,12 @@ try {
         if (!$files.Add($path)) { throw "File names conflict on Windows: $path" }
         if ($path -match $privatePath) { throw "Unexpected private file or binary: $path" }
         if ($path -match '\.(png|jpe?g|ico|svg|webp|gif|bmp|tiff?|icns|psd)$' -and
-            $path -cnotmatch '^assets/icons/tenttimer(\.ico|(-1024)?\.png)$|^assets/badges/(version|license|platform)\.svg$|^docs/screenshots/((editor|overview)-(en|zh)|(advanced|appearance)-zh)\.png$') {
+            $path -cnotmatch '^assets/icons/tenttimer(\.ico|(-1024)?\.png)$|^assets/badges/(version|license|platform|languages)\.svg$|^docs/screenshots/(editor|overview|advanced|appearance|presets)-(en|zh)\.png$') {
             throw "Review image provenance and privacy before adding $path."
         }
     }
 
-    foreach ($required in 'LICENSE', 'NOTICE', 'README.md', 'README_EN.md', 'third_party/runtime.json',
+    foreach ($required in 'LICENSE', 'NOTICE', 'README.md', 'README_EN.md', 'docs/portable/README.txt', 'third_party/runtime.json',
         'src/TentTimer.App/App.axaml', 'src/TentTimer.App/Program.cs', 'TentTimer.slnx') {
         if (!$files.Contains($required)) { throw "Missing from Git: $required" }
     }

@@ -27,10 +27,11 @@ Windows 自包含版附带 .NET、Windows 组件、字体和其他第三方软�
 | `TentTimer-v1.0.2-Setup-x64.exe` | 安装版。运行安装程序，按提示完成安装，从开始菜单打开 TentTimer。 |
 | `SHA256SUMS.txt` | 按文件名核对所下载文件的 SHA-256 校验值。 |
 
-**同一 Windows 账户请固定使用一份程序。** 便携版与安装版默认共用用户数据，Windows 计划任务还会记录程序位置。请解压到当前账户有写入权限的目录。不要在压缩包预览窗口中运行，也不要单独移动启动器。便携包顶层只有两项。
+**同一 Windows 账户请固定使用一份程序。** 便携版与安装版默认共用用户数据，Windows 计划任务还会记录程序位置。请解压到当前账户有写入权限的目录。不要在压缩包预览窗口中运行，也不要单独移动启动器。解压后可用记事本打开顶层的[中英文快速指南](portable/README.txt)。
 
 ```text
 TentTimer.exe
+README.txt
 Resources/
 ├── .portable
 ├── Update.exe
@@ -40,7 +41,7 @@ Resources/
     └── …运行依赖及许可文件
 ```
 
-顶层入口使用 Windows 自带的 .NET Framework 4.x，引导主程序启动。`Resources` 由程序管理，更新时可能生成缓存或内部启动器。不要手动运行 `Update.exe`。无需单独下载 `.nupkg` 或更新清单。
+顶层入口使用 Windows 自带的 .NET Framework 4.x，引导主程序启动。`Resources` 由程序管理，更新时可能生成缓存或内部启动器。不要手动运行 `Update.exe`。无需单独下载 `.nupkg` 或更新清单。应用内更新不替换 ZIP 顶层的说明。之前解压的目录没有这份文件也能正常使用，可随时查看[在线最新版](https://github.com/FordGantt/TentTimer)。
 
 ### 校验程序包
 

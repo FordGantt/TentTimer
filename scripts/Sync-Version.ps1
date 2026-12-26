@@ -13,7 +13,7 @@ if ($nodes.Count -ne 1 -or $nodes[0].InnerText -cnotmatch '\A[0-9]+\.[0-9]+\.[0-
 }
 $tag = 'v' + $nodes[0].InnerText
 $pattern = [regex]'(?<![\w.])v[0-9]+\.[0-9]+\.[0-9]+(?![\w.])'
-foreach ($relative in 'README.md', 'README_EN.md', 'SECURITY.md', 'docs/installation.md', 'assets/badges/version.svg') {
+foreach ($relative in 'README.md', 'README_EN.md', 'SECURITY.md', 'docs/installation.md', 'docs/portable/README.txt', 'assets/badges/version.svg') {
     $path = Join-Path $root $relative
     $text = [IO.File]::ReadAllText($path)
     if (!$pattern.IsMatch($text)) { throw "Cannot find a version in $relative." }

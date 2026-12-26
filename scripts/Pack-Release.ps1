@@ -107,9 +107,28 @@ function New-PortableZip([string] $Original, [string] $Destination) {
     dotnet msbuild src/TentTimer.Portable/Launcher.proj "-p:OutputPath=$stage" -m:1 -nr:false -nologo
     if ($LASTEXITCODE -ne 0) { throw 'Portable launcher build failed.' }
     Assert-FileVersion (Join-Path $stage $main)
+
+    # Keep the offline guide next to the launcher, outside the application and update payloads.
+    $guide = [IO.File]::ReadAllText((Join-Path $root 'docs/portable/README.txt'), [Text.UTF8Encoding]::new($false, $true))
+    if (($guide -split '\r?\n', 2)[0] -cne "$product v$version  |  $author  |  Windows 11 x64") {
+        throw 'Portable README header does not match Directory.Build.props.'
+    }
+    $guidePath = Join-Path $stage 'README.txt'
+    [IO.File]::WriteAllText($guidePath, $guide.ReplaceLineEndings("`r`n"), [Text.UTF8Encoding]::new($true))
     [IO.Compression.ZipFile]::CreateFromDirectory($stage, $Destination)
     Assert-AppArchive $Destination 'Resources/current/' @(
-        $main, 'Resources/.portable', 'Resources/Update.exe', 'Resources/current/sq.version')
+        $main, 'README.txt', 'Resources/.portable', 'Resources/Update.exe', 'Resources/current/sq.version')
+    $archive = [IO.Compression.ZipFile]::OpenRead($Destination)
+    try {
+        $stream = $archive.GetEntry('README.txt').Open()
+        try {
+            if ((Get-FileHash -InputStream $stream).Hash -cne (Get-FileHash -LiteralPath $guidePath).Hash) {
+                throw 'The archived portable README differs from the staged guide.'
+            }
+        }
+        finally { $stream.Dispose() }
+    }
+    finally { $archive.Dispose() }
 }
 
 function Assert-UpdateFeed([string] $Feed, [string] $Package) {

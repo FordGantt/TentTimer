@@ -28,11 +28,13 @@ Get-Content ./artifacts/release/SHA256SUMS.txt
 
 | 文件名模板 | 交付内容 |
 | --- | --- |
-| `TentTimer-vX.Y.Z-Windows-x64.zip` | 可完整解压的便携版 |
+| `TentTimer-vX.Y.Z-Windows-x64.zip` | 便携版，顶层含 `TentTimer.exe`、`Resources/` 和中英文 `README.txt` |
 | `TentTimer-vX.Y.Z-Setup-x64.exe` | Windows x64 安装程序 |
 | `releases.win-x64.json` | Windows 更新清单，保留原文件名 |
 | `TentTimer-X.Y.Z-win-x64-full.nupkg` | 清单引用的完整更新包，保留原文件名 |
 | `SHA256SUMS.txt` | 上述四个文件的 SHA-256 校验值 |
+
+维护[便携版快速指南](portable/README.txt)时同步修改中英文。运行 `./scripts/Sync-Version.ps1` 会更新指南首行版本。打包脚本校验产品、版本和作者，使用带 BOM 的 UTF-8 和 Windows 换行写入 ZIP 顶层，再比对归档内外的文件摘要。解压后用记事本检查文字、文件名和链接。指南随 ZIP 分发，不写入安装程序或自动更新包。
 
 公开发布时，将五个文件放入同一个正式 Release。程序通过 `releases.win-x64.json` 查找完整包，文件名、版本、长度和摘要必须一致。不要把更新清单或完整包再压入用户下载的 ZIP。便携版的顶层入口只负责启动 `Resources/current/TentTimer.exe`。在线更新替换内部程序，若改动了顶层启动器，需要提示便携版用户重新下载 ZIP。
 
