@@ -20,6 +20,7 @@ public sealed class AfterWakeTests : IDisposable, ILog, IWakeVerifier, ISchedule
     readonly List<bool> audit = [];
     readonly ScheduleService schedules;
     readonly ScheduledRunner runner;
+    readonly IPowerController power;
     Schedule wake = new() { Name = "Start", Action = PowerAction.Wake, Time = new(7, 0), WakePresetId = Guid.NewGuid() };
     Schedule target = new() { Name = "End", Action = PowerAction.Shutdown, Time = new(7, 40), LockedRetryFor = PowerAction.Shutdown };
     DesktopState desktop = DesktopState.Locked;
@@ -28,6 +29,8 @@ public sealed class AfterWakeTests : IDisposable, ILog, IWakeVerifier, ISchedule
     int normalResult = 1271, retryResult, prompts, audits, presets, preflights, suspendError;
     bool simulate, liveEnabled = true;
     Action? duringRequest;
+    Action? duringAudit;
+    Func<PowerReminder, PostponeDecision>? answer;
     Func<WakeSlot, WakeCheck>? currentWake;
     bool noEvidence, failAcceptedLog;
     Func<WakeSlot, WakeCheck>? IWakeVerifier.CaptureLastResume() =>
@@ -57,9 +60,66 @@ public sealed class AfterWakeTests : IDisposable, ILog, IWakeVerifier, ISchedule
         };
         var marked = new MarkingPowerController(new SwitchingPowerController(() => simulate, device,
             new DryRunPowerController(this)), new SleepRequestMarker(Path.Combine(root.FullName, "marker"), time));
-        var power = new CheckedSleepController(marked, () => preflights++);
-        runner = new(schedules, power, this, () => simulate, this, this, this, true,
-            TimeSpan.FromSeconds(120), this, 60, () => liveEnabled);
+        power = new CheckedSleepController(marked, () => preflights++);
+        runner = CreateRunner(this);
+    }
+
+    ScheduledRunner CreateRunner(IIdleTimeProvider activity) => new(schedules, power, this, () => simulate,
+        this, activity, this, true, TimeSpan.FromSeconds(120), this, 60, () => liveEnabled);
+
+    sealed class SessionProbe(Func<DesktopState> state) : ISessionActivity
+    {
+        public int Reads { get; private set; }
+        public DesktopState Session => state();
+        public TimeSpan IdleTime => TimeSpan.Zero;
+        public TimeSpan? ReadIdleTime() { Reads++; return IdleTime; }
+    }
+
+    [Theory]
+    [InlineData(PowerAction.Shutdown, true)]
+    [InlineData(PowerAction.Restart, true)]
+    [InlineData(PowerAction.Shutdown, false)]
+    [InlineData(PowerAction.Restart, false)]
+    public void Locked_wake_ignores_spurious_input_but_never_grants_a_retry(PowerAction action, bool approved)
+    {
+        target = target with { LockedRetryFor = approved ? action : null };
+        var activity = new SessionProbe(() => desktop);
+        var guarded = CreateRunner(activity);
+        var trigger = WakeThen(action);
+        answer = reminder =>
+        {
+            Assert.False(reminder.ActiveUse);
+            Assert.Equal(TimeSpan.FromSeconds(60), reminder.Duration);
+            return reminder.OnTimeout(false);
+        };
+        if (approved) Assert.True(guarded.Run(trigger));
+        else Assert.Contains("1271", Assert.Throws<InvalidOperationException>(() => guarded.Run(trigger)).Message);
+        Assert.True(guarded.Run(trigger)); // duplicate is consumed even after a refusal
+        Assert.Equal(0, activity.Reads);
+        Assert.Equal(1, prompts);
+        Assert.Equal(1, audits);
+        Assert.Equal(approved, Assert.Single(audit));
+        Assert.Equal(action == PowerAction.Restart ? "/r /t 0" : "/s /t 0", sent[1]);
+        Assert.Equal(approved ? 3 : 2, sent.Count);
+        if (approved) Assert.Equal(action == PowerAction.Restart ? "restart-self" : "force-self", sent[2]);
+        Assert.Contains(logs, line => line.Contains("session=Locked") && line.Contains("idleSeconds=skipped"));
+    }
+
+    [Theory]
+    [InlineData(PowerAction.Shutdown)]
+    [InlineData(PowerAction.Restart)]
+    public void Unlock_during_application_scan_stops_even_the_normal_request(PowerAction action)
+    {
+        target = target with { LockedRetryFor = action };
+        var trigger = WakeThen(action);
+        var guarded = CreateRunner(new SessionProbe(() => desktop));
+        answer = reminder => reminder.OnTimeout(false);
+        duringAudit = () => desktop = DesktopState.Ready;
+        Assert.True(guarded.Run(trigger));
+        Assert.True(guarded.Run(trigger));
+        Assert.Equal(new[] { "display" }, sent);
+        Assert.False(Assert.Single(audit));
+        Assert.Equal(ScheduledRunner.ActivityChangedDetail, schedules.History()[^1].Detail);
     }
 
     ScheduleTrigger WakeThen(PowerAction action = PowerAction.Shutdown, bool once = false)
@@ -398,14 +458,19 @@ public sealed class AfterWakeTests : IDisposable, ILog, IWakeVerifier, ISchedule
         logs.Add(message);
     }
     public WakeCheck Check(Guid scheduleId) => wakeCheck;
-    public Action<bool>? BeforePower(Schedule schedule, RunRecord record) { audits++; return audit.Add; }
+    public Action<bool>? BeforePower(Schedule schedule, RunRecord record)
+    {
+        audits++;
+        duringAudit?.Invoke();
+        return audit.Add;
+    }
     void IScheduleEffects.AfterWake(Schedule schedule, RunRecord record, WakeCheck check) => presets++;
 
     public PostponeDecision Ask(Schedule schedule, DateTimeOffset scheduledFor, PowerReminder reminder)
     {
         prompts++;
         time.Now += reminder.Duration;
-        return new(decision);
+        return answer?.Invoke(reminder) ?? new(decision);
     }
 
     public void Dispose() => root.Delete(true);

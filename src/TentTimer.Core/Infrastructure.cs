@@ -163,7 +163,7 @@ public sealed class JsonHistoryStore(string path) : IHistoryStore
 // One small checkpoint per schedule, independent of the clearable history. No user text or
 // command arguments. Always recheck under the per-schedule lease before acting.
 internal sealed record ScheduleCheckpoint(string Plan, long LastDue, DateTimeOffset? PostponedTo,
-    DateTimeOffset? Expected = null, long? WakeRetry = null);
+    DateTimeOffset? Expected = null, long? WakeRetry = null, int AutomaticPostponements = 0);
 
 internal sealed class ScheduleCheckpoints(IScheduleStore store)
 {
@@ -181,10 +181,10 @@ internal sealed class ScheduleCheckpoints(IScheduleStore store)
     }
 
     public void Save(Schedule schedule, DateTimeOffset due, DateTimeOffset? postponed,
-        DateTimeOffset? expected = null, long? wakeRetry = null)
+        DateTimeOffset? expected = null, long? wakeRetry = null, int automaticPostponements = 0)
     {
         var state = new ScheduleCheckpoint(ScheduleTrigger.CalendarStamp(schedule),
-            due.ToUnixTimeSeconds(), postponed, expected, wakeRetry);
+            due.ToUnixTimeSeconds(), postponed, expected, wakeRetry, automaticPostponements);
         if (FileFor(schedule.Id) is { } file) Json.Save(file, state);
         else VolatileStores.GetOrCreateValue(store)[schedule.Id] = state;
     }

@@ -14,7 +14,7 @@ public partial class ActivityDialog : Window
     int lastSecond = -1;
 
     // Explicit dismissal or an interrupted dispatcher never silently approves a power action.
-    public PostponeDecision Decision { get; private set; } = new(PostponeChoice.Postpone, ScheduledRunner.DefaultPostpone);
+    public PostponeDecision Decision { get; private set; } = PostponeDecision.Defer(DecisionSource.Dismissed);
 
     public ActivityDialog()
     {
@@ -102,7 +102,8 @@ public partial class ActivityDialog : Window
         if (seconds == lastSecond) return;
         lastSecond = seconds;
         TimeLeft.Value = seconds;
-        var message = DurationPage.IsVisible ? "DurationLeft" : reminder.ActiveUse ? "SecondsLeft" : "ProceedIn";
+        var message = reminder.AtAutomaticLimit && (DurationPage.IsVisible || reminder.ActiveUse) ? "SkipAtLimitIn" :
+            DurationPage.IsVisible ? "DurationLeft" : reminder.ActiveUse ? "SecondsLeft" : "ProceedIn";
         Countdown.Text = UiText.Format(message, seconds);
     }
 }

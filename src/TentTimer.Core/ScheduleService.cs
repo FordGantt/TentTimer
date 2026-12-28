@@ -322,16 +322,26 @@ public sealed partial class ScheduleService(IScheduleStore store, IHistoryStore 
     /// </summary>
     public void Postpone(Schedule schedule, DateTimeOffset until) => Postpone(schedule, until, Now);
 
-    internal void Postpone(Schedule schedule, DateTimeOffset until, DateTimeOffset scheduledFor)
+    // Each Windows callback runs in a new process. Only the exact pending retry inherits the count.
+    internal int AutomaticPostponements(Schedule schedule, DateTimeOffset due)
+    {
+        var state = checkpoints.Read(schedule);
+        return state?.PostponedTo?.ToUnixTimeSeconds() == due.ToUnixTimeSeconds()
+            ? Math.Clamp(state.AutomaticPostponements, 0, ScheduledRunner.MaxAutomaticPostponements)
+            : 0;
+    }
+
+    internal DateTimeOffset? Postpone(Schedule schedule, DateTimeOffset until, DateTimeOffset scheduledFor,
+        int automaticPostponements = 0)
     {
         using var edit = Edit(schedule.Id);
-        if (!CanDispatch(schedule, scheduledFor)) return;
+        if (!CanDispatch(schedule, scheduledFor)) return null;
         // launchd has minute resolution. Never schedule before the promised postponement.
         if (Authority is not null)
             until = DateTimeOffset.FromUnixTimeSeconds((until.ToUnixTimeSeconds() + 59) / 60 * 60);
         RegisterRetry(schedule, until);
-        checkpoints.Save(schedule, scheduledFor, until);
-        log.Write($"Postponing '{schedule.Name}' ({schedule.Action}) until {TimeZoneInfo.ConvertTime(until, Zone):yyyy-MM-dd HH:mm zzz}");
+        checkpoints.Save(schedule, scheduledFor, until, automaticPostponements: automaticPostponements);
+        return until;
     }
 
     void ArmCurrent(Schedule schedule)

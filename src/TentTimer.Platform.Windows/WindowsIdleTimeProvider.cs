@@ -3,16 +3,18 @@ using static TentTimer.Platform.Windows.NativeMethods;
 
 namespace TentTimer.Platform.Windows;
 
-public sealed class WindowsIdleTimeProvider : IIdleTimeProvider
+public sealed class WindowsIdleTimeProvider : ISessionActivity
 {
-    public TimeSpan IdleTime
+    public DesktopState Session => WindowsSession.Current;
+
+    // Sleep retains its previous conservative fallback. Power reminders can distinguish a read error.
+    public TimeSpan IdleTime => ReadIdleTime() ?? TimeSpan.Zero;
+
+    public TimeSpan? ReadIdleTime()
     {
-        get
-        {
-            var info = new LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LASTINPUTINFO>() };
-            // TickCount wraps every ~49.7 days; unsigned subtraction handles the wrap the same way Windows does.
-            // If the call fails, assume active rather than silently skipping the activity check.
-            return GetLastInputInfo(ref info) ? TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - info.dwTime)) : TimeSpan.Zero;
-        }
+        var info = new LASTINPUTINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LASTINPUTINFO>() };
+        if (!GetLastInputInfo(ref info)) return null;
+        // LASTINPUTINFO uses the Win32 tick clock, including time asleep. Both values wrap every ~49.7 days.
+        return TimeSpan.FromMilliseconds(unchecked((uint)GetTickCount64() - info.dwTime));
     }
 }

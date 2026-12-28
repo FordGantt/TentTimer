@@ -19,6 +19,9 @@ public sealed class ScheduledRunner(
 
     /// <summary>Used when the user is active but the prompt gets no answer in time: never silently go ahead.</summary>
     public static readonly TimeSpan DefaultPostpone = TimeSpan.FromMinutes(10);
+    public const int MaxAutomaticPostponements = 3;
+    public const string AutomaticLimitDetail = "AutomaticPostponeLimit";
+    public const string ActivityChangedDetail = "PowerActivityChanged";
 
     public bool Run(Guid id, DateTimeOffset? scheduledFor = null, string? plan = null) =>
         Run(new ScheduleTrigger(id, scheduledFor, plan));
@@ -81,18 +84,33 @@ public sealed class ScheduledRunner(
         var isLate = DeadlinePassed();
 
         PostponeDecision? decision = null;
+        var powerAction = schedule.Action is PowerAction.Shutdown or PowerAction.Restart;
+        var guard = powerAction && idleTime is ISessionActivity session
+            ? new PowerActivityGuard(session, pauseForActiveUse, idleThreshold, schedule, occurrence, log)
+            : null;
+        var automatic = 0;
         TimeSpan allowedWait = TimeSpan.Zero;
         if (!isLate && schedule.Action != PowerAction.Wake)
         {
-            var active = pauseForActiveUse && idleTime.IdleTime < idleThreshold;
-            if (PowerReminder.For(schedule.Action, active, reminderSeconds) is { } reminder)
+            if (powerAction) automatic = schedules.AutomaticPostponements(schedule, occurrence);
+            bool active;
+            if (guard is not null)
+            {
+                var sample = guard.Read("start");
+                if (sample.Unavailable) decision = PostponeDecision.Defer(DecisionSource.SessionUnavailable);
+                active = guard.IsActive(sample);
+            }
+            else active = pauseForActiveUse && idleTime.IdleTime < idleThreshold;
+
+            if (decision is null && PowerReminder.For(schedule.Action, active, reminderSeconds) is { } reminder)
             {
                 // An overlapping process could have finished between our first read and the claim.
                 // Recheck before showing anything. Keep the schedule editable during the prompt.
                 if (!schedules.CanDispatch(schedule, occurrence)) return true;
                 // Do not count the user's configured countdown as a missed trigger.
                 allowedWait = reminder.Duration;
-                decision = activityPrompt.Ask(schedule, scheduledFor ?? started, reminder);
+                decision = activityPrompt.Ask(schedule, scheduledFor ?? started,
+                    reminder with { AtAutomaticLimit = automatic >= MaxAutomaticPostponements });
             }
         }
 
@@ -115,12 +133,22 @@ public sealed class ScheduledRunner(
             // The system may have slept while a prompt was open or a file lease was busy.
             isLate |= DeadlinePassed() &&
                 (decision is null || schedules.Now - started > allowedWait + PromptOverhead);
+            if (!isLate && decision is { Choice: PostponeChoice.Proceed } &&
+                guard?.BlockReason(decision, "after-prompt") is { } blocked)
+                decision = PostponeDecision.Defer(blocked);
+
             if (!isLate && decision?.Choice == PostponeChoice.Postpone)
             {
-                var by = decision.PostponeBy ?? DefaultPostpone;
-                schedules.Postpone(schedule, schedules.Now + by, occurrence);
-                schedules.Record(record with { Outcome = RunOutcome.Postponed, Detail = $"Postponed {FormatDuration(by)}" });
-                return true;
+                var counted = powerAction && decision.Source != DecisionSource.User;
+                if (!counted || automatic < MaxAutomaticPostponements)
+                {
+                    Postpone(schedule, occurrence, decision, counted ? automatic + 1 : 0, record);
+                    return true;
+                }
+
+                PowerActivityGuard.Write(log, $"Power skip id={id:N} action={schedule.Action} due={occurrence:O} " +
+                    $"reason=AutomaticLimit source={decision.Source} automatic={automatic}");
+                decision = new(PostponeChoice.CancelledForToday, Source: DecisionSource.AutomaticLimit);
             }
 
             // Arm before acting: shutdown may end this process. Commit the occurrence before
@@ -130,7 +158,8 @@ public sealed class ScheduledRunner(
             if (decision?.Choice == PostponeChoice.CancelledForToday)
             {
                 log.Write($"Cancelling '{schedule.Name}' ({schedule.Action}) for today");
-                schedules.Record(record with { Outcome = RunOutcome.CancelledForToday });
+                schedules.Record(record with { Outcome = RunOutcome.CancelledForToday,
+                    Detail = decision.Source == DecisionSource.AutomaticLimit ? AutomaticLimitDetail : null });
                 return true;
             }
             if (isLate)
@@ -167,6 +196,16 @@ public sealed class ScheduledRunner(
             {
                 case PowerAction.Shutdown:
                 case PowerAction.Restart:
+                    // Application auditing can take time. This occurrence is already committed, so
+                    // cancel it rather than re-arming it if the desktop changed during the audit.
+                    if (guard?.BlockReason(decision, "dispatch") is { } change)
+                    {
+                        PowerActivityGuard.Write(log, $"Power skip id={id:N} action={schedule.Action} due={occurrence:O} reason={change}");
+                        CompleteRequest(false);
+                        schedules.Record(record with { Outcome = RunOutcome.CancelledForToday,
+                            Detail = ActivityChangedDetail }, replaceOnly: true);
+                        return true;
+                    }
                     RequestPowerAction(schedule, record, occurrence, allowedWait, plan is not null);
                     break;
                 case PowerAction.Sleep:
@@ -186,6 +225,24 @@ public sealed class ScheduledRunner(
         }
         CompleteRequest(true);
         return true;
+    }
+
+    void Postpone(Schedule schedule, DateTimeOffset occurrence, PostponeDecision decision, int count, RunRecord record)
+    {
+        var by = decision.PostponeBy ?? DefaultPostpone;
+        var context = $"id={schedule.Id:N} action={schedule.Action} due={occurrence:O} " +
+            $"source={decision.Source} automatic={count}";
+        try
+        {
+            if (schedules.Postpone(schedule, schedules.Now + by, occurrence, count) is not { } until) return;
+            PowerActivityGuard.Write(log, $"Postpone {context} next={until:O}");
+            schedules.Record(record with { Outcome = RunOutcome.Postponed, Detail = $"Postponed {FormatDuration(by)}" });
+        }
+        catch (Exception error)
+        {
+            PowerActivityGuard.Write(log, $"Postpone failed {context} error={error.GetType().Name} code=0x{error.HResult:X8}");
+            throw;
+        }
     }
 
     void RequestPowerAction(Schedule schedule, RunRecord record, DateTimeOffset occurrence,

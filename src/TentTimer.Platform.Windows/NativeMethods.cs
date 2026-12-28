@@ -77,4 +77,7 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+
+    [DllImport("kernel32.dll")]
+    public static extern ulong GetTickCount64();
 }

@@ -16,6 +16,8 @@ TentTimer v1.0.2  |  FordGantt  |  Windows 11 x64
 
 常用设置
 • 重复计划可选每天、工作日、周末或自选星期。关机和重启默认倒计时 60 秒。
+• 关机和重启在确认锁屏时跳过输入检测。连续自动推迟 3 次后，如还需推迟，
+  只跳过本次。手动选定推迟时长会重新计数。
 • 在「设置 → 外观」更改语言、主题、壁纸或布局。编辑完自定义主题点「应用并保存」。
 • 关闭窗口后 TT 留在托盘。右键可重新打开或退出。退出将停止备用计时器，
   已登记的计划仍可能执行。移动便携版前先退出，移动整个目录后从新位置启动一次。
@@ -58,6 +60,9 @@ LICENSE.txt, NOTICE.txt and the third-party terms under Resources\current first.
    the whole folder, then launch TT from the new location.
 
 Advanced settings and troubleshooting
+• Shutdown and restart skip input checks on a confirmed lock. After three
+  automatic delays, another automatic delay skips only that occurrence.
+  Choosing a delay yourself resets the count.
 • Enable the app check before shutdown, choose sign-in or resume reminders
   separately and open Shutdown logs for details.
 • Turn on Enable wake automation and Allow launching apps. Create a preset

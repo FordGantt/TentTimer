@@ -34,12 +34,13 @@ public sealed class ScheduledActivityPrompt(Func<AppServices> getServices) : IAc
         }
         catch (Exception error)
         {
-            log.Write($"Activity prompt failed for '{schedule.Name}', postponing: {error}");
-            answer = new(PostponeChoice.Postpone, ScheduledRunner.DefaultPostpone);
+            log.Write($"Activity prompt failed id={schedule.Id:N} action={schedule.Action} error={error.GetType().Name}");
+            answer = PostponeDecision.Defer(DecisionSource.PromptFailure);
         }
 
         services.RecheckAfterPrompt(schedule);
-        log.Write($"Activity prompt for '{schedule.Name}' at {scheduledFor:O}: {answer}");
+        log.Write($"Activity prompt id={schedule.Id:N} action={schedule.Action} due={scheduledFor:O} " +
+            $"active={reminder.ActiveUse} seconds={reminder.Duration.TotalSeconds:0} choice={answer.Choice} source={answer.Source}");
         return answer;
     }
 }

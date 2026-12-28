@@ -83,6 +83,8 @@ public sealed class EntryRow(ScheduleEntry entry, DateTimeOffset now) : Observab
             run.Action is PowerAction.Shutdown or PowerAction.Restart => UiText.Format("Failed",
                 UiText.Get(run.Action == PowerAction.Restart ? "LockedRestartFailed" : "LockedShutdownFailed")),
         RunOutcome.Failed => UiText.Format("Failed", run.Detail),
+        RunOutcome.CancelledForToday when run.Detail == ScheduledRunner.AutomaticLimitDetail => UiText.Get("SkipAtLimit"),
+        RunOutcome.CancelledForToday when run.Detail == ScheduledRunner.ActivityChangedDetail => UiText.Get("SkipActivityChanged"),
         RunOutcome.CancelledForToday => UiText.Get("CancelledActive"),
         RunOutcome.Postponed => PostponedText(run.Detail),
         _ => run.Detail switch

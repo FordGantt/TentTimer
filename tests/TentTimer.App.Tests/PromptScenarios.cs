@@ -43,11 +43,36 @@ public partial class WindowTests
             clock.Elapsed = TimeSpan.FromSeconds(75);
             PumpUntil(() => !dialog.IsVisible);
             Assert.Equal(expected, dialog.Decision.Choice);
+            Assert.Equal(leaveChooserOpen ? DecisionSource.DurationTimeout : DecisionSource.Timeout, dialog.Decision.Source);
             if (expected == PostponeChoice.Postpone)
                 Assert.Equal(ScheduledRunner.DefaultPostpone, dialog.Decision.PostponeBy);
         }
         finally { if (dialog.IsVisible) dialog.Close(); }
     });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task Last_automatic_retry_describes_the_skip_without_disabling_manual_delay(bool openChooser) =>
+        session.Run(_ =>
+        {
+            UiText.SetLanguage("zh-Hans");
+            var clock = new DemoTime();
+            var timing = new PowerReminder(TimeSpan.FromMinutes(1), !openChooser) { AtAutomaticLimit = true };
+            var dialog = new ActivityDialog(new Schedule { Action = PowerAction.Restart }, timing, clock, dryRun: true);
+            dialog.Show();
+            try
+            {
+                Flush(dialog);
+                if (openChooser) Click(dialog, Get<Button>(dialog, "PostponeButton"));
+                Assert.Contains("跳过本次", Get<TextBlock>(dialog, "Countdown").Text);
+                if (!openChooser) Click(dialog, Get<Button>(dialog, "PostponeButton"));
+                Click(dialog, Get<Button>(dialog, "TenMinutesButton"));
+                Assert.Equal(DecisionSource.User, dialog.Decision.Source);
+                Assert.Equal(TimeSpan.FromMinutes(10), dialog.Decision.PostponeBy);
+            }
+            finally { if (dialog.IsVisible) dialog.Close(); }
+        });
 
     static void VerifyPrompts()
     {
@@ -62,6 +87,7 @@ public partial class WindowTests
         Capture(prompt, "duration");
         Click(prompt, Get<Button>(prompt, "ThirtyMinutesButton"));
         Assert.Equal(PostponeChoice.Postpone, prompt.Decision.Choice);
+        Assert.Equal(DecisionSource.User, prompt.Decision.Source);
         Assert.Equal(TimeSpan.FromMinutes(30), prompt.Decision.PostponeBy);
         foreach (var (button, decision) in new[] {
                      ("CancelTodayButton", PostponeChoice.CancelledForToday),
@@ -72,6 +98,7 @@ public partial class WindowTests
             dialog.Show();
             Click(dialog, Get<Button>(dialog, button));
             Assert.Equal(decision, dialog.Decision.Choice);
+            Assert.Equal(button == "DismissButton" ? DecisionSource.Dismissed : DecisionSource.User, dialog.Decision.Source);
             Assert.False(dialog.IsVisible);
         }
 

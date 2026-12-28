@@ -41,6 +41,8 @@ TentTimer (TT) separates **when to wake** from **what to do next**. A simple shu
 
 Use **Windows 11 x64**. The packages include the required .NET runtime. Pick one distribution per Windows account. Both use the same data folder by default.
 
+**December 28, 2026** — The fix for shutdown and restart while locked keeps version v1.0.2. If you already have an earlier build of v1.0.2, back up your data, quit TT and download the updated package manually. The updater only offers newer versions.
+
 | Download | How to use it |
 | --- | --- |
 | [Portable ZIP][zip] | Extract everything to a writable folder you plan to keep. Read `README.txt` and run `TentTimer.exe` next to it. Keep the entire `Resources` folder. |
@@ -83,7 +85,9 @@ Open **Settings → Power settings**. **The scheduled time starts the warning.**
 | Shutdown or restart countdown (seconds) | Defaults to 60, adjustable from 0 to 600. Zero skips the regular warning. The active-use check still applies. |
 | Ask when active / Idle threshold (seconds) | On by default. Input within the last 120 seconds counts as active unless you change the threshold. Active users see the existing countdown, or a two-minute prompt for sleep or when the regular warning is off. |
 | Proceed now, Postpone, Cancel for today | Run the current action, postpone by 10 minutes, 30 minutes or 1 hour, or skip this occurrence. Future repeats stay scheduled. |
-| No response | A regular countdown proceeds. If TT detected activity or you opened the duration picker without choosing a delay, it postpones by 10 minutes. |
+| No response | TT checks again at the end of a regular countdown. If it detected activity or you opened the duration picker without choosing a delay, it postpones by 10 minutes. |
+
+For **shutdown and restart**, TT skips input detection when Windows confirms the session is locked. The regular countdown still applies. Unlocking during that countdown defers automatic execution. After three consecutive automatic delays, TT skips just this occurrence if another delay is needed. Choosing a delay yourself resets the count.
 
 <details>
 <summary>What happens if shutdown or restart follows a wake while Windows is locked?</summary>

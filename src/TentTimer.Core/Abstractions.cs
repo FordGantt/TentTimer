@@ -97,6 +97,13 @@ public interface IIdleTimeProvider
     TimeSpan IdleTime { get; }
 }
 
+/// <summary>Session-aware input sampling for shutdown and restart. A failed read is not proof of inactivity.</summary>
+public interface ISessionActivity : IIdleTimeProvider
+{
+    DesktopState Session { get; }
+    TimeSpan? ReadIdleTime();
+}
+
 public enum PostponeChoice
 {
     /// <summary>Go ahead with the scheduled action now.</summary>
@@ -107,11 +114,23 @@ public enum PostponeChoice
     CancelledForToday,
 }
 
-public sealed record PostponeDecision(PostponeChoice Choice, TimeSpan? PostponeBy = null);
+public enum DecisionSource
+{
+    User, Timeout, DurationTimeout, Dismissed, PromptFailure, SessionUnavailable, Unlocked, InputResumed,
+    IdleUnavailable, AutomaticLimit
+}
+
+public sealed record PostponeDecision(PostponeChoice Choice, TimeSpan? PostponeBy = null,
+    DecisionSource Source = DecisionSource.User)
+{
+    public static PostponeDecision Defer(DecisionSource reason) =>
+        new(PostponeChoice.Postpone, ScheduledRunner.DefaultPostpone, reason);
+}
 
 /// <summary>One deadline per occurrence. Only an unattended power warning may time out to Proceed.</summary>
 public readonly record struct PowerReminder(TimeSpan Duration, bool ActiveUse)
 {
+    public bool AtAutomaticLimit { get; init; }
     public const int MaxSeconds = 600;
     public static PowerReminder? For(PowerAction action, bool active, int seconds)
     {
@@ -124,8 +143,9 @@ public readonly record struct PowerReminder(TimeSpan Duration, bool ActiveUse)
     }
 
     public PostponeDecision OnTimeout(bool choosingDuration) =>
-        ActiveUse || choosingDuration ? new(PostponeChoice.Postpone, ScheduledRunner.DefaultPostpone)
-                                     : new(PostponeChoice.Proceed);
+        choosingDuration ? PostponeDecision.Defer(DecisionSource.DurationTimeout) :
+        ActiveUse ? PostponeDecision.Defer(DecisionSource.Timeout) :
+        new(PostponeChoice.Proceed, Source: DecisionSource.Timeout);
 }
 
 public interface IActivityPrompt
