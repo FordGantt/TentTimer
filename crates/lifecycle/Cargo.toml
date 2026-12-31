@@ -1,0 +1,22 @@
+[package]
+name = "tt-lifecycle"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sha2.workspace = true
+anyhow.workspace = true
+tt-store.workspace = true
+tt-scheduler.workspace = true
+tt-automation.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation","Win32_System_WindowsProgramming", "Win32_System_Registry", "Win32_UI_Shell", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_Security", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp"] }
+
+[features]
+isolated-tests = []

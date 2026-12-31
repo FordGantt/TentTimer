@@ -1,0 +1,36 @@
+[package]
+name = "tt-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "TentTimer"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+tt-ui.workspace = true
+tt-scheduler.workspace = true
+tt-lifecycle.workspace = true
+tt-store.workspace = true
+tt-automation.workspace = true
+tt-automation-ui.workspace = true
+tt-audit.workspace = true
+tt-updates.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+] }
+
+[dev-dependencies]
+tt-ui = {workspace = true,features=["test-tools"]}
+tt-lifecycle={workspace=true,features=["isolated-tests"]}

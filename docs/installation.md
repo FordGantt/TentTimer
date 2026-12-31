@@ -1,108 +1,124 @@
-# 安装与迁移
+# 在 Windows 上安装、更新和卸载 TentTimer
 
-[返回首页](../README.md) · [使用指南](usage.md) · [从源码构建](../CONTRIBUTING.md)
+[返回首页](../README.md) · [迁移指南](migration.md) · [使用指南](usage.md) · [English summary](#english-summary)
 
-TentTimer v1.0.2 面向 **Windows 11 x64**。发布包包含所需的 .NET 运行时，使用成品无需安装开发工具。在 [GitHub 正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.2) 选择便携版或安装版。
+TentTimer 2.0.0 适用于 **Windows 11 x64**。安装版和便携版都使用当前 Windows 账户的数据，计划任务会记住程序位置。**一个账户固定使用一份程序。** 从 1.x 升级时，请先备份，再手动下载 2.0.0，保留旧版目录直到迁移完成。
 
-## 从旧版升级
+## 选择并核对下载文件
 
-**已在使用 v1.0.2**　2026-12-28 的锁屏关机与重启修复沿用版本号，请手动下载并校验同页最新附件。备份[数据目录](#数据位置与备份)和程序目录，确认没有即将执行的任务，再从托盘退出 TT。便携版请把新版完整解压到原来的位置，保留原目录的备份，不要混用新旧文件。安装版请下载更新后的安装程序，按提示操作。版本号相同，无法只凭「关于」区分两次构建。
+在 [FordGantt/TentTimer 正式发布页](https://github.com/FordGantt/TentTimer/releases) 找到对应版本，下载其中一个程序包和同页的 `SHA256SUMS.txt`。
 
-**从更早的版本升级**
-
-1. 备份[数据目录](#数据位置与备份)，确认当前没有录制、回放或即将执行的电源任务。
-2. 在「关于」或「设置」中选择「立即检查」。下载完成后点「重启并更新」，等待 TentTimer 重新打开。
-3. 从「关于」核对应用版本，在「全部计划」确认时间、重复日期和启用状态。便携版更新的是 `Resources/current` 内的主程序，顶层启动器的文件版本可能保持不变。
-4. 正常升级保留有效的预设授权。首次升级到带有程序身份校验的版本，或导入旧预设、更换目标程序及修改已核准的共享权限后，请在下次执行前[复核启动步骤](usage.md#升级后重新授权)。
-
-## 使用前
-
-Windows 自包含版附带 .NET、Windows 组件、字体和其他第三方软件。请先阅读并接受适用的[组件许可和再分发条件](../third_party/README.md)，包括[微软 .NET 库许可](../third_party/licenses/dotnet-Library-Windows.txt)和 [Windows SDK 许可](https://learn.microsoft.com/en-us/legal/windows-sdk/license)中适用的条款。如不同意，请勿安装、运行或再分发相关组件。程序代码和图稿的说明见 [NOTICE](../NOTICE)。
-
-本地构建流程没有配置 Windows 代码签名。校验值用于比对文件内容，无法单独证明发布者身份。
-
-## 选择安装方式
-
-从[正式发布页](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.2)的 Assets 下载所需文件并核对[校验值](https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/SHA256SUMS.txt)。自行[编译打包](../CONTRIBUTING.md)时，文件在工程根目录的 `artifacts/release/` 中。
-
-| 文件 | 用途 |
+| 文件 | 适用情况 |
 | --- | --- |
-| `TentTimer-v1.0.2-Windows-x64.zip` | 便携版。完整解压到准备长期保留的文件夹，从解压目录顶层运行 `TentTimer.exe`。 |
-| `TentTimer-v1.0.2-Setup-x64.exe` | 安装版。运行安装程序，按提示完成安装，从开始菜单打开 TentTimer。 |
-| `SHA256SUMS.txt` | 按文件名核对所下载文件的 SHA-256 校验值。 |
+| `TentTimer-v2.0.0-Setup-x64.exe` | 希望通过安装向导选位置、建快捷方式，并能从 Windows 设置卸载。 |
+| `TentTimer-v2.0.0-Portable-x64.zip` | 希望自行管理程序目录。完整解压后运行，保留目录中的全部文件。 |
 
-**同一 Windows 账户请固定使用一份程序。** 便携版与安装版默认共用用户数据，Windows 计划任务还会记录程序位置。请解压到当前账户有写入权限的目录。不要在压缩包预览窗口中运行，也不要单独移动启动器。解压后可用记事本打开顶层的[中英文快速指南](portable/README.txt)。
+在下载目录打开 PowerShell，按所选文件执行对应的一行。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.0-Setup-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.0-Portable-x64.zip
+```
+
+将输出的 `Hash` 与 `SHA256SUMS.txt` 中**同名文件**的 64 位十六进制值逐位核对，字母大小写可忽略。项目当前打包流程未配置 Windows 代码签名。SHA-256 用于比对文件内容，不能单独证明发布者身份。来源不明、数值不符或系统提示风险时，请停止运行并先核实。许可与组件说明见 [LICENSE](../LICENSE) 和 [NOTICE](../NOTICE)。
+
+## 安装前
+
+1. 使用将来执行计划的 Windows 账户。先保存工作，停止录制和回放，避开即将执行的计划。已有计划需要暂时停用时，先在应用里暂停。退出托盘后，Windows 仍可能按已登记的任务启动程序。
+2. 从系统托盘选择「退出 TentTimer」。关闭主窗口会让应用留在托盘。确认其他会话里的 TentTimer 和 NapPilot 已退出。
+3. 备份已有程序目录和用户数据。默认配置在 `%APPDATA%\TentTimer\v2`，旧版 TentTimer 数据在它的上级目录。旧版 NapPilot 数据通常在 `%APPDATA%\NapPilot`。备份放到这些目录之外，另存需要的壁纸原图。跨账户复制文件可能无法恢复受保护的预设。
+4. 已经使用 1.x、NapPilot，或需要处理两份旧配置时，请先看[迁移指南](migration.md)。请将新版安装或解压到旧程序目录及其子目录之外。旧版卸载程序会清理整个旧安装目录。迁移前不要删除旧程序或 Windows 任务。
+
+**为什么 1.x 没有提示升级到 2.0？** 旧版使用 Velopack 清单和专用更新包，不能在应用内直接安装 2.0 的 EXE 或 ZIP。1.0.0 和 1.0.1 可能只找到 1.0.2，或者显示「已是最新版本」。1.0.2 找不到旧格式清单时可能显示「GitHub 暂未提供公开更新」。这些提示只反映旧更新通道。请按上文手动下载 2.0，核对文件后再迁移。
+
+## 使用安装向导
+
+运行 Setup。向导仅为当前账户安装，默认无需管理员权限。
+
+1. **欢迎**　查看发现的旧版、已有安装和计划、预设数量。升级或修复时，向导会核对原安装记录。
+2. **许可与信息**　阅读许可协议和「查看第三方声明」中的内容，同意后勾选接受。
+3. **安装位置**　默认是 `%LOCALAPPDATA%\Programs\TentTimer`。可以浏览或输入完整本地路径，支持中文和空格，例如 `D:\我的应用\TentTimer`。首次安装选新目录或空目录。更新或修复时，原路径只读，可滚动查看或复制。向导会检查所需空间、可用空间和写入权限。
+4. **安装选项**　可选桌面快捷方式、开始菜单入口、登录时最小化到托盘，以及完成后立即打开。在可核实的旧配置上，先检查向导带入的选择。全新安装默认关闭登录启动。升级时仅接管可核实的旧版启动项。若提示旧版登录项无法核实，请在 Windows「设置 → 应用 → 启动」中检查，避免同时运行新旧版。
+5. **确认安装**　核对展开后的完整路径、启动项和数据处理方式。可返回修改，点击「安装」后开始写入。
+6. **安装进度**　等待程序文件、Windows 注册信息和计划任务处理完毕。期间不要启动其他版本或强行结束向导。
+7. **完成**　查看是否有位置不可写、同名入口被保留等提示。可再次决定是否打开程序。首次打开后，核对计划的启用状态、时间、预设和登录启动，再确认「设置」里的模拟模式及提醒时间。
+
+**导入选择**　发现旧数据、尚无可用 v2 配置时，向导默认勾选「导入已检测到的旧版数据」。取消会创建新配置并解除能核实的旧任务登记。已有 v2 配置时优先恢复，包括上次卸载时保留的配置。向导不会把两套数据自动合并。
+
+**防止重复执行**　无论是否勾选导入，在接管或解除旧任务登记后，向导都会停用旧版的活动计划，并在原数据目录留下 `schedules.pre-v2-<摘要>.json` 归档。请勿再次启动旧程序或手动恢复旧计划。恢复已有计划时，程序会保留两分钟的安全间隔。空白配置不增加这段等待时间。核对新版计划的下次执行时间和预设。新版使用 `TentTimer-v2-` 开头的任务名，登录启动项名为 `TentTimer 2`。Windows 的启动应用界面可能显示产品名。
+
+**路径要求**　安装文件夹路径最长 190 个 UTF-16 代码单元。请使用可写的独立本地目录，输入实际路径，不要使用 `%` 环境变量、磁盘根目录、网络共享、符号链接、目录联接、用户数据目录或旧版更新程序管理的目录。更新已安装版本时沿用原位置。要搬迁，请先选「仅卸载程序，保留全部用户数据」，再安装到新目录。
+
+## 使用便携版与切换版本
+
+将 ZIP 完整解压到长期保留且可写的本地文件夹。目录顶层应有以下五个文件。
 
 ```text
 TentTimer.exe
+TentTimer.portable
 README.txt
-Resources/
-├── .portable
-├── Update.exe
-└── current/
-    ├── TentTimer.exe
-    ├── sq.version
-    └── …运行依赖及许可文件
+LICENSE.txt
+NOTICE.txt
 ```
 
-顶层入口使用 Windows 自带的 .NET Framework 4.x，引导主程序启动。`Resources` 由程序管理，更新时可能生成缓存或内部启动器。不要手动运行 `Update.exe`。无需单独下载 `.nupkg` 或更新清单。应用内更新不替换 ZIP 顶层的说明。之前解压的目录没有这份文件也能正常使用，可随时查看[在线最新版](https://github.com/FordGantt/TentTimer)。
+从解压目录双击 `TentTimer.exe`。不要直接在压缩包预览中运行，也不要把标记文件移走。便携版共用默认的账户配置，更新缓存位于 `%LOCALAPPDATA%\TentTimer-v2\cache\updates`。仅复制程序目录无法带走全部计划和设置。
 
-### 校验程序包
+**便携版转安装版**
 
-在程序包所在目录打开 PowerShell，按所选版本执行对应的一行。
+1. 退出托盘并保留原便携目录，包括可执行文件、标记文件和旧版目录结构。向导需要它们来核实已有入口和任务。
+2. 运行相同版本或较新版本的 Setup，另选一个空目录。已有 v2 数据会恢复。从 1.x 迁移时核对导入选项。
+3. 从新安装位置打开应用。在「设置」和 Windows 任务计划程序中核对登录启动、任务动作路径、暂停状态和下次执行时间。检查自己创建或固定的快捷方式。
+4. 全部入口确认指向新程序后，再单独归档旧便携目录。向导会保留旧程序文件。若旧版也在 Windows 中登记安装，请先查阅[迁移指南](migration.md)，避免误卸新版本。
 
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.2-Windows-x64.zip
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v1.0.2-Setup-x64.exe
-```
+**安装版转便携版**　先用下文的保留数据模式卸载。把便携包完整解压到新目录，在原账户下正常启动，核对恢复的计划和登录启动。便携版不会自行添加 Windows 卸载入口。要移除仍有任务登记的便携版，可先用安装版接管，确认切换成功后再通过卸载向导处理。
 
-将输出中的 `Hash` 与可信来源提供的 `SHA256SUMS.txt` 中**同名文件**的值完整比对。校验值可用于确认文件内容一致，无法单独证明发布者身份。如果来源不明、结果不符或系统发出安全警告，请停止运行并核实文件。可查阅微软的 [Get-FileHash 说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)。
+## 自动与手动更新
 
-## 首次启动
+在「设置」中的「更新」区域使用「自动下载更新」或「立即检查」。手动检查发现新版本时也会下载。关闭自动下载会取消正在进行的后台检查或下载。已提示就绪的包仍可在退出时应用。
 
-1. 使用准备执行计划的 Windows 账户启动。TentTimer 通过 Windows 任务计划程序登记任务，需要当前账户有相应权限。
-2. 在「设置 → 电源设置」核对**模拟模式**。全新 Release 配置默认执行真实操作，初次试用建议先开启模拟模式。已有账户会继续使用原来的设置。
-3. 在「设置 → 启动」检查是否要在登录时启动并最小化到托盘。首次安装可能默认启用此项。关闭主窗口后程序留在托盘。
-4. 按[使用指南](usage.md)试建一条模拟计划。核对历史记录后，删除或暂停测试计划再关闭模拟模式。
+- 检查结果为最新时，自动检查通常间隔六小时。手动检查可提前刷新，30 秒内的重复请求可复用结果。服务繁忙或限流时请按界面显示的时间重试。
+- 检查使用官方仓库的 GitHub 正式发布信息。程序核对版本、对应发行形式的文件名、大小和 GitHub 提供的 SHA-256，应用前再次校验。程序还会检查安装包和主程序的产品及版本信息。若程序带有嵌入式 Windows 签名，自动更新会请求 Windows 在本机核验。签名无法验证时会停止，已签名的程序也不会自动降为未签名版本。
+- 提示就绪后，可点「重启并更新」，或从托盘退出，让程序更新后保持关闭。安装版只升级已登记的原位置，保留当前快捷方式和登录启动选择。便携版在原目录更新五个发行文件。两种版本都会在替换修改过的配套文档时保留旧副本，例如 `NOTICE.txt.v2.0.0.bak`。若同名备份内容不同，升级会停止，请先分别另存。
+- 自动更新只面向更高的正式版本。发现摘要缺失、文件不符、路径不可信或原程序被占用时，更新会停止。不要手动运行更新缓存里的程序，也不要通过改名来强制安装。
 
-> 模拟模式仍会保存计划、登记 Windows 任务并写入历史。已启用的唤醒计划可让 Windows 请求唤醒电脑。若只想熟悉界面，请保持计划暂停，或在保存前取消编辑。
+**更新失败时**　主动更新会显示提示，退出时应用失败可查看日志中的 `Update failed` 或 `Update deferred`。重新从原入口打开并核对版本。网络恢复或文件解除占用后再检查。若仍无法更新，安装版可从正式发布页下载、核对并运行同版本或更高版本的 Setup。便携版请保留备份，退出后将完整新包解压到空目录，按[迁移指南](migration.md)核对任务和登录启动。请勿删除用户数据来修复更新。
 
-## 数据位置与备份
+## 卸载与重新安装
 
-从「关于 → 打开数据文件夹」查看当前位置。默认目录为 `%APPDATA%\TentTimer`，便携版也使用这个目录。复制程序文件夹无法带走全部设置。
+保存工作、备份数据并从托盘退出。在 Windows「设置 → 应用 → 已安装的应用」中找到对应版本的 TentTimer，选择「卸载」。也可以从已登记的安装目录运行 `Uninstall.exe`。
 
-| 内容 | 默认数据目录中的位置 |
+两种方式都会移除本次安装中可核实的程序文件、快捷方式、登录启动项和计划任务登记。卸载向导只处理能确认归属的项目。其他程序、个人原件、无关文件和无法核实的入口会保留，部分冲突会阻止操作。
+
+| 模式 | 结果 |
 | --- | --- |
-| 程序设置、计划与历史 | `settings.json`、`schedules.json`、`history.json` |
-| 已执行的计划时间、推迟安排等调度状态 | `schedules.json.runs/` |
-| 自定义主题与布局 | `appearance/` |
-| 唤醒预设、自动化设置与执行记录 | `automation/` |
-| 关机检测配置与日志 | `shutdown-audit/` |
-| 运行诊断 | `tenttimer.log` |
+| **仅卸载程序，保留全部用户数据（推荐）** | 默认选项。保留计划、唤醒预设、自动化操作、个性化设置和历史。用原账户重新安装会自动恢复配置并尝试重新登记任务。请再次核对登录启动及计划状态。 |
+| **彻底卸载 TentTimer** | 删除可核实的当前和旧版 TentTimer 数据、相关更新缓存及受保护的预设信息。若当前配置从 NapPilot 导入，也会处理可核实的对应旧数据。请先把需要的备份放到独立位置。 |
 
-在没有任务即将触发、没有录制或回放正在进行时，从托盘退出。将**整个数据目录**复制到安全的本地位置，并另存壁纸原图。恢复时留意程序位置、计划启用状态以及 Windows 中的注册项。
+彻底卸载需要再次确认，确认框默认选择「否」。
 
-**更新到带有程序身份校验的版本时**，请先阅读[升级后重新授权](usage.md#升级后重新授权)。Windows 凭据管理器单独保留当前预设版本的校验信息。恢复较早的预设文件可能会被拒绝，切勿将回滚文件当作恢复授权的方式。
+> **彻底卸载 TentTimer**
+>
+> 此操作将删除 TentTimer 及其全部用户数据，包括已创建的计划、唤醒预设、自动化操作、个性化设置及历史记录。删除后将无法恢复，是否继续？
 
-预设文件使用 Windows 当前用户的数据保护功能加密。跨电脑或更换账户后，即使复制了文件，也可能无法解密。迁移前请在原环境保留可用副本。参见微软的 [Windows 数据保护说明](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)。日志和其他配置可能含计划名称、路径及使用时间，分享诊断信息前请先[检查隐私内容](../SECURITY.md)。
+卸载向导从当前账户的临时副本运行，以便移除安装目录里的程序。关闭向导后，Windows 自带的 `timeout.exe` 只等待约 3 秒，让系统在卸载程序退出后自动释放并删除临时文件。若系统策略阻止它运行，`%LOCALAPPDATA%\Temp` 可能暂留 `TentTimer.Uninstall.<随机标识>.<校验标记>.exe`。下次使用相同构建成功安装时，向导会尝试清理文件名和内容均通过校验的副本。
 
-## 从 NapPilot 迁移
+## 常见问题
 
-1. **保留旧版。** 在原账户确认没有即将执行的任务，从托盘完全退出旧程序，备份旧版程序、`%APPDATA%\NapPilot` 和壁纸。若已存在 TentTimer 数据，也请单独备份。
-2. **固定新程序的位置。** 在同一账户下按常规方式打开 TentTimer。使用默认数据位置时，首次桌面启动会检查旧目录。仅有旧目录且符合迁移条件时，程序将其移到新位置，并核对能安全接管的计划任务和登录启动项。
-3. **检查结果。** 核对每项计划的时间、星期、启用状态、下次执行时间及预设绑定。检查设置中的登录启动选项和 Windows 任务计划程序里的运行路径。原来没有授权强制操作的关机、重启计划保持普通执行。
-4. 确认新程序正常工作后再停用旧快捷方式。避免交替启动两个版本，或为同一时刻重复建计划。
+| 提示或情况 | 处理方式 |
+| --- | --- |
+| 安装记录或清单不一致，原位置不可用 | 接回原磁盘，核对 Windows 账户和安装目录。保留 `.tenttimer-install.json`、`Uninstall.exe` 及已修改的文件。不要通过删除注册表项或清空目录来绕过检查。 |
+| 文件夹不可写、空间不足或包含其他文件 | 选择短一些的本地空目录，核实磁盘空间和当前账户的写入权限。不要选择原便携目录或把新程序放进旧版的 `current` 目录。 |
+| 存在同名快捷方式或登录项 | 核实目标和参数。向导会保留无法确认归属的项目。检查 Windows 启动应用中是否已禁用对应入口。 |
+| 旧版仍在运行、任务忙或安装前数据已变化 | 从托盘退出其他副本，等待任务结束，重新打开向导并核对数据摘要。 |
+| 检测到多份旧配置、迁移中断或预设无法读取 | 请保留旧程序和两版数据，退出两版，使用同一目录和导入选项重试。中途不要再启动旧版或手动改计划。若已接管任务但后续设置失败，旧计划可能已归档并停用。先按[迁移指南](migration.md)核实来源、账户及任务归属。 |
+| 使用了自定义数据目录 | 设置 `TENTTIMER_DATA_DIR` 或 `NAPPILOT_DATA_DIR` 的隔离运行环境不支持安装、卸载、登录启动和自动更新。请从正常账户环境启动向导。 |
 
-通过环境变量指定了其他数据目录，或仅由 Windows 计划任务调用程序时，以上迁移不会自动开始。
+## English summary
 
-**遇到「无法接管旧版配置」时**，先退出两个版本并保留备份。新数据目录已存在且旧目录中仍有计划文件时，程序不会自动合并。旧目录使用重定向、任务仍在运行、同一计划的新旧注册项并存或启动项无法核实时，也可能停止迁移。请先比对两边内容和注册项，再决定保留哪份数据。不要为了继续启动而直接清空目录或重置预设。
-
-## 移动、更新与卸载
-
-- **移动便携版**　避开即将执行的任务，从托盘退出 TT。把顶层 `TentTimer.exe` 和 `Resources` 一起移到新目录，在原账户中双击新位置的顶层启动器。首次启动前，旧快捷方式和系统任务可能仍指向原位置。不要只移动启动器，也不要把新 ZIP 叠加到旧目录。
-- **自动修复范围**　正常启动使用默认数据目录的便携版时，TT 检查当前账户桌面、开始菜单程序目录及其 TentTimer 子目录、启动文件夹、任务栏固定目录中以 TentTimer 开头的快捷方式。普通入口指向顶层启动器，登录启动项和计划任务指向内部主程序。TT 保留已禁用的登录状态、计划参数、推迟时间和暂停状态。不会新增固定项或恢复已删除的快捷方式。
-- **迁移后检查**　核对「全部计划」里的时间和启用状态。如果旧程序仍存在、任务正在运行、路径无权访问，或快捷方式使用了特殊参数，TT 会保留原项。确认旧位置和任务归属后再处理。需要排查时可在数据目录的 `tenttimer.log` 查找 `Portable` 和 `Recovery`。搬迁不会修改预设指向的外部程序或壁纸路径。
-- **检查更新**　在「关于」或「设置」点击「立即检查」。TT 直接读取 `FordGantt/TentTimer` 最新正式版的 Windows 更新清单，无需 GitHub 账号或令牌。发现新版本后会下载并校验安装包。可选择「重启并更新」，也可等退出时安装。关闭自动下载后仍可手动检查并下载。
-- **检查间隔**　自动检查成功后六小时内，重启 TT 或重新开启自动下载都会沿用上次结果。手动检查可提前刷新，30 秒内的重复点击会复用结果。遇到 GitHub 限流或要求稍后重试时，界面会显示本地可重试时间，重启程序也会遵守这个时间。网络故障会延长自动重试间隔。若提示访问被拒绝（403），请检查网络是否允许访问 GitHub 发布页和附件下载域名。
-- **暂时停用**　在「全部计划」中暂停计划。仅退出托盘会停止备用唤醒计时器和后台核查，Windows 仍可能按已经登记的任务启动程序。
-- **卸载**　先备份需要保留的数据。安装版可从 Windows「设置 → 应用 → 已安装的应用」卸载。便携版应先暂停计划并关闭登录启动，退出托盘后再移除程序目录。检查是否仍有对应的任务或启动项。用户数据目录需要单独管理。
+- **Choose one copy per Windows account.** For Windows 11 x64, get the Setup EXE or Portable ZIP and `SHA256SUMS.txt` from [official releases](https://github.com/FordGantt/TentTimer/releases). Compare the full SHA-256 digest against the matching filename. The current build process does not apply Windows code signing.
+- **Before switching**, save work, avoid imminent tasks, quit from the tray and back up your profile. v2 uses `%APPDATA%\TentTimer\v2` for both editions. Keep legacy files in place until migration is verified. See the [migration guide](migration.md).
+- **Upgrade 1.x manually.** Its Velopack update channel cannot install the v2 EXE or ZIP. Older clients may offer 1.0.2, report that they are current, or report that GitHub has no public feed.
+- **Setup** installs for the current user. Select a writable, empty local folder. The default is `%LOCALAPPDATA%\Programs\TentTimer`. Updates and repairs show the existing location as read-only. To move it, uninstall the program while keeping your data and reinstall at the new location. Review shortcuts, sign-in, launch and import options. Unverified sign-in entries are left untouched. If warned, check Windows Settings → Apps → Startup to avoid launching two copies. Retained v2 data takes priority. Restored schedules have a two-minute safety window. A fresh, empty profile has no extra delay. Unchecking legacy import creates a fresh profile. Either choice archives and disables active legacy schedules to prevent duplicate execution. Keep v2 outside the entire v1 folder, including its subfolders. Quit v1 before switching and do not reopen it. If migration fails, keep both profiles and the old application. Exit both versions and retry with the same location and import choice. Schedules may be archived and paused after the handoff. Do not edit them during recovery.
+- **Portable** requires the full five-file ZIP contents in one writable folder. To switch to Setup, quit but keep the complete portable folder. Install elsewhere and check registered task paths and sign-in before retiring the old copy.
+- **Updates** use the matching stable release asset and GitHub’s SHA-256 digest. Choose **Restart and update** or quit from the tray. Before replacing edited documents, both editions preserve local copies such as `NOTICE.txt.v2.0.0.bak`. An existing backup with different contents blocks the upgrade. If verification fails, leave the cache alone, verify the installed version and use a freshly verified official package if needed.
+- **Uninstall** from Windows Settings → Apps → Installed apps. The default option keeps user data for reinstallation. Complete removal requires another confirmation and permanently deletes identified application data. Both modes remove verified task registrations and startup entries. Check your schedules and sign-in settings after reinstalling. On exit the wizard uses the Windows timeout utility to hold a reference to its temporary image for a few seconds so Windows can delete it. If policy prevents this, setup can reclaim a verified copy when reinstalling the same build.

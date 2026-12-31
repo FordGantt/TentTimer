@@ -1,62 +1,81 @@
-# 贡献指南 · Contributing
+# 参与开发 · Contributing
 
-欢迎用中文或英文报告可复现的问题、完善翻译和提交改动。若问题可能涉及安全漏洞或数据泄露，请先阅读 [SECURITY.md](SECURITY.md)。
+请用中文或英文提交可复现的问题、翻译或代码。若涉及敏感数据、权限或漏洞，请先读 [安全政策](SECURITY.md)。日常使用见[操作指南](docs/usage.md)，从 1.x 升级见[迁移指南](docs/migration.md)。
 
-## 开发环境
+## Windows 开发环境
 
-- 使用 Windows 11 x64、Git、x64 [PowerShell 7.4 或以上](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) 和 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)。SDK 版本以 [global.json](global.json) 为准。同一功能带内可使用更新的修补版本，打包前请核对运行时清单。
-- 从源码根目录运行 `dotnet --version`，确认实际选用的 SDK。使用 `dotnet --list-sdks` 检查多个版本的安装情况。使用仅解压的 SDK 时，请将其路径放到**当前终端**的 `PATH` 首位并设置 `DOTNET_ROOT`。
-- 使用 [nuget.config](nuget.config) 指定的 NuGet 官方源。首次还原和漏洞检查需要网络。打包使用仓库内的 [.NET 工具清单](.config/dotnet-tools.json)，无需全局安装 Velopack。
+发布目标是 Windows 11 x64。准备 Git、64 位 PowerShell 7.2 或以上、[Rustup](https://rustup.rs/) 和一套本机 x64 工具链。CI 使用 stable GNU。开发者也可使用 MSVC 工具链和 Windows SDK 的 `rc.exe`。Rust 依赖由 [Cargo.lock](Cargo.lock) 锁定。首次取依赖需要联网。
 
-## 仓库结构
+### GNU 工具链
 
-| 位置 | 内容 |
-| --- | --- |
-| [TentTimer.slnx](TentTimer.slnx) | 应用、核心、两个平台适配层和对应测试 |
-| [src/TentTimer.App](src/TentTimer.App) | Avalonia 桌面窗口、视图模型、通知、个性化和启动流程 |
-| [src/TentTimer.Core](src/TentTimer.Core) | 计划计算、执行与恢复、自动化、日志、存储与本地化 |
-| [src/TentTimer.Platform.Windows](src/TentTimer.Platform.Windows) | Windows 任务计划、唤醒来源、会话、桌面交互与电源接口 |
-| [src/TentTimer.Portable](src/TentTimer.Portable) | 便携版入口，打包时用 SDK 编译器和 Windows 自带的 .NET Framework 4.x 程序集构建。使用与主程序相同的图标和版本资源 |
-| [src/TentTimer.Platform.Mac](src/TentTimer.Platform.Mac) | 保留的独立平台适配层。当前仅发布 Windows x64 |
-| [tests](tests) | 每个工程对应的测试和隔离的 Avalonia 窗口用例 |
-| [assets](assets) · [docs](docs) | 应用图标、说明徽章、使用文档和公开示例截图 |
-| [scripts](scripts) · [.github](.github) | 本地脚本、持续集成、候选包构建和反馈模板 |
-| [third_party](third_party) | 随包依赖清单、许可原文与署名 |
-
-## 编译和测试
-
-在根目录执行以下命令。构建脚本按锁文件还原，生成 Release，并对每个测试工程检查实际执行数量和结果。测试使用 xUnit.net v3 和 Microsoft.Testing.Platform，结果输出为 TRX。测试失败或跳过时，请先复现原因。
+安装 x64 MinGW-w64 和 GNU Binutils，确保 `gcc.exe`、`windres.exe`、`dlltool.exe`、`ld.exe` 和 `objdump.exe` 都在当前终端的 PATH 中。以下命令在仓库根目录执行，仅在当前终端指定 Rust 工具链。
 
 ```powershell
-pwsh -NoProfile -File ./scripts/Build.ps1
+$env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnu'
+rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt,clippy
+rustc -vV
+gcc -dumpmachine
+windres --version
+objdump --version
+cargo fetch --locked --target x86_64-pc-windows-gnu
 ```
 
-- 编译输出在 `artifacts/bin/`，中间文件在 `artifacts/obj/`。每轮测试结果单独保存在 `artifacts/tests/`。测试报告可能包含本地路径、账户名和计算机名，勿直接上传。
-- 需要界面证据时，改用 `./scripts/Build.ps1 -Screenshots`。测试在 Avalonia Headless 中用 Skia 渲染实际控件，使用专用临时数据、固定时间和模拟后端。查阅本轮 `screens/` 中的示例，只选取人工复核过的画面。
-- 变更功能前补充可复现的测试。调度测试使用可控时钟，覆盖重复触发、错过计划、取消与跨日。涉及用户操作时，检查窗口缩放、深浅主题、简体中文和英文。
-- 不要在日常电脑上用真实关机、重启、睡眠、强制关闭应用或自动回放验证代码。普通应用的「模拟模式」仍会保存计划并登记 Windows 任务。只修改数据路径也不能隔离系统任务、启动项或设备。相关端到端操作请使用带快照的专用环境。
-- 新增文案要检查 [基础语言文件](src/TentTimer.Core/Localization)和[高级设置翻译](src/TentTimer.App/Advanced/Locales)的键、插值参数和回退行为。保持已有数据兼容，涉及路径或配置变化时提供迁移测试。
+`gcc -dumpmachine` 应返回 `x86_64-w64-mingw32`。部分 GNU 工具无法在非 ASCII 中间目录生成导入库。仓库路径较深或遇到链接失败时，给当前终端的 `CARGO_TARGET_DIR` 指定自己拥有的短英文目录，例如 `D:\tt-target`。建议绝对路径不超过 60 个 UTF-16 代码单元，为安装器的路径测试留足空间。这个限制只涉及开发工具，成品安装路径可以有中文和空格。
 
-## 修改依赖与版本
+### MSVC 工具链
 
-直接依赖版本统一维护在 [Directory.Packages.props](Directory.Packages.props)。构建脚本会在运行测试期间关闭 [Microsoft.Testing.Platform 遥测](https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-telemetry)，结束后恢复原有环境。仅在有意调整依赖或 SDK 时执行以下命令，并审核各工程 `packages.lock.json` 的变化。
+在配置好 Windows SDK 和 x64 C++ 工具的 Developer PowerShell 中，选择 `stable-x86_64-pc-windows-msvc`，确认 `rc.exe`、`link.exe` 来自预期的 SDK 与工具链。发布基准和性能数据使用 GNU 版本，切换链接器后需要重新核对许可、依赖和文件大小。
+
+## 编译与验证
 
 ```powershell
-dotnet restore TentTimer.slnx --configfile nuget.config --force-evaluate
-dotnet package list --project TentTimer.slnx --include-transitive --vulnerable --no-restore
-dotnet package list --project TentTimer.slnx --include-transitive --deprecated --no-restore
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --locked --workspace
+./scripts/rust/build.ps1 -Test
 ```
 
-重新验证运行时清单和许可文件，具体步骤见[第三方声明](third_party/README.md)。产品版本、名称和作者在 [Directory.Build.props](Directory.Build.props) 中维护。更改版本后运行 `./scripts/Sync-Version.ps1` 并补充 [CHANGELOG.md](CHANGELOG.md)。检查截图是否仍与产品一致。打包步骤参见[发布核对清单](docs/release.md)。
+Cargo 测试和构建脚本中的 `-Test` 二选一即可运行常规测试。构建脚本还会核对产品和架构，组装包含实际应用的安装器。单独构建 `tt-setup` 不能生成可分发的自解压安装包。打包见[发布核对清单](docs/release.md)。
+
+### 用空配置启动测试窗口
+
+建议在专用 Windows 测试账户中操作。以下代码启动的是 v2 源码的空白测试窗口，关闭主窗口会进入托盘，请从测试实例的托盘菜单退出。
+
+```powershell
+$old = $env:TENTTIMER_DATA_DIR
+try {
+    $env:TENTTIMER_DATA_DIR = Join-Path ([IO.Path]::GetTempPath()) ("TT-" + [guid]::NewGuid())
+    cargo run --locked -p tt-app
+} finally {
+    $env:TENTTIMER_DATA_DIR = $old
+}
+```
+
+- 该变量仅用于 v2 测试。请指定全新的专属目录。测试配置不登记系统任务，不执行实际电源操作、自动化、自动更新或登录启动。它也不会自动导入真实配置。不要用它模拟安装或运行 1.x 的实机任务。
+- 外部程序启动、锁屏、真实睡眠和电源测试应在已保存状态、获得明确许可且可恢复的环境中进行。不能用一次计时器登记成功证明实机能唤醒。
+- 常规测试忽略了要求特定旧版样本、网络、已签名程序、安装包或较长时间的用例。先阅读每个测试的前置条件。请勿用个人计划、录制或正式目录代替合成样本。
+- 修改布局时，检查中英文、长字符串和 RTL，覆盖缩放、键盘、焦点、弹窗、拖动取消、隐藏与托盘恢复。上传截图只保留应用本身和虚构的示例计划。
+
+## 从哪里开始
+
+| 变更 | 入口 | 重点验证 |
+| --- | --- | --- |
+| 页面、主题、交互 | [app](crates/app/src) · [ui](crates/ui/src) · [翻译](assets/locales) | 绘制区域与输入命中、主题切换、隐藏后停止刷新 |
+| 计划、电源与记录 | [scheduler](crates/scheduler/src) · [audit](crates/audit/src) | 重复、时区、遗漏恢复、权限、取消与去重 |
+| 唤醒后操作 | [automation](crates/automation/src) · [automation-ui](crates/automation-ui/src) | 授权、锁屏、执行顺序、停止及异常结果 |
+| 文件、迁移与卸载 | [store](crates/store/src) · [lifecycle](crates/lifecycle/src) | 原子更新、恢复、路径归属、保留外部文件 |
+| 安装与更新 | [setup](crates/setup/src) · [updates](crates/updates/src) | 两种部署形态、校验、失败回滚、卸载及重装 |
+
+[架构与选型](docs/architecture.md) · [Windows 调度](docs/operations.md) · [预设与录制](docs/automation.md) · [性能方法](docs/performance.md)
 
 ## 提交前
 
-1. 从 `main` 创建一个范围清晰的分支，遵循 [.editorconfig](.editorconfig)。将系统接口放在相应平台层，界面与计划逻辑分开。
-2. 只暂存与本次改动有关的文件。检查 `git diff --cached` 并运行 `./scripts/Test-Repository.ps1`。手工复核文本、图片和元数据中是否有隐私、密钥或无权分发的内容。
-3. 说明需求、影响范围、验证方式和仍未覆盖的情况。涉及界面的改动请用示例数据提供前后对比，注明缩放比例。保留原始许可与署名。
+1. 从 `main` 建立独立分支。把同一修复和回归用例放在一起。依赖调整需提交锁文件，核对 [NOTICE](NOTICE) 及许可。
+2. 说明变更原因、用户可见影响、验证步骤和仍需验证的环境。涉及配置必须给出 1.x 旧数据、保留后重装及重复操作的结果。
+3. 检查 `git diff --cached --check` 和 `git diff --cached --stat`。不要提交机器路径、真实配置、测试日志、密钥、编译产物或未授权资源。文档保留原有致谢与署名。
 
-## English quick reference
+## English quick start
 
-Use a feature branch from `main`, x64 PowerShell 7.4+ and the .NET 10 SDK in `global.json`. Run `./scripts/Build.ps1` for a locked Release build and all tests. Add `-Screenshots` for test captures under `artifacts/tests/`. Use simulated services in tests. A custom profile alone does not isolate Windows tasks, startup entries or power operations.
+Target Windows 11 x64. Install 64-bit PowerShell 7.2+, Rustup, and the matching native tools. CI uses the stable GNU host with x64 MinGW-w64 GCC and GNU Binutils (`windres`, `dlltool`, `ld`, `objdump`). Use a short ASCII `CARGO_TARGET_DIR` for GNU builds and installer path tests, preferably within 60 UTF-16 code units. The installer supports Unicode destinations. Run the commands above from the repository root. Use a new, isolated `TENTTIMER_DATA_DIR` for a v2-only smoke test. Exit the test instance from its tray menu.
 
-Review the staged diff and run `./scripts/Test-Repository.ps1`. Only submit redacted sample data. Explain the change, verification and remaining risks. For sensitive findings use the [security policy](SECURITY.md). Include attribution and evidence of redistribution rights for any new assets.
+Submit a focused patch with regression coverage, exact verification steps and any hardware limitations. Use synthetic profiles. Keep power, credential, automation and installer tests away from live schedules and personal files. Do not include secrets, local paths, binary artifacts or private screenshots. See [Security](SECURITY.md) for private reporting and [Release checks](docs/release.md) for packaging.

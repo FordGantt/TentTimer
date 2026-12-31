@@ -1,0 +1,27 @@
+[package]
+name = "tt-audit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+chrono.workspace = true
+png = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+tt-scheduler.workspace = true
+tt-store.workspace = true
+tt-ui.workspace = true
+uuid.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi",
+    "Win32_System_Threading", "Win32_System_RemoteDesktop", "Win32_System_WindowsProgramming",
+    "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tt-ui = { workspace = true, features = ["test-tools"] }

@@ -1,5 +1,19 @@
 # 更新记录
 
+## [v2.0.0](https://github.com/FordGantt/TentTimer/releases/tag/v2.0.0) · 2026-12-31
+
+**[旧版用户升级与迁移指南](docs/migration.md)**　1.x 用户请手动下载安装包或便携包。避开计划执行时间，备份用户数据并退出旧版。首次使用请选新目录，确认计划、预设和个性化设置后再考虑移除 1.x。
+
+- **Windows 原生应用**　主程序、调度、预设、录制、界面和安装工具迁至 Rust，使用 Win32、Direct2D 和 DirectWrite。移除 .NET 运行时和 Velopack 依赖。[架构](docs/architecture.md) · [性能测量](docs/performance.md)
+- **安装与卸载**　向导可选路径、桌面和开始菜单快捷方式、登录启动、旧数据导入和完成后启动。默认卸载仅移除程序及系统登记。彻底删除已识别的用户数据需再次确认，外部壁纸和无关文件保留。
+- **升级保护**　新版独立维护用户配置版本和任务登记。接管已有计划时检查任务归属、重复与暂停状态。恢复时保留保护期，过期的危险操作不会在安装时补执行。清单缺失但仍有执行检查点时，中止导入并提示恢复。
+- **提醒与唤醒**　保留每条计划独立的锁屏重试选择、使用中保护、自动推迟上限和唤醒来源核对。锁屏期间仅执行获准的后台步骤，交互步骤等待正常解锁。
+- **界面与资源**　保留原有主题、个性化布局和 14 种语言。数字输入和增减按钮共用一个外框。窄窗口下，信息和警告图标的圆形背景、图形中心与点击区域保持对齐。[查看小窗及数字框实测](docs/validation.md#程序和界面) 修正抽屉按钮和从右向左显示语言的日期顺序。窗口最小化或隐藏时暂停绘制并释放图形缓存。
+- **设置和个性化**　编辑提醒秒数、空闲阈值后直接最小化也能保存。布局编辑器保持未确认的修改为草稿，修正组件分组拖动、撤销与同路径壁纸重新加载。登录时正在启动托盘，双击图标会短暂等待主窗口就绪。
+- **更新**　2.x 安装版与便携版分别下载对应 GitHub 发布包，替换前检查来源、版本与校验值。1.x 不会通过旧更新渠道自动切换到 2.0。
+
+**[Upgrade and migration guide](docs/migration.md)** · Download 2.0 manually, exit 1.x and use a separate program directory. Verify schedules, presets, customizations and sign-in choices before retiring the old copy. This Windows x64 release replaces the managed runtime with a Rust desktop app, adds a per-user installation wizard and two uninstall modes, and adapts schedule registration and unattended safeguards for the new engine. Compact status icons stay centered on hover. Numeric controls share one outline and commit settings before the window is minimized. Layout changes stay in the editor until you apply them.
+
 ## [v1.0.2](https://github.com/FordGantt/TentTimer/releases/tag/v1.0.2) · 2026-12-25
 
 ### 2026-12-28 · 锁屏后的关机与重启修复

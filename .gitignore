@@ -1,31 +1,32 @@
-# Local SDKs, restored tools, package caches and build output
-/.dotnet/
-/.dotnet-home/
-/.nuget/
+# Cargo.lock is tracked. Local toolchains and generated packages stay private.
+target/
+**/.cargo/
+**/.rustup/
+**/.venv/
+__pycache__/
+*.py[cod]
 /.local/
-/tools/.store/
-/packages/
 /artifacts/
 /publish/
 /releases/
 /dist/
 /out/
-[Bb]in/
-[Oo]bj/
-[Tt]est[Rr]esults/
 test-results/
 coverage/
-*.coverage
-*.coveragexml
-*.binlog
-*.trx
+*.profraw
+*.profdata
 *.pdb
 *.dmp
 *.tmp
 *.temp
 *.cache
-
-# The repository includes packages.lock.json and .config/dotnet-tools.json.
+*.obj
+*.exp
+*.lib
+*.rlib
+*.dll.a
+*.o
+*.res
 *.exe
 *.dll
 *.so
@@ -33,8 +34,6 @@ coverage/
 *.msi
 *.msix
 *.cab
-*.nupkg
-*.snupkg
 /*.app/
 *.zip
 *.7z
@@ -70,7 +69,6 @@ coverage/
 *.suo
 *.rsuser
 *.userprefs
-*.DotSettings.user
 *.swp
 *.code-workspace
 *.lnk
@@ -87,7 +85,16 @@ settings.json*
 update-check.json*
 options.json
 presented.json
-mac-wakes.json
+profile.json
+activation.json
+.migration-v2.json
+.seeded-v2.json
+*.pre-v2-*.json
+detached.state
+.tenttimer-running-v2
+TentTimer.portable
+*.pending
+**/updates/cache/
 *.runs/
 **/appearance/theme-*.json*
 **/automation/presets.dat*
@@ -149,6 +156,8 @@ wake-timer-guide.state
 !/docs/screenshots/appearance-en.png
 !/docs/screenshots/presets-zh.png
 !/docs/screenshots/presets-en.png
+!/docs/screenshots/compact-status.png
+!/docs/screenshots/reminder-control.png
 
 # Credentials, publishing keys and signing identities
 .env

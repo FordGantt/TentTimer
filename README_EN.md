@@ -8,7 +8,7 @@
 
 A local scheduler for Windows 11. Plan sleep, wake, restart and shutdown, then choose what runs after a wake.
 
-[![Latest version v1.0.2](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#download-and-first-run) [![MIT license for code](assets/badges/license.svg)](LICENSE) [![14 interface languages](assets/badges/languages.svg)](#languages-and-personalization)
+[![Latest version v2.0.0](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#download-and-first-run) [![MIT license for code](assets/badges/license.svg)](LICENSE) [![14 interface languages](assets/badges/languages.svg)](#languages-and-personalization)
 
 **[Portable ZIP][zip] · [Installer EXE][setup] · [All releases][releases]**
 
@@ -16,7 +16,7 @@ A local scheduler for Windows 11. Plan sleep, wake, restart and shutdown, then c
 
 </div>
 
-![TentTimer showing a 07:30 wake, a weekday lunch break, an afternoon wake and a paused end-of-day shutdown](docs/screenshots/overview-en.png)
+![TentTimer in light mode with the next schedule and four sample entries](docs/screenshots/overview-en.png)
 
 [Get started](#download-and-first-run) · [Features](#find-a-feature) · [Advanced settings](#advanced-settings) · [Examples](#four-worked-examples) · [Comparison](#compare-tools) · [FAQ](#frequently-asked-questions) · [Development](#development-and-feedback)
 
@@ -39,17 +39,22 @@ TentTimer (TT) separates **when to wake** from **what to do next**. A simple shu
 
 ## Download and first run
 
-Use **Windows 11 x64**. The packages include the required .NET runtime. Pick one distribution per Windows account. Both use the same data folder by default.
+For **Windows 11 x64**. The app and installer use Rust and native Windows APIs. No separate .NET, WebView or Rust installation is required. Choose one edition per Windows account. Both use the same profile.
 
-**December 28, 2026** — The fix for shutdown and restart while locked keeps version v1.0.2. If you already have an earlier build of v1.0.2, back up your data, quit TT and download the updated package manually. The updater only offers newer versions.
+### Upgrade and migration from 1.x
+
+> [!IMPORTANT]
+> **Download v2 manually. Keep 1.x installed until migration is verified.** Save your work, avoid upcoming actions, back up the profile and quit from the tray. Use a separate directory. Setup offers an import choice. Portable detects old data on first launch. Retained v2 profiles take priority.
+>
+> Check schedules, preset bindings, language, appearance, startup and wake timers before retiring 1.x. Run only one copy. [Read the migration guide, including backup import and recovery](docs/migration.md#upgrade-from-1x)
 
 | Download | How to use it |
 | --- | --- |
-| [Portable ZIP][zip] | Extract everything to a writable folder you plan to keep. Read `README.txt` and run `TentTimer.exe` next to it. Keep the entire `Resources` folder. |
-| [Installer EXE][setup] | Run the installer, follow the prompts and open TentTimer from Start. |
+| [Portable ZIP][zip] | Extract all files to a stable, writable folder. Keep `TentTimer.portable` and the bundled documents beside `TentTimer.exe`. Run the EXE. |
+| [Installer EXE][setup] | Browse to or type a local path. The default is `%LOCALAPPDATA%\Programs\TentTimer`. Choose shortcuts, sign-in, data import and whether to open TT after setup. |
 | [SHA256SUMS.txt][sums] | Compare the matching entry with PowerShell’s `Get-FileHash` output. Current downloads are unsigned. A matching hash checks file contents only. |
 
-The updater uses the `.nupkg` and `releases.win-x64.json` files. See [requirements, bundled licenses and migration](docs/installation.md) before installing.
+**Uninstall and restore** — Select TentTimer in Windows Settings → Apps → Installed apps. The default option removes program files, task registrations, startup entries and program shortcuts. Schedules, presets, recordings, wallpaper references, layout, unlocks and history stay under `%APPDATA%\TentTimer\v2` for the next installation. Complete removal needs separate confirmation and erases identified TT data and caches, leaving external originals alone. Missed actions do not replay. Allow for a two-minute safety window after reinstallation. [Installation, relocation and removal](docs/installation.md#english-summary)
 
 > [!IMPORTANT]
 > **A fresh release installation performs real power actions by default.** For your first trial, enable **Settings → Power settings → Simulation**. TT logs requests and preset steps without shutting down, restarting, sleeping, launching apps or playing back actions. It still registers Windows tasks, so **a wake timer can still wake the computer**. Actions you perform yourself while recording are real.
@@ -130,7 +135,7 @@ Open **Advanced settings** in the sidebar. Use **Before shutdown**, **Wake prese
 
 ### App checks and shutdown logs
 
-To see what was still open last night, enable **Check running apps before shutdown**. TT checks apps with visible windows just before a scheduled shutdown or restart request. A cancelled action does not produce a real app check. Simulation only records a simulated request.
+To see what was still open last night, enable **Check running apps before shutdown**. TT checks apps with visible windows just before a scheduled shutdown or restart request. Cancelling during the reminder prevents the app check. A session change after the check can still stop the action and leave a record. Simulation only records a simulated request.
 
 <details>
 <summary>Ignore apps, set sign-in and resume reminders, or find and delete a record</summary>
@@ -160,9 +165,9 @@ Each Wake schedule can have one linked preset. Multiple schedules can share it. 
 <details>
 <summary>Walkthrough · Create steps, link a schedule, edit or remove a preset</summary>
 
-![Wake automation and app launch enabled, with steps grouped by locked-session requirements](docs/screenshots/advanced-en.png)
+![Advanced settings with app checks, log reminders and the Wake presets shortcut](docs/screenshots/advanced-en.png)
 
-1. Open **Wake presets → New preset**. Give it a unique name, such as “Morning reading”. You can keep up to 64 presets of 1–200 steps, with names up to 80 characters.
+1. Open **Wake presets → New preset**. Give it a unique name, such as “Morning reading”. You can keep up to 64 presets of 1–200 steps, with names up to 80 UTF-16 code units. Some emoji count as two.
 2. Select **Add step** and choose an action. Use **Save step** for each item in the table below. Delays are separate steps you can move.
 3. Drag the six-dot handle or use the up and down arrows to reorder. Use the switch to disable a step temporarily, the pencil to edit, the two-page icon to duplicate or the trash icon to remove it. Keep at least one step enabled to run the preset.
 4. Choose **Preview steps** to check order and permissions, then **Save preset**. Return to **All presets** to edit it. Shared presets affect subsequent runs of every linked schedule.
@@ -172,15 +177,15 @@ Each Wake schedule can have one linked preset. Multiple schedules can share it. 
 | Step | What to enter or check |
 | --- | --- |
 | Launch app | Browse to a local `.exe`. Put only the app’s supported arguments in the separate arguments field. Avoid full command lines in Target and never include credentials or tokens. |
-| Open file / Open folder | Pick a local file or directory. Files use their associated app. See the [allowed document, image and media extensions](src/TentTimer.Core/Automation/WakePreset.cs). |
+| Open file / Open folder | Pick a local file or directory. Files use their associated app. See the [allowed document, image and media extensions](crates/automation/src/model.rs). |
 | Open website | Enter a complete `https://` or `http://` URL without embedded credentials. |
 | Delay | Enter 1–300,000 milliseconds. For example, `5000` waits five seconds. A fixed delay cannot confirm that an app is ready. |
 | Wait for app window | Pick the app’s `.exe` to wait for a ready window. Useful when startup time varies. |
 | Switch to app window | Pick the app’s `.exe` to bring its window forward before recorded mouse steps. |
 
-**Timeouts and failures.** The default step timeout is 30 seconds, adjustable from 1 to 300. **On failure** offers **Stop preset**, **Skip and continue** or **Retry once, stop on timeout**. TT stops if authorization changes, the target becomes unsafe or an action may already have reached the app. A successful launch request does not confirm completion of work inside the app.
+**Timeouts and failures.** For steps other than Delay, the default timeout is 30 seconds, adjustable from 1 to 300. **On failure** offers **Stop preset**, **Skip and continue** or **Retry once, stop on timeout**. TT stops if authorization changes, the target becomes unsafe or an action may already have reached the app. A successful launch request does not confirm completion of work inside the app.
 
-![Morning reading opens the project page, waits 5000 milliseconds, then opens the releases page](docs/screenshots/presets-en.png)
+![Morning reading opens a PDF, waits two seconds and opens the notes folder](docs/screenshots/presets-en.png)
 
 </details>
 
@@ -213,7 +218,7 @@ Prefer local executables writable only by you and the system. Avoid shortcuts an
 <summary>Choose apps, record, edit, test and stop playback</summary>
 
 1. Enable wake automation. Use **Action recording → Start recording** for a new draft, or **Start recording** inside an existing preset to append steps.
-2. Open the target apps, select **Refresh** and choose the windows you authorize. With app launching allowed and Simulation off, you can also **Select an app to launch**. Recording will actually start it. Remove a mistaken selection before starting. Choose 1, 2 or 5 minutes. Recording stops at 90 actions.
+2. Open the target apps, select **Refresh** and choose the app processes you authorize. This covers every foreground window of each selected process instance. With app launching allowed and Simulation off, you can also **Select an app to launch**. Recording will actually start it. Remove a mistaken selection before starting. Choose 1, 2 or 5 minutes. Recording stops at 90 actions or earlier if the preset reaches its 200-step limit, including inserted waits.
 3. Keep the floating controls visible and work in an approved foreground window. TT can capture left, right and double clicks, drags, wheel movements and timing, adding launch, window-wait and window-switch steps as needed. Pause, resume, stop or cancel from the toolbar.
 4. Stop to inspect the generated steps. Remove unwanted actions, adjust timing or reorder them. Mouse steps let you edit relative window coordinates, drag endpoint and duration, or wheel delta. **Save preset** and link it to a Wake schedule.
 5. Use **Preview steps** to check order and permissions first. To verify the result, save your work, unlock the desktop, uncover the target window and choose **Test step** or **Play all**. With Simulation off, confirming a test performs the draft’s actions. **Stop now** cancels remaining work without closing apps already started.
@@ -230,11 +235,11 @@ TT does not record keystrokes. It skips text inputs, web page content and contro
 | Advanced settings → Shutdown logs | Which apps were visible? Did Windows accept the shutdown or restart request? |
 | Advanced settings → Automation history | Which steps completed, were skipped or timed out, stopped or lacked permission in the last 100 runs or previews? **Clear automation history** preserves presets, schedules and duplicate protection. |
 
-If several schedules call the same preset at the same time, TT runs it once. A scheduled run may wait up to two minutes for another preset to release the desktop. After an interruption, check the last recorded step and what actually happened in the target app before trying again.
+If several schedules call the same preset at the same time, TT runs it once. When the desktop is busy with another preset, only a live scheduled run with wake authentication enabled can wait up to two minutes. Other requests are skipped. After an interruption, check the last recorded step and what actually happened in the target app before trying again.
 
-Use **About → Open data folder**. Both editions default to `%APPDATA%\TentTimer`. Look for `schedules.json` and `history.json`, app checks under `shutdown-audit\`, presets in `automation\presets.dat`, execution records in `automation\runs\` and diagnostics in `tenttimer.log`.
+Use **About → Open data folder**. Both editions default to `%APPDATA%\TentTimer\v2`. Look for `schedules.json` and `history.json`, app checks under `shutdown-audit\`, presets in `automation\presets.dat`, execution records in `automation\runs\` and diagnostics in `tenttimer.log`.
 
-Windows DPAPI protects preset contents for the current user. Automation execution logs omit target paths, URLs, arguments and click content. **Other logs and settings may still contain personal data.** Never publish the entire data folder. Back up original wallpapers separately. Restoring data does not restore revoked permissions. [Backup and migration](docs/installation.md#数据位置与备份)
+Windows DPAPI protects preset contents for the current user. Automation execution logs omit target paths, URLs, arguments and click content. **Other logs and settings may still contain personal data.** Never publish the entire data folder. Back up original wallpapers separately. Restoring data does not restore revoked permissions. [Backup and migration](docs/migration.md#upgrade-from-1x)
 
 ## Four worked examples
 
@@ -299,7 +304,7 @@ Under **Settings → Appearance → Theme**, follow Windows, choose light or dar
 <details>
 <summary>Change the wallpaper, move modules or bring back a hidden item</summary>
 
-![Editing the clock on the home page with position, size, density and grid snapping in the floating panel](docs/screenshots/appearance-en.png)
+![Editing the next schedule panel on the home page with position, size, density and grid snapping in the floating panel](docs/screenshots/appearance-en.png)
 
 - **Wallpaper** — Select, replace or remove a local PNG, JPG, JPEG or WebP. Choose fill, fit, stretch, center or tile and adjust opacity, blur and overlay strength. Try **Show wallpaper only** to check the crop. Keep the original image. If it becomes unavailable, TT uses its default background.
 - **Pages and modules** — Edit the home page, Upcoming, History, Settings, About, navigation or the schedule editor. In **Auto arrange**, reorder and resize items by dragging or adjusting their width and size. Use **Group with next** or **Ungroup item** where supported. Some modules can move between pages.
@@ -313,7 +318,7 @@ Under **Settings → Appearance → Theme**, follow Windows, choose light or dar
 
 - **Startup and exit** — Check **Settings → Startup → Start TentTimer in the tray when I sign in**. Closing the main window leaves TT in the tray. Right-click to open it, sleep now or quit. **Quitting stops the backup wake timer. Windows can still run registered tasks.** Pause schedules in the list to disable them.
 - **Moving the portable app** — Between runs, quit from the tray, move the entire folder and run the top-level `TentTimer.exe` in its new location. TT tries to repair broken shortcuts, icons, startup entries and task paths it can identify as its own. It leaves other working copies alone. Check schedules and any external files used by wallpapers and presets.
-- **Updates** — Both **Settings** and **About** offer **Download updates automatically** and **Check now**. Automatic downloads are on by default. TT normally waits six hours after a successful check. Manual checks can run sooner, reusing results for 30 seconds. After download and verification, **Restart and update** restarts only TT. For the current portable version, see **About**. The top-level launcher and offline guide can still show the original download version.
+- **Updates** — Control automatic downloads or choose **Check now** in Settings or About. The normal interval after a successful check is six hours. Manual checks usually reuse results for 30 seconds. TT checks the version, matching asset and digest on this project’s GitHub Releases. **Restart and update** restarts TT only. Setup and Portable use separate assets. [How updates work](docs/installation.md#english-summary)
 
 ## Compare tools
 
@@ -335,7 +340,7 @@ This comparison covers built-in Windows features described in public source code
 | History | ✅ Schedules, apps and automation | ✅ Schedule results | ➖ | ➖ |
 | App wallpaper | ✅ | ➖ | ➖ | ➖ |
 | Rearrange UI modules | ✅ | ➖ | ➖ | ➖ |
-| UI languages | [14](src/TentTimer.Core/Localization/UiText.cs) | 1 in reviewed UI | 45 listed | 15 listed |
+| UI languages | [14](assets/locales) | 1 in reviewed UI | 45 listed | 15 listed |
 | Public source | [MIT](LICENSE) | [MIT][nap] | ➖ | ➖ |
 | Price | Free | Free | Free | Lite free for noncommercial use, paid Pro |
 
@@ -392,36 +397,49 @@ If rate-limited, retry at the local time shown. Restarting TT does not clear the
 
 ## Development and feedback
 
-**[v1.0.2][latest]** improves path repair after moving the portable copy, schedule reordering, app launch approval and update checks. See the [changelog](CHANGELOG.md), [installation and removal](docs/installation.md) and [usage guide](docs/usage.md).
+**[v2.0.0][latest]** brings the desktop app, scheduling, automation, storage, installation and updates to Rust. The Material design, 14 UI languages and support for legacy data remain. See the [changelog](CHANGELOG.md), [architecture](docs/architecture.md) and [usage guide](docs/usage.md#english-quick-start).
 
-TT uses C#, .NET 10, Avalonia, CommunityToolkit.Mvvm and Velopack. Windows Task Scheduler handles scheduling. Explore the [desktop app](src/TentTimer.App), [core](src/TentTimer.Core), [Windows integration](src/TentTimer.Platform.Windows) and [tests](tests).
+The [app](crates/app) draws through [Win32 and Direct2D](crates/ui). The [scheduler](crates/scheduler) responds to Windows events. Hidden windows release their rendering resources. The [automation engine](crates/automation) and [profile lifecycle](crates/lifecycle) have separate tests.
+
+### Measurements on one Windows 11 PC
+
+Both x64 portable builds ran at 150% scaling in separate, empty simulation profiles. Working sets include child processes and use matched intervals of 60 seconds, or 25 seconds for the Space foreground and minimized rows. Each version started seven times with the OS cache intact. The isolated v2 profile suppresses live task registration and monitoring. [Methods, CPU, I/O and limitations](docs/performance.md#english-summary)
+
+| Measurement | v1.0.2 | v2.0.0 | Change |
+| --- | ---: | ---: | ---: |
+| Portable ZIP | 87.95 MiB | 1.99 MiB | ↓97.7% |
+| Installer | 95.59 MiB | 3.62 MiB | ↓96.2% |
+| Time to a responsive window, median | 1672 ms | 214 ms | ↓87.2% |
+| Light, foreground · working set | 224.87 MiB | 53.36 MiB | ↓76.3% |
+| Light, closed to tray · working set | 229.42 MiB | 32.10 MiB | ↓86.0% |
+| Space, foreground · working set | 226.53 MiB | 53.26 MiB | ↓76.5% |
 
 <details>
-<summary>Build, test and package locally</summary>
+<summary>Build and test the installer and portable ZIP from source</summary>
 
-On Windows x64, install Git, PowerShell 7.4 or later and the .NET 10 SDK selected by [global.json](global.json). The first restore and dependency audit need access to NuGet. Run these commands in PowerShell.
+On Windows x64, use Git, 64-bit PowerShell 7.2 or later and stable Rust with edition 2024 support. The GNU toolchain needs MinGW-w64 `gcc` and GNU Binutils (`windres`, `dlltool`, `ld`, `objdump`). MSVC requires the x64 build tools and Windows SDK. The first build downloads locked dependencies.
 
 ```powershell
 git clone https://github.com/FordGantt/TentTimer.git
 Set-Location TentTimer
-./scripts/Build.ps1
+./scripts/rust/package.ps1 -Test -VerifyInstallation
 ```
 
-The build restores locked dependencies, compiles Release and runs the tests. For the installer and portable ZIP, run `./scripts/Pack-Release.ps1`. It repeats the build and tests, writes to `artifacts/release/` and never publishes. [Contributing](CONTRIBUTING.md) · [Release checklist](docs/release.md)
+The script tests the workspace, builds the native binaries, produces Setup, a portable ZIP and SHA-256 sums, and verifies installation in isolation. Default output is `artifacts/rust-v2/v2.0.0/`. It never publishes. [Contributing](CONTRIBUTING.md) · [Release checklist](docs/release.md)
 
 </details>
 
 In **About**, search the **User guide**, visit **Project homepage**, open **Licenses and credits** or choose **Report a bug**. Sign in to GitHub to submit an issue or suggestion. Remove names, personal paths and sensitive details from screenshots and logs. Report security concerns privately.
 
-[Report a bug][bug] · [Request a feature][feature] · [Security policy](SECURITY.md) · [Portable quick start](docs/portable/README.txt)
+[Report a bug][bug] · [Request a feature][feature] · [Security policy](SECURITY.md) · [Portable quick start](docs/README-portable.txt)
 
 ## License and acknowledgments
 
-**FordGantt** maintains TentTimer. Thanks to **Ugur Parmak** for [NapPilot][nap] and to the maintainers of the libraries we use. The code retains the [MIT license](LICENSE). See [NOTICE](NOTICE) for original copyright and artwork terms, and [third-party notices](third_party/README.md) for bundled components.
+**FordGantt** maintains TentTimer. Thanks to **Ugur Parmak** for [NapPilot][nap] and to the maintainers of the libraries we use. The code retains the [MIT license](LICENSE). See [NOTICE](NOTICE) for original copyright, artwork terms and third-party licenses.
 
-[zip]: https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/TentTimer-v1.0.2-Windows-x64.zip
-[setup]: https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/TentTimer-v1.0.2-Setup-x64.exe
-[sums]: https://github.com/FordGantt/TentTimer/releases/download/v1.0.2/SHA256SUMS.txt
+[zip]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Portable-x64.zip
+[setup]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Setup-x64.exe
+[sums]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/SHA256SUMS.txt
 [latest]: https://github.com/FordGantt/TentTimer/releases/latest
 [releases]: https://github.com/FordGantt/TentTimer/releases
 [bug]: https://github.com/FordGantt/TentTimer/issues/new?template=bug_report.yml
@@ -440,3 +458,5 @@ In **About**, search the **User guide**, visit **Project homepage**, open **Lice
 [shsettings]: https://www.den4b.com/docs/books/shutter/page/settings
 [editions]: https://www.den4b.com/compare/shutter
 [shlic]: https://www.den4b.com/license
+
+<p>I hid a little surprise in the app. Hope you enjoy it (*^▽^*)</p>

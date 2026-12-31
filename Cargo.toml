@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+authors = ["FordGantt"]
+license = "MIT"
+repository = "https://github.com/FordGantt/TentTimer"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["serde", "v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+windows-sys = "0.61"
+windows = "0.62"
+tt-audit = { path = "crates/audit" }
+tt-automation-ui = { path = "crates/automation-ui" }
+tt-updates = { path = "crates/updates" }
+tt-ui = { path = "crates/ui" }
+tt-store = { path = "crates/store" }
+tt-scheduler = { path = "crates/scheduler" }
+tt-automation = { path = "crates/automation" }
+tt-lifecycle = { path = "crates/lifecycle" }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
+codegen-units = 1
+opt-level = "s"
+panic = "unwind"

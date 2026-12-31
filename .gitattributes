@@ -1,33 +1,21 @@
-# Normalize the repository and PowerShell 7 scripts on every platform.
 * text=auto eol=lf
-*.cs text diff=csharp
-*.csproj text
-*.proj text
-*.props text
-*.targets text
-*.slnx text
-*.axaml text
-*.config text
-*.xml text
-*.ps1 text eol=lf
+*.rs text diff=rust
+*.toml text
+Cargo.lock text linguist-generated=true
+*.ps1 text
+*.py text
 *.cmd text eol=crlf
-*.sh text eol=lf
 *.json text
+*.xml text
+*.manifest text
 *.yml text
-*.yaml text
 *.md text
-*.txt text
 *.svg text
+*.txt text
+docs/README-portable.txt text eol=crlf
 LICENSE text
 NOTICE text
 *.ico binary
 *.png binary
 *.jpg binary
 *.webp binary
-*.ttf binary
-*.otf binary
-
-# Preserve vendor notices byte-for-byte, including any original CRLF.
-third_party/licenses/** -text
-**/packages.lock.json linguist-generated=true
-third_party/** linguist-vendored=true
