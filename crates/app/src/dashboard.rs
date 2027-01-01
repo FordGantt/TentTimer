@@ -63,12 +63,18 @@ impl Desktop {
     }
     pub fn paint(&mut self, ui: &mut Ui) {
         self.anchors.clear();
+        // The wallpaper and star field stay anchored to the window. Only the
+        // shell moves with input, so shrinking or spinning cannot expose gaps.
+        self.background(ui);
+        if self.discovery.covered(ui) {
+            self.paint_popups(ui);
+            return;
+        }
         let prior = self.discovery.begin(ui);
         let editing = self.studio.is_some();
         if editing {
             ui.passive();
         }
-        self.background(ui);
         if self.studio.as_ref().is_some_and(|s| s.wallpaper_only) {
             ui.interactive();
             self.paint_studio(ui);
@@ -126,6 +132,10 @@ impl Desktop {
         }
         if prior {
             ui.reset_transform();
+            // The shell is briefly in motion. Its resting hit rectangles
+            // no longer match; only the stationary layer above can be clicked.
+            ui.modal();
+            ui.cover("", ui.bounds());
         }
         self.paint_popups(ui);
     }
@@ -704,8 +714,9 @@ impl Desktop {
     pub fn row_height(&self, width: f32) -> f32 {
         if width < 500. { 129. } else { 91. }
     }
-    pub fn rows(&self, ui: &mut Ui, rect: Rect, rows: &[usize], page: Page, view: Rect) {
+    pub fn rows(&mut self, ui: &mut Ui, rect: Rect, rows: &[usize], page: Page, view: Rect) {
         if rows.is_empty() {
+            self.plan_motion = Default::default();
             let filter = self.filter.is_some() || !self.query.trim().is_empty();
             let key = if filter {
                 "NoMatches"
@@ -731,25 +742,37 @@ impl Desktop {
             );
             return;
         }
-        let h = self.row_height(rect.w);
-        let first = ((view.y - rect.y) / h).floor().max(0.) as usize;
-        for (i, &index) in rows.iter().enumerate().skip(first) {
-            let row = r(rect.x, rect.y + i as f32 * h, rect.w, h);
-            if row.y >= view.bottom() {
-                break;
+        let layout = plan_motion::Layout {
+            page,
+            rect,
+            view,
+            height: self.row_height(rect.w),
+            count: rows.len(),
+        };
+        if self
+            .plan_motion
+            .arrange(layout, ui.motion.then_some(ui.now), |slot| {
+                let entry = &self.plans[rows[slot]];
+                entry
+                    .run
+                    .as_ref()
+                    .map(|r| r.id)
+                    .or_else(|| entry.schedule.as_ref().map(|p| p.id))
+                    .expect("entry id")
+            })
+        {
+            ui.animate();
+        }
+        for (slot, key, row, clip) in self.plan_motion.visible(layout) {
+            if let Some(clip) = clip {
+                ui.clip(clip);
             }
-            let item = &self.plans[index];
+            let item = &self.plans[rows[slot]];
             let name = format::name(&self.lang, item);
             let (when, date, description) = format::label(&self.lang, item, self.time.date_naive());
             let past = item.kind == EntryKind::Past;
             let enabled = item.kind == EntryKind::Upcoming;
             let compact = row.w < 500.;
-            let key = item
-                .run
-                .as_ref()
-                .map(|run| run.id)
-                .or_else(|| item.schedule.as_ref().map(|p| p.id))
-                .expect("entry id");
             let edit = format!("plan.edit.{key}");
             let del = format!("plan.delete.{key}");
             let toggle = format!("plan.toggle.{key}");
@@ -827,6 +850,9 @@ impl Desktop {
                 let area = r(end - 51., body.cy() - 20., 51., 40.);
                 ui.toggle(&toggle, area, enabled, true);
                 ui.tip(&toggle, ui.t(if enabled { "Pause" } else { "Resume" }));
+            }
+            if clip.is_some() {
+                ui.unclip();
             }
         }
     }

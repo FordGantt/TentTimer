@@ -3,7 +3,7 @@
 .SYNOPSIS
 Builds and verifies a local TentTimer release candidate. No publishing.
 .EXAMPLE
-pwsh -NoProfile -File scripts/rust/package.ps1 -Test -VerifyInstallation -Tag v2.0.0 -OutputDirectory D:\Builds\TentTimer-2.0.0
+pwsh -NoProfile -File scripts/rust/package.ps1 -Test -VerifyInstallation -Tag v2.0.1 -OutputDirectory D:\Builds\TentTimer-2.0.1
 #>
 [CmdletBinding()]
 param(

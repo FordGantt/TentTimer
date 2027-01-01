@@ -230,6 +230,8 @@ pub(crate) struct Frame {
     pub wheels: Vec<(Rect, String)>,
     pub caption: Option<Rect>,
     pub next: Option<u32>,
+    pub follow_display: bool,
+    pub parallax: bool,
     pub focus_group: Option<usize>,
 }
 impl Frame {
@@ -358,8 +360,10 @@ impl<'a> Ui<'a> {
         self.frame.next = Some(self.frame.next.map_or(ms, |v| v.min(ms)));
     }
     pub fn animate(&mut self) {
-        if self.motion {
-            self.repaint_in(if self.active { 16 } else { 50 })
+        if self.motion && self.active {
+            self.frame.follow_display = true;
+        } else if self.motion {
+            self.repaint_in(50);
         }
     }
     pub fn tween(&mut self, id: &str, goal: f32, seconds: f32) -> f32 {

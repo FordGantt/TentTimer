@@ -38,6 +38,33 @@ impl Window {
             SetCursor(LoadCursorW(null_mut(), c));
         }
     }
+    fn hover_changed(&self, over: Option<&Hit>) {
+        self.tip.set(false);
+        unsafe {
+            KillTimer(self.hwnd, HINT);
+            if over.is_some_and(|h| !h.tip.is_empty()) {
+                SetTimer(self.hwnd, HINT, 650, None);
+            }
+        }
+        self.cursor();
+        self.repaint();
+    }
+
+    /// Rows can trade places and a drawer can move under a stationary mouse.
+    /// Match the hover and tooltip to the just-presented hit map, without
+    /// generating a synthetic mouse gesture or changing an active press.
+    pub(super) fn reconcile_hover(&self) {
+        let Some(p) = self.input.borrow().pointer else {
+            return;
+        };
+        let over = self.hit_at(p);
+        let id = over.as_ref().map_or("", |hit| hit.id.as_str());
+        if self.input.borrow().hover != id {
+            self.input.borrow_mut().hover = id.into();
+            self.hover_changed(over.as_ref());
+        }
+    }
+
     pub(super) fn mouse_move(&self, lp: isize) {
         let p = point(lp, self.dpi.get());
         let over = self.hit_at(p);
@@ -65,24 +92,14 @@ impl Window {
         if !changed
             && self.motion.get()
             && self.active.get()
-            && self
-                .view
-                .try_borrow()
-                .is_ok_and(|v| v.style().theme == Theme::Space)
+            && self.data.try_borrow().is_ok_and(|s| s.frame.parallax)
+            && self.next_frame.get().is_none()
             && self.animation.get().is_none_or(|t| t > time() + 0.020)
         {
             self.repaint();
         }
         if changed {
-            self.tip.set(false);
-            unsafe {
-                KillTimer(self.hwnd, HINT);
-                if over.as_ref().is_some_and(|h| !h.tip.is_empty()) {
-                    SetTimer(self.hwnd, HINT, 650, None);
-                }
-            }
-            self.cursor();
-            self.repaint();
+            self.hover_changed(over.as_ref());
         }
         let mut drag = None;
         {

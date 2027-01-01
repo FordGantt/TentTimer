@@ -114,11 +114,34 @@ fn new_and_edit_drawer_exit_methods_consume_clicks_without_losing_changes() -> R
 }
 
 #[test]
+fn dismissing_before_the_first_drawer_frame_leaves_no_modal_or_animation() -> Result<()> {
+    let (_root, mut app, mut ctx) = Sandbox::desktop()?;
+    ctx.motion = true;
+    for via_escape in [true, false] {
+        app.show_editor(&mut ctx, PowerAction::Wake, None);
+        ctx.now += 0.04;
+        assert!(app.editor.as_ref().unwrap().fraction(ctx.now) > 0.);
+        if via_escape {
+            key(&mut app, &mut ctx, 27)?;
+        } else {
+            app.finish_editor(&mut ctx, Intent::Dismiss, false)?;
+        }
+        assert!(app.editor.is_none() && app.dialog.is_none());
+        let hits = test_regions(&spec(ctx.width, ctx.height), &mut app);
+        assert!(hits.iter().any(|(id, _)| id == "new"));
+        assert!(!hits.iter().any(|(id, _)| id.starts_with("edit.")));
+    }
+    Ok(())
+}
+
+#[test]
 fn only_one_close_animation_can_be_in_flight() -> Result<()> {
     let (_root, mut a, mut c) = Sandbox::desktop()?;
     c.motion = true;
     tap(&mut a, &mut c, "new")?;
     c.now += 0.6;
+    let hits = test_regions(&spec(c.width, c.height), &mut a);
+    assert!(hits.iter().any(|(id, _)| id == "edit.dismiss"));
     tap(&mut a, &mut c, "edit.dismiss")?;
     let mut visible = 1f32;
     for _ in 0..10 {

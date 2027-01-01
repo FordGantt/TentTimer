@@ -1,5 +1,16 @@
 # 更新记录
 
+## [v2.0.1](https://github.com/FordGantt/TentTimer/releases/tag/v2.0.1) · 2027-01-01
+
+- **启动和托盘恢复**　先绘制主窗口，再把已提交的首帧显示出来，避免先露出空白客户区。
+- **关于页与太空模式**　恢复整页按键反馈，连续输入和输错重试时从当前画面接续。壁纸和星空保持铺满。点击「稍后使用」或按 Esc 会立即撤下菜单和点击拦截。
+- **计划开关**　启用或暂停后，若顺序改变，计划行会滑到新位置。连续切换时从上一帧接续，图标、开关和点击区跟随同一条计划。
+- **新建与编辑**　抽屉和遮罩一起平滑移动，打开途中取消也能从当前位置收起。前台动效按显示器刷新率安排绘制，动效结束后停止高频绘制，最小化或隐藏至托盘时暂停动画。
+
+**升级**　2.0.0 用户可在「关于」中立即检查更新。沿用现有数据，调度规则不变。1.x 用户请查看[旧版用户升级与迁移指南](docs/migration.md)。[验证方法与结果](docs/validation.md#界面动效回归)
+
+Windows now displays the first rendered frame on launch and tray restore. About-page feedback carries through consecutive inputs. **Later** and Esc immediately release the overlay and its hit targets. Schedule rows slide to their new positions when toggled. Add and Edit share a smoother drawer transition that can reverse mid-slide. Short foreground animations follow the display refresh rate and respect reduced motion.
+
 ## [v2.0.0](https://github.com/FordGantt/TentTimer/releases/tag/v2.0.0) · 2026-12-31
 
 **[旧版用户升级与迁移指南](docs/migration.md)**　1.x 用户请手动下载安装包或便携包。避开计划执行时间，备份用户数据并退出旧版。首次使用请选新目录，确认计划、预设和个性化设置后再考虑移除 1.x。

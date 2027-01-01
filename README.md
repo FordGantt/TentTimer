@@ -8,7 +8,7 @@
 
 Windows 11 本地电源计划工具。定时睡眠、唤醒、重启或关机，唤醒后按顺序执行预设。
 
-[![最新版本 v2.0.0](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#下载与初次使用) [![代码许可 MIT](assets/badges/license.svg)](LICENSE) [![14 种界面语言](assets/badges/languages.svg)](#语言与个性化)
+[![最新版本 v2.0.1](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#下载与初次使用) [![代码许可 MIT](assets/badges/license.svg)](LICENSE) [![14 种界面语言](assets/badges/languages.svg)](#语言与个性化)
 
 **[下载便携版 ZIP][zip] · [下载安装版 EXE][setup] · [全部版本][releases]**
 
@@ -40,6 +40,8 @@ TentTimer（TT）把**时间**和**唤醒后要做的事**分开设置。只想�
 ## 下载与初次使用
 
 面向 **Windows 11 x64**。主程序与安装器均使用 Rust 和原生 Windows 接口，无需另装 .NET、WebView 或 Rust。安装版和便携版共用当前 Windows 账户的配置，固定使用一份即可。
+
+**[v2.0.1 更新](CHANGELOG.md)**　修复启动时的白屏和关于页弹层残留，恢复计划开关换位动画，优化新建及编辑计划的滑动效果。已使用 2.0.0 时，可在「关于」点击「立即检查」，就绪后选择「重启并更新」。无需重新导入计划或预设。
 
 ### 旧版用户升级与迁移指南
 
@@ -397,7 +399,7 @@ TT 以 [Ugur Parmak 的 NapPilot][nap] 为基础，保留四类电源操作、�
 
 ## 开发与反馈
 
-**[v2.0.0][latest]** 将桌面应用、任务执行、自动化、配置读写、安装和更新迁至 Rust。保留原有 Material 界面、14 种界面语言与旧版数据读取路径。参见[更新记录](CHANGELOG.md)、[架构与选型](docs/architecture.md)、[操作指南](docs/usage.md)。
+**[TentTimer 2.x][latest]** 的桌面应用、任务执行、自动化、配置读写、安装和更新均使用 Rust。保留原有 Material 界面、14 种界面语言与旧版数据读取路径。参见[更新记录](CHANGELOG.md)、[架构与选型](docs/architecture.md)、[操作指南](docs/usage.md)。
 
 [应用层](crates/app)通过 [Win32 和 Direct2D](crates/ui) 绘制界面。[调度器](crates/scheduler)接收系统通知，托盘隐藏时释放窗口渲染资源。[自动化引擎](crates/automation)和[安装生命周期](crates/lifecycle)可以独立测试。
 
@@ -425,7 +427,7 @@ Set-Location TentTimer
 ./scripts/rust/package.ps1 -Test -VerifyInstallation
 ```
 
-脚本运行测试，生成 Release 主程序、安装器、便携 ZIP 和校验文件，在隔离目录验证安装流程。默认输出在 `artifacts/rust-v2/v2.0.0/`，不上传。[贡献指南](CONTRIBUTING.md) · [发布清单](docs/release.md)
+脚本运行测试，生成 Release 主程序、安装器、便携 ZIP 和校验文件，在隔离目录验证安装流程。默认输出在 `artifacts/rust-v2/v2.0.1/`，不上传。[贡献指南](CONTRIBUTING.md) · [发布清单](docs/release.md)
 
 </details>
 
@@ -437,9 +439,9 @@ Set-Location TentTimer
 
 TentTimer 由 **FordGantt** 维护。感谢 **Ugur Parmak** 开源 [NapPilot][nap]，以及所有依赖项目的维护者。程序代码沿用 [MIT 许可证](LICENSE)。原始版权、图稿权利边界和随附组件的许可见 [NOTICE](NOTICE)。
 
-[zip]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Portable-x64.zip
-[setup]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Setup-x64.exe
-[sums]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/SHA256SUMS.txt
+[zip]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/TentTimer-v2.0.1-Portable-x64.zip
+[setup]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/TentTimer-v2.0.1-Setup-x64.exe
+[sums]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/SHA256SUMS.txt
 [latest]: https://github.com/FordGantt/TentTimer/releases/latest
 [releases]: https://github.com/FordGantt/TentTimer/releases
 [bug]: https://github.com/FordGantt/TentTimer/issues/new?template=bug_report.yml

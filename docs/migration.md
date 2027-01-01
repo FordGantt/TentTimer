@@ -2,6 +2,8 @@
 
 [下载正式版](https://github.com/FordGantt/TentTimer/releases/latest) · [安装向导](installation.md) · [日常操作](usage.md) · [English](#upgrade-from-1x)
 
+**已使用 2.0.0？** 在「设置」或「关于」中点击「立即检查」。就绪后选择「重启并更新」，原有 v2 配置直接沿用。下面的导入步骤仅用于 1.x。
+
 > [!IMPORTANT]
 > **不用先卸载 1.x。** 退出旧托盘程序，保留旧程序目录和用户数据，手动下载新版。请在原 Windows 账户中安装到**另一个空目录**。1.x 的内置更新器不认识新版安装包，显示“已是最新版本”也需要手动升级。
 
@@ -16,17 +18,17 @@
 
 | 场景 | 操作 |
 | --- | --- |
-| 想通过 Windows 卸载，或想选安装位置 | 运行 `TentTimer-v2.0.0-Setup-x64.exe`。在「安装位置」浏览或输入路径，例如 `D:\我的软件\TentTimer`。首次安装使用独立、可写的本地空目录。 |
+| 想通过 Windows 卸载，或想选安装位置 | 运行 `TentTimer-v2.0.1-Setup-x64.exe`。在「安装位置」浏览或输入路径，例如 `D:\我的软件\TentTimer`。首次安装使用独立、可写的本地空目录。 |
 | 想保留原有计划和设置 | 看清向导显示的计划与预设数量，在「安装选项」保留勾选「导入已检测到的旧版数据」。选择桌面和开始菜单快捷方式、登录启动及完成后启动。 |
 | 想从全新配置开始 | 仅当尚无 v2 配置时，取消勾选导入。**这也会解除可核实的旧任务登记并暂停旧计划。** 不会把旧预设和外观带入新版。以后重装默认恢复这份新配置，不能靠重复安装合并旧数据。 |
-| 继续用便携版 | 将 `TentTimer-v2.0.0-Portable-x64.zip` 完整解压到独立的固定位置。不要将文件覆盖到旧版的 `Resources` 中。双击 `TentTimer.exe`，首次运行会自动接管已识别的旧配置。需要选择是否导入时请改用安装版。 |
+| 继续用便携版 | 将 `TentTimer-v2.0.1-Portable-x64.zip` 完整解压到独立的固定位置。不要将文件覆盖到旧版的 `Resources` 中。双击 `TentTimer.exe`，首次运行会自动接管已识别的旧配置。需要选择是否导入时请改用安装版。 |
 | 之前已用过 v2 | 保留的数据优先。安装到原位置可更新或修复，想更换安装目录，先选保留数据卸载，再重新安装。 |
 
 同一账户只运行一份 TT。**不要在旧版安装目录、其子目录或用户数据目录中安装新版。** 旧卸载程序可能连同子目录一起清除。向导会核实能接管的 Windows 任务和快捷方式，无法安全确认归属的项目可能保留或阻止继续。
 
 ## 迁移后，按这份清单检查
 
-- **身份与目录**　从新入口打开「关于」，版本应为 `v2.0.0`。打开数据文件夹，应进入 `%APPDATA%\TentTimer\v2`。两种版本共用这里的数据。更新缓存另放在 `%LOCALAPPDATA%\TentTimer-v2\cache`。
+- **身份与目录**　从新入口打开「关于」，版本应为 `v2.0.1`。打开数据文件夹，应进入 `%APPDATA%\TentTimer\v2`。两种版本共用这里的数据。更新缓存另放在 `%LOCALAPPDATA%\TentTimer-v2\cache`。
 - **计划**　在「全部计划」「待执行」「历史记录」核对名称、启用状态、日期、星期、下次执行时间和错过记录。过期的单次任务不会补执行，重复任务保留后续周期。迁移或重装有约两分钟保护期，临近的执行点可能被跳过。不要把紧急任务安排在这个间隔内。
 - **预设**　检查唤醒计划绑定、步骤、录制和执行记录。文件受 Windows 账户及本机授权状态保护。若提示需要复核，请先核对程序路径、参数、窗口、输入范围和锁屏执行权限。先用「预览步骤」，不要用关机测试迁移结果。[预设说明](automation.md)
 - **外观与设置**　核对语言、主题、布局、模拟模式、提醒时间、活动保护、关机日志与登录启动。壁纸仍引用原图，丢失时显示默认背景。在个性化编辑页重新选择原图并保存即可。
@@ -64,6 +66,8 @@
 「彻底卸载」需再次确认。它会删除能确认属于 TT 的用户数据，包括旧版 TT 数据、识别出的原始计划归档及相应的本机授权。若这份 v2 配置从 NapPilot 导入，也会处理对应的旧数据。原始壁纸、外部程序、无关文件和用户另存的备份不在清理范围。另行保留的旧配置仍可能被重新检测到。详见[两种卸载方式](installation.md#卸载与重新安装)。
 
 ## Upgrade from 1.x
+
+Already on 2.0.0? Choose **Check now** in Settings or About and **Restart and update** when ready. The v2 profile is reused. The instructions below apply to 1.x.
 
 **Keep 1.x installed until you have verified the migration.** Its updater cannot install the new package format. Download [Setup or Portable](https://github.com/FordGantt/TentTimer/releases/latest) manually and check `SHA256SUMS.txt`. Version 2 uses native Windows components and Rust. No .NET runtime or 1.x updater is required.
 

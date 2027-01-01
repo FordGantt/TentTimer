@@ -2,6 +2,33 @@
 
 [返回主页](../README.md) · [性能与测量方法](performance.md) · [升级指南](migration.md) · [English summary](#english-summary)
 
+## 界面动效回归
+
+v2.0.1 在 Windows 11 x64 上通过 **388 项常规测试**。另外用真实构建产物完成 6 项专项检查，覆盖安装体积、安装与保留数据重装、临时注册表下的完整卸载、计划服务可见的版本信息、拒绝降级和回滚，以及 2.0.0 客户端对新包的识别与便携版替换。测试采用隔离配置，没有执行真实电源操作。
+
+### 画面提交与响应
+
+在同一台电脑上交替运行 v2.0.0 和 v2.0.1 的 Release 测量构建。测试窗口为 1500 × 1000 像素，缩放为 125%。每版启动两次，分别采样 10 次抽屉开合、6 次暂停、6 次恢复、4 次「稍后使用」。按成功提交的画面统计不同的中间位置，不计起点和终点。
+
+| 观测项目 | v2.0.0 | v2.0.1 |
+| --- | ---: | ---: |
+| 首帧提交时主窗口仍被合成器遮蔽 | 0 / 2 | 2 / 2 |
+| 抽屉展开中间位置数，中位数 | 9 | 30 |
+| 展开期间提交间隔，第 95 百分位 | 34.75 ms | 7.49 ms |
+| 展开期间最大单步位移 | 228.81 DIP | 32.00 DIP |
+| 抽屉收起中间位置数，中位数 | 9 | 25 |
+| 暂停计划后换位的中间位置数，中位数 | 0 | 40 |
+| 「稍后使用」至关于页恢复交互的首次提交 | 241–256 ms | 0.79–2.86 ms |
+
+DIP 是与显示缩放无关的逻辑像素。上述时间和位置取自应用内部，不能用来推算屏幕实际帧率或输入到亮屏的总延迟。新建和编辑共用同一抽屉。前台动效结束后停止按刷新率请求画面，太空模式保留低频星光。
+
+- 在测试进程中为每帧额外增加 20 ms 耗时并强制连续重绘约 1 秒。移除消息调度修正后，6 次提前重开全部丢失。恢复修正后，6 次关闭后的重开全部生效。
+- 首轮采样在首次枚举进程时漏过初始窗口状态。改为从启动时直接跟踪目标进程，复测浅色与太空模式的主窗口启动和从托盘打开，各做 3 次。12 次都先观察到遮蔽，随后恢复显示并正常响应。
+- 使用未加测量代码的正式便携包复查了计划开关和遮罩关闭。点击「稍后使用」或按 Esc 后约 45 ms 即可再次点击新建。另用离屏画面检查 150% 缩放下的自定义壁纸、按钮位置与遮罩退出。
+- 减少动态效果、动画中反向收起、绘制前取消、连续换位、配置无法写入和输错后直接重试均有专项覆盖。测试只使用合成计划，不代表已验证特定机器的休眠、唤醒或关机行为。
+
+## v2.0.0 首发验证
+
 本次验证区分了本机 Windows 实际运行、隔离环境中的系统接口、注入的时钟及服务、尚未执行的硬件测试。以下检查在 Windows 11 x64 上完成，使用 TT v1.0.2 的正式发布文件、合成的用户数据和 2.0.0 的 Release 构建。测试没有对日常使用的系统执行电源操作、输入密码或修改现有计划。
 
 本地工作区常规测试通过 **373 项**。从干净源码构建的最终双包通过 2 项打包专项，另通过 4 项隔离复测：实包安装与重装、旧版配置往返、可执行文件归属识别以及替换回滚。常规计数不包含这些专项、调度矩阵内的组合、窗口采样或发布后才能进行的公网文件核对。未测试的情形列在文末。
@@ -56,6 +83,10 @@
 建议先在可恢复的单独账户或测试机检查两种卸载模式，再用测试机的实际电源状态确定可测项目。先验证无预设唤醒，再测试需解锁的预设。由测试人员亲自完成系统验证，核对历史中同一计划仅执行一次。最后在所有文档都已保存、无其他用户工作时，单独检查非强制与明确授权的失败重试。只在 Windows 事件、应用记录和实际物理状态互相印证时判断唤醒或关机成功。
 
 ## English summary
+
+For **v2.0.1**, all 388 standard tests passed. Six additional checks covered the packaged files, setup, uninstall, version detection and the 2.0.0 update path. At 125% display scaling, the median number of intermediate drawer positions rose from 9 to 30 across ten openings per build. The 95th percentile of application submission intervals during opening fell from 34.75 to 7.49 ms. The uninstrumented portable build accepted another click about 45 ms after dismissing the theme invitation. These are local application measurements. Display scanout and real hardware power transitions were outside this test.
+
+**v2.0.0 baseline**
 
 All 373 standard workspace tests passed locally. Checks requiring external fixtures, a specific desktop or a public release are counted separately. Release binaries were launched on Windows 11 x64 with separate test profiles. UI checks covered the schedule drawer, compact status icons, number fields, themes, layout gestures, localized hit targets and tray behavior. The final portable binary passed 120 UI cycles and stayed hidden and responsive through 717 samples over an hour in the tray. The scheduling matrix covered 2,040 combinations using a controlled clock. Windows Task Scheduler validated definitions without registering live jobs. Migration tests used genuine 1.0.2 assemblies and synthetic data. Setup tests wrote real files into isolated locations with test registration backends.
 

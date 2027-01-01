@@ -77,7 +77,7 @@ impl Desktop {
             Event::Close => {
                 ctx.prevent_close();
                 if self.discovery.active() {
-                    self.discovery.dismiss(ctx.now, ctx.motion);
+                    self.discovery.dismiss(ctx);
                 } else if self.dialog.is_some() {
                     self.dialog = None;
                 } else {
@@ -105,9 +105,7 @@ impl Desktop {
             Event::Character(_) => ctx.skip_paint(),
             Event::Change(id, value) => self.change(ctx, &id, value)?,
             Event::Focus(id) => {
-                if !self.discovery.active() && self.discovery.in_progress(ctx.now) {
-                    self.discovery.suspend();
-                }
+                self.discovery.focus_changed(&id, ctx.now);
                 let old = std::mem::replace(&mut self.last_focused, id.clone());
                 if let Some(menu) = &mut self.menu
                     && let Some(i) = id
@@ -259,13 +257,11 @@ impl Desktop {
             return Ok(());
         }
         if self.discovery.active() {
-            match id {
-                "space.enable" => {
+            if matches!(id, "space.enable" | "space.later") {
+                self.discovery.dismiss(ctx);
+                if id == "space.enable" {
                     self.set_theme(ctx, "Space")?;
-                    self.discovery.dismiss(ctx.now, ctx.motion);
                 }
-                "space.later" => self.discovery.dismiss(ctx.now, ctx.motion),
-                _ => {}
             }
             return Ok(());
         }
@@ -385,6 +381,9 @@ impl Desktop {
                 "toggle" => {
                     self.scheduler.set_enabled(plan.id, !plan.enabled)?;
                     self.refresh_after_change()?;
+                    if ctx.motion {
+                        self.plan_motion.toggled(plan.id);
+                    }
                     if !plan.enabled && plan.action == PowerAction::Wake {
                         self.offer_wake(ctx, true)?;
                     }
@@ -546,9 +545,21 @@ impl Desktop {
         }
         if self.discovery.active() {
             if esc {
-                self.discovery.dismiss(ctx.now, ctx.motion);
-            } else if enter && !key.repeat {
-                self.click(ctx, "space.enable")?;
+                self.discovery.dismiss(ctx);
+            } else if enter
+                && !key.repeat
+                && !key.alt
+                && !key.ctrl
+                && ctx.active
+                && ctx.visible
+                && self.discovery.can_confirm()
+            {
+                let id = if ctx.focused == "space.later" {
+                    "space.later"
+                } else {
+                    "space.enable"
+                };
+                self.click(ctx, id)?;
             }
             return Ok(());
         }
@@ -589,8 +600,11 @@ impl Desktop {
         {
             match self.discovery.press(key, ctx.now, ctx.motion) {
                 space::Reaction::Unlocked => {
-                    if !self.settings.space_unlocked {
-                        self.edit(|s| s.space_unlocked = true)?;
+                    if !self.settings.space_unlocked
+                        && let Err(error) = self.edit(|s| s.space_unlocked = true)
+                    {
+                        self.discovery.dismiss(ctx);
+                        return Err(error);
                     }
                     ctx.focus("");
                     return Ok(());
