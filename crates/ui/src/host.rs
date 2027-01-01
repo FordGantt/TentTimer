@@ -1,6 +1,7 @@
 //! One message loop per interactive process. The view is only borrowed during
 //! draw/event, never across ShowWindow, SetFocus or a nested modal dispatch.
 mod edit;
+mod frames;
 mod input;
 mod tray;
 use crate::{
@@ -122,14 +123,8 @@ pub fn show(spec: WindowSpec, view: impl View) -> Result<()> {
         }
         Window::create(spec, Box::new(view), None)?;
         let mut msg = MSG::default();
-        loop {
-            let result = GetMessageW(&mut msg, null_mut(), 0, 0);
-            if result < 0 {
-                return Err(Error::last_os_error().into());
-            }
-            if result == 0 {
-                break;
-            }
+        let mut pump = frames::Pump::default();
+        while pump.next(&mut msg)? {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
@@ -194,6 +189,7 @@ struct Window {
     input: RefCell<InputState>,
     pressed: RefCell<Option<input::Press>>,
     animation: Cell<Option<f64>>,
+    next_frame: Cell<Option<f64>>,
     active: Cell<bool>,
     motion: Cell<bool>,
     closing: Cell<bool>,
@@ -208,9 +204,56 @@ struct Window {
 struct State {
     frame: Frame,
     motion: Motion,
+    cadence: frames::Cadence,
     device: Option<Renderer>,
     software: bool,
     painting: bool,
+}
+
+// A hidden HWND does not guarantee presentation to the desktop compositor.
+// Only the main tray window uses this handoff. Independent windows, especially
+// time-sensitive power prompts, must never depend on the compositor barrier.
+struct FirstFrame<'a>(&'a Window);
+impl FirstFrame<'_> {
+    fn cloak(window: &Window) -> Option<FirstFrame<'_>> {
+        if !Self::set(window.hwnd, 1) {
+            None
+        } else {
+            Some(FirstFrame(window))
+        }
+    }
+
+    fn set(hwnd: HWND, value: i32) -> bool {
+        unsafe {
+            DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_CLOAK as _,
+                std::ptr::from_ref(&value).cast(),
+                size_of_val(&value) as _,
+            ) >= 0
+        }
+    }
+}
+
+impl Drop for FirstFrame<'_> {
+    fn drop(&mut self) {
+        let window = self.0;
+        if window.destroyed.get() || Self::set(window.hwnd, 0) {
+            return;
+        }
+        // The compositor may be restarting. Synchronize once before retry.
+        unsafe {
+            DwmFlush();
+        }
+        if !window.destroyed.get() && !Self::set(window.hwnd, 0) {
+            // Avoid a permanently invisible but seemingly open window after
+            // compositor failure. Keep the tray available for the next attempt.
+            unsafe {
+                ShowWindow(window.hwnd, SW_HIDE);
+            }
+            startup_error("Could not present the main window. Reopen TentTimer from the tray.");
+        }
+    }
 }
 
 fn scale(value: f32, dpi: u32) -> i32 {
@@ -340,6 +383,7 @@ impl Window {
                 input: RefCell::new(InputState::default()),
                 pressed: RefCell::new(None),
                 animation: Cell::new(None),
+                next_frame: Cell::new(None),
                 active: Cell::new(false),
                 motion: Cell::new(!reduced_motion()),
                 closing: Cell::new(false),
@@ -432,12 +476,36 @@ impl Window {
             } else {
                 SW_SHOW
             };
+            let opening = self.spec.tray && !self.visible();
+            let first = if opening {
+                FirstFrame::cloak(self)
+            } else {
+                None
+            };
+            if opening {
+                let theme = self.view.try_borrow().ok().map(|v| v.style().theme);
+                if let Some(theme) = theme {
+                    self.style_dark(theme);
+                }
+                // Some remote sessions have no compositor. Warm the target
+                // and text caches before showing there; repaint at final DPI.
+                if first.is_none() && IsIconic(self.hwnd) == 0 && self.paint(true).is_err() {
+                    self.release_device();
+                }
+            }
             ShowWindow(self.hwnd, kind);
-            if kind != SW_SHOWNOACTIVATE {
-                SetForegroundWindow(self.hwnd);
+            if self.destroyed.get() || !self.visible() {
+                return;
             }
             self.repaint();
             UpdateWindow(self.hwnd);
+            if first.is_some() {
+                DwmFlush();
+                drop(first);
+            }
+            if kind != SW_SHOWNOACTIVATE && !self.destroyed.get() && self.visible() {
+                SetForegroundWindow(self.hwnd);
+            }
         }
     }
     fn notify(&self, event: Event) {
@@ -559,6 +627,7 @@ impl Window {
         }
     }
     fn release_device(&self) {
+        self.next_frame.set(None);
         self.animation.set(None);
         unsafe {
             KillTimer(self.hwnd, REPAINT);
@@ -631,8 +700,8 @@ impl Window {
 }
 
 impl Window {
-    fn paint(&self) -> Result<()> {
-        if !self.visible() {
+    fn paint(&self, prewarm: bool) -> Result<()> {
+        if !prewarm && !self.visible() {
             return Ok(());
         }
         let (width, height) = self.size();
@@ -658,6 +727,7 @@ impl Window {
             motion: self.motion.get(),
         };
         let input = self.input.borrow().clone();
+        let frame_start = surface.now;
         let mut ui = Ui::new(surface, style.clone(), &input, &mut state.motion);
         view.draw(&mut ui);
         drop(view);
@@ -686,7 +756,7 @@ impl Window {
             ui.wrap(box_.pad(8., 6.), text, 12., ui.p.on_snack);
         }
         let mut frame = ui.frame;
-        let next = frame.next;
+        let next = frame.next.filter(|_| !frame.follow_display);
         // A device may disappear after suspend or a display change. Retry
         // this exact frame on a fresh software target, without scheduling a
         // second generic paint or leaving hit targets over a blank prompt.
@@ -703,18 +773,25 @@ impl Window {
             let device = state.device.as_mut().unwrap();
             device.resize(width as _, height as _, dpi)?;
             device.paint(&style, &frame)?;
-            Ok(device.wallpaper_failed())
+            Ok(!prewarm && device.wallpaper_failed())
         };
         let failed = submit(&mut state).or_else(|_| {
             state.device = None;
             state.software = true;
             submit(&mut state)
         })?;
+        if !prewarm {
+            self.schedule_frame(&mut state, frame_start, frame.follow_display);
+        }
         frame.cmds.clear();
         state.frame = frame;
         state.painting = false;
         let focused = state.frame.field(&input.native).cloned();
         drop(state);
+        if prewarm {
+            return Ok(());
+        }
+        self.reconcile_hover();
         self.style_dark(style.theme);
         if let Some(field) = focused {
             self.move_edit(&field, &style);
@@ -768,7 +845,7 @@ impl Window {
                 WM_PAINT => {
                     let mut ps = PAINTSTRUCT::default();
                     BeginPaint(h, &mut ps);
-                    let result = self.paint();
+                    let result = self.paint(false);
                     EndPaint(h, &ps);
                     if result.is_err() {
                         // The scheduler must never treat an invisible reminder
@@ -824,6 +901,9 @@ impl Window {
                 }
                 WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DISPLAYCHANGE => {
                     self.motion.set(!reduced_motion());
+                    if let Ok(mut state) = self.data.try_borrow_mut() {
+                        state.cadence = frames::Cadence::default();
+                    }
                     self.notify(Event::SystemChanged);
                 }
                 WM_ACTIVATE => {

@@ -7,11 +7,11 @@
 - 读取 `git status -sb`、`git remote -v`、`git log --oneline --decorate -5`，核对目标为 `FordGantt/TentTimer`。不要输出带凭据的远程地址。获取远程状态后分别检查本地与远程多出的提交。保留其他开发者的提交和现有标签。
 - [工作区清单](../Cargo.toml) 的 `workspace.package.version` 是程序、安装器、文件属性和打包版本的来源。换版时同步 Cargo.lock 的工作区包、徽章、两个 README、更新记录和[便携版说明](README-portable.txt)。使用三段数字版本，对应标签在前面加 `v`。
 - 沿用 [MIT 许可证](../LICENSE) 和来源声明。检查新依赖、图标等资源的授权。随编译工具链变化复核运行库，不能只依赖自动生成的列表。
-- 2.0.0 正式构建使用 Rust 1.101.0（`x86_64-pc-windows-gnu`）、MinGW-w64 14.0.0 和 GCC 16.2.0。`NOTICE` 中的 GNU 工具链版本对应这组发布产物。GitHub 托管镜像的编译器会变动，CI 工件仅供核对。若改用另一套工具链分发，应先按实际静态链接的运行库复核声明并重建两个包。
+- 2.0.1 正式构建使用 Rust 1.101.0（`x86_64-pc-windows-gnu`）、MinGW-w64 14.0.0 和 GCC 16.2.0。`NOTICE` 中的 GNU 工具链版本对应这组发布产物。GitHub 托管镜像的编译器会变动，CI 工件仅供核对。若改用另一套工具链分发，应先按实际静态链接的运行库复核声明并重建两个包。
 
 ## 2. 生成候选文件
 
-在 Windows x64 原生开发终端按[开发说明](../CONTRIBUTING.md)准备环境。以下命令以 2.0.0 为例。许可核对脚本需要 Python 3.11 或更高版本和两个 Windows 目标的依赖缓存。
+在 Windows x64 原生开发终端按[开发说明](../CONTRIBUTING.md)准备环境。以下命令以 2.0.1 为例。许可核对脚本需要 Python 3.11 或更高版本和两个 Windows 目标的依赖缓存。
 
 ```powershell
 cargo fetch --locked --target x86_64-pc-windows-gnu
@@ -19,15 +19,15 @@ cargo fetch --locked --target x86_64-pc-windows-msvc
 python -B scripts/rust/notices.py --check
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
-./scripts/rust/package.ps1 -Tag v2.0.0 -Test -VerifyInstallation
+./scripts/rust/package.ps1 -Tag v2.0.1 -Test -VerifyInstallation
 ```
 
-脚本从本机工具链读取程序版本，执行锁定依赖的常规工作区测试，生成两个原生 PE 文件并组装向导。它会重新打开最终的安装包和 ZIP，验证内容、文件属性和两种部署中的主程序，运行独立的安装及卸载样本。输出目录要为空，重复操作请用 `-OutputDirectory` 选一个新目录。默认位置为 `artifacts/rust-v2/v2.0.0/`。
+脚本从本机工具链读取程序版本，执行锁定依赖的常规工作区测试，生成两个原生 PE 文件并组装向导。它会重新打开最终的安装包和 ZIP，验证内容、文件属性和两种部署中的主程序，运行独立的安装及卸载样本。输出目录要为空，重复操作请用 `-OutputDirectory` 选一个新目录。默认位置为 `artifacts/rust-v2/v2.0.1/`。
 
 | 文件 | 用途 |
 | --- | --- |
-| `TentTimer-v2.0.0-Setup-x64.exe` | 当前用户安装向导，允许选择位置和附加选项 |
-| `TentTimer-v2.0.0-Portable-x64.zip` | 便携程序、标识、许可与快速使用指南 |
+| `TentTimer-v2.0.1-Setup-x64.exe` | 当前用户安装向导，允许选择位置和附加选项 |
+| `TentTimer-v2.0.1-Portable-x64.zip` | 便携程序、标识、许可与快速使用指南 |
 | `SHA256SUMS.txt` | 上述两个最终文件的 SHA-256 值 |
 
 保留构建日志中的 `TT_INSTALL_MEASURE` 和测试结果供复核。摘要产生后不再改包。失败的中间文件、`target` 内的普通向导可执行文件、测试用的未来版本、旧的 Velopack NUPKG 和 JSON 索引均不发布。

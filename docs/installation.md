@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [迁移指南](migration.md) · [使用指南](usage.md) · [English summary](#english-summary)
 
-TentTimer 2.0.0 适用于 **Windows 11 x64**。安装版和便携版都使用当前 Windows 账户的数据，计划任务会记住程序位置。**一个账户固定使用一份程序。** 从 1.x 升级时，请先备份，再手动下载 2.0.0，保留旧版目录直到迁移完成。
+TentTimer 2.0.1 适用于 **Windows 11 x64**。安装版和便携版都使用当前 Windows 账户的数据，计划任务会记住程序位置。**一个账户固定使用一份程序。** 从 1.x 升级时，请先备份，再手动下载 2.0.1，保留旧版目录直到迁移完成。
 
 ## 选择并核对下载文件
 
@@ -10,14 +10,14 @@ TentTimer 2.0.0 适用于 **Windows 11 x64**。安装版和便携版都使用当
 
 | 文件 | 适用情况 |
 | --- | --- |
-| `TentTimer-v2.0.0-Setup-x64.exe` | 希望通过安装向导选位置、建快捷方式，并能从 Windows 设置卸载。 |
-| `TentTimer-v2.0.0-Portable-x64.zip` | 希望自行管理程序目录。完整解压后运行，保留目录中的全部文件。 |
+| `TentTimer-v2.0.1-Setup-x64.exe` | 希望通过安装向导选位置、建快捷方式，并能从 Windows 设置卸载。 |
+| `TentTimer-v2.0.1-Portable-x64.zip` | 希望自行管理程序目录。完整解压后运行，保留目录中的全部文件。 |
 
 在下载目录打开 PowerShell，按所选文件执行对应的一行。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.0-Setup-x64.exe
-Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.0-Portable-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.1-Setup-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TentTimer-v2.0.1-Portable-x64.zip
 ```
 
 将输出的 `Hash` 与 `SHA256SUMS.txt` 中**同名文件**的 64 位十六进制值逐位核对，字母大小写可忽略。项目当前打包流程未配置 Windows 代码签名。SHA-256 用于比对文件内容，不能单独证明发布者身份。来源不明、数值不符或系统提示风险时，请停止运行并先核实。许可与组件说明见 [LICENSE](../LICENSE) 和 [NOTICE](../NOTICE)。

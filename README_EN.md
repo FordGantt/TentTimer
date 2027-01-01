@@ -8,7 +8,7 @@
 
 A local scheduler for Windows 11. Plan sleep, wake, restart and shutdown, then choose what runs after a wake.
 
-[![Latest version v2.0.0](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#download-and-first-run) [![MIT license for code](assets/badges/license.svg)](LICENSE) [![14 interface languages](assets/badges/languages.svg)](#languages-and-personalization)
+[![Latest version v2.0.1](assets/badges/version.svg)][latest] [![Windows 11 x64](assets/badges/platform.svg)](#download-and-first-run) [![MIT license for code](assets/badges/license.svg)](LICENSE) [![14 interface languages](assets/badges/languages.svg)](#languages-and-personalization)
 
 **[Portable ZIP][zip] · [Installer EXE][setup] · [All releases][releases]**
 
@@ -40,6 +40,8 @@ TentTimer (TT) separates **when to wake** from **what to do next**. A simple shu
 ## Download and first run
 
 For **Windows 11 x64**. The app and installer use Rust and native Windows APIs. No separate .NET, WebView or Rust installation is required. Choose one edition per Windows account. Both use the same profile.
+
+**[New in v2.0.1](CHANGELOG.md)** — Fixes the startup flash and lingering About overlay, restores sliding schedule rows and smooths the Add and Edit drawers. On 2.0.0, use **About → Check now** and choose **Restart and update** when ready. Your existing schedules and presets stay in place.
 
 ### Upgrade and migration from 1.x
 
@@ -397,7 +399,7 @@ If rate-limited, retry at the local time shown. Restarting TT does not clear the
 
 ## Development and feedback
 
-**[v2.0.0][latest]** brings the desktop app, scheduling, automation, storage, installation and updates to Rust. The Material design, 14 UI languages and support for legacy data remain. See the [changelog](CHANGELOG.md), [architecture](docs/architecture.md) and [usage guide](docs/usage.md#english-quick-start).
+**[TentTimer 2.x][latest]** uses Rust for the desktop app, scheduling, automation, storage, installation and updates. The Material design, 14 UI languages and support for legacy data remain. See the [changelog](CHANGELOG.md), [architecture](docs/architecture.md) and [usage guide](docs/usage.md#english-quick-start).
 
 The [app](crates/app) draws through [Win32 and Direct2D](crates/ui). The [scheduler](crates/scheduler) responds to Windows events. Hidden windows release their rendering resources. The [automation engine](crates/automation) and [profile lifecycle](crates/lifecycle) have separate tests.
 
@@ -425,7 +427,7 @@ Set-Location TentTimer
 ./scripts/rust/package.ps1 -Test -VerifyInstallation
 ```
 
-The script tests the workspace, builds the native binaries, produces Setup, a portable ZIP and SHA-256 sums, and verifies installation in isolation. Default output is `artifacts/rust-v2/v2.0.0/`. It never publishes. [Contributing](CONTRIBUTING.md) · [Release checklist](docs/release.md)
+The script tests the workspace, builds the native binaries, produces Setup, a portable ZIP and SHA-256 sums, and verifies installation in isolation. Default output is `artifacts/rust-v2/v2.0.1/`. It never publishes. [Contributing](CONTRIBUTING.md) · [Release checklist](docs/release.md)
 
 </details>
 
@@ -437,9 +439,9 @@ In **About**, search the **User guide**, visit **Project homepage**, open **Lice
 
 **FordGantt** maintains TentTimer. Thanks to **Ugur Parmak** for [NapPilot][nap] and to the maintainers of the libraries we use. The code retains the [MIT license](LICENSE). See [NOTICE](NOTICE) for original copyright, artwork terms and third-party licenses.
 
-[zip]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Portable-x64.zip
-[setup]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/TentTimer-v2.0.0-Setup-x64.exe
-[sums]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.0/SHA256SUMS.txt
+[zip]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/TentTimer-v2.0.1-Portable-x64.zip
+[setup]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/TentTimer-v2.0.1-Setup-x64.exe
+[sums]: https://github.com/FordGantt/TentTimer/releases/download/v2.0.1/SHA256SUMS.txt
 [latest]: https://github.com/FordGantt/TentTimer/releases/latest
 [releases]: https://github.com/FordGantt/TentTimer/releases
 [bug]: https://github.com/FordGantt/TentTimer/issues/new?template=bug_report.yml

@@ -31,6 +31,7 @@ impl Ui<'_> {
         let elapsed = if self.motion { self.now as f32 } else { 0. };
         let mut offset = pt(0., 0.);
         if self.motion {
+            self.frame.parallax = true;
             let p = self.pointer.unwrap_or_else(|| area.center());
             let dx = ((p.x - area.cx()) / area.w.max(1.) * 2.).clamp(-1., 1.);
             let dy = ((p.y - area.cy()) / area.h.max(1.) * 2.).clamp(-1., 1.);

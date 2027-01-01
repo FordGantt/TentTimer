@@ -1,7 +1,30 @@
 //! Local discovery state. No hook or event retention outside the About view.
 use std::f32::consts::TAU;
-use tt_ui::{Align, Button, Key, SPACE, Ui, ease, opacity, pt, r};
+use tt_ui::{Align, Button, Key, SPACE, Ui, opacity, pt, r};
 const CODE: [u32; 11] = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65, 13];
+const TAP: f64 = 0.10;
+const SPIN: f64 = 0.20;
+const SHAKE: f64 = 0.19;
+const BACKDROP_READY: f64 = SPIN + 0.29;
+const ACTIONS_READY: f64 = 0.71;
+
+// The original page impulse uses cubic-bezier(.25, .1, .25, 1) on both legs.
+// Invert the time coordinate before evaluating the distance, so an early
+// frame on the return leg doesn't jump most of the way back to the centre.
+fn impulse(t: f32) -> f32 {
+    let mut u = t;
+    for _ in 0..5 {
+        let x = u * (0.75 + u * (u - 0.75));
+        let slope = 0.75 + u * (3. * u - 1.5);
+        u -= (x - t) / slope;
+    }
+    (u * (0.3 + u * (2.4 - 1.7 * u))).clamp(0., 1.)
+}
+
+fn smooth(t: f32) -> f32 {
+    let x = t.clamp(0., 1.);
+    x * x * (3. - 2. * x)
+}
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 struct Pose {
@@ -29,7 +52,8 @@ pub struct Discovery {
     retry: f64,
     anim: Option<(u32, f64, Pose)>,
     invite: Option<f64>,
-    dismiss: Option<f64>,
+    actions_ready: bool,
+    clearing_focus: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Reaction {
@@ -42,6 +66,21 @@ impl Discovery {
     pub fn reset(&mut self) {
         *self = Self::default();
     }
+    pub fn dismiss(&mut self, ctx: &mut tt_ui::Context) {
+        self.reset();
+        if !ctx.focused.is_empty() {
+            self.clearing_focus = true;
+            ctx.focus("");
+        }
+    }
+    pub fn focus_changed(&mut self, id: &str, now: f64) {
+        // The host applies focus after the next paint. A fresh attempt may
+        // already be in progress when clearing a dismissed button reports back.
+        let clearing = std::mem::take(&mut self.clearing_focus) && id.is_empty();
+        if !clearing && !self.active() && self.in_progress(now) {
+            self.suspend();
+        }
+    }
     pub fn release(&mut self, code: u32) {
         if let Some(i) = CODE.iter().position(|n| *n == code) {
             self.held &= !(1 << i);
@@ -50,6 +89,9 @@ impl Discovery {
     pub fn active(&self) -> bool {
         self.invite.is_some()
     }
+    pub fn can_confirm(&self) -> bool {
+        self.actions_ready
+    }
     pub fn in_progress(&self, now: f64) -> bool {
         self.progress > 0 && now - self.last < 3. || now < self.retry
     }
@@ -57,19 +99,19 @@ impl Discovery {
         self.held = 0;
         self.progress = 0;
         self.retry = 0.;
+        self.clearing_focus = false;
         if self.invite.is_none() {
             self.anim = None;
         }
     }
     fn pose(&self, now: f64) -> Option<Pose> {
         let (key, start, origin) = self.anim?;
-        let t = ((now - start) as f32
-            / match key {
-                13 => 0.20,
-                0 => 0.19,
-                _ => 0.10,
-            })
-        .max(0.);
+        let duration = match key {
+            13 => SPIN,
+            0 => SHAKE,
+            _ => TAP,
+        };
+        let t = ((now - start) / duration).max(0.) as f32;
         if t >= 1. {
             return None;
         }
@@ -96,21 +138,22 @@ impl Discovery {
             },
             13 => {
                 return Some(Pose {
-                    angle: TAU * ease(t),
-                    ..origin.toward(Pose::default(), ease(t * 5.))
+                    angle: TAU * impulse(t),
+                    ..origin.toward(Pose::default(), smooth(t * 5.))
                 });
             }
             _ => {
-                return Some(Pose {
+                let shake = Pose {
                     x: 9. * (2. * TAU * t).sin() * (1. - t),
                     ..Default::default()
-                });
+                };
+                return Some(origin.toward(shake, smooth(t * 5.)));
             }
         };
         Some(if t < 0.5 {
-            origin.toward(peak, ease(2. * t))
+            origin.toward(peak, impulse(2. * t))
         } else {
-            peak.toward(Pose::default(), ease(2. * t - 1.))
+            peak.toward(Pose::default(), impulse(2. * t - 1.))
         })
     }
     pub fn press(&mut self, key: Key, now: f64, motion: bool) -> Reaction {
@@ -143,19 +186,18 @@ impl Discovery {
             };
         }
         let prev = self.pose(now).unwrap_or_default();
-        if motion {
-            self.anim = Some((if matched { key.code } else { 0 }, now, prev));
-        }
+        self.anim = motion.then_some((if matched { key.code } else { 0 }, now, prev));
         if !matched {
             self.progress = 0;
             self.retry = now + 3.;
             return Reaction::Handled;
         }
+        self.retry = 0.;
         self.last = now;
         self.progress += 1;
         if self.progress == CODE.len() {
             self.progress = 0;
-            self.invite = Some(if motion { now + 0.18 } else { now - 1. });
+            self.invite = Some(if motion { now } else { now - ACTIONS_READY });
             return Reaction::Unlocked;
         }
         Reaction::Handled
@@ -179,41 +221,43 @@ impl Discovery {
         self.anim = None;
         false
     }
-    pub fn dismiss(&mut self, now: f64, motion: bool) {
-        if motion {
-            self.dismiss = Some(now);
-        } else {
-            self.reset();
-        }
+    pub fn covered(&self, ui: &Ui) -> bool {
+        self.invite
+            .is_some_and(|at| !ui.motion || ui.now - at >= BACKDROP_READY)
     }
     pub fn invitation(&mut self, ui: &mut Ui) {
         let Some(at) = self.invite else {
             return;
         };
-        let t = (ui.now - at) as f32;
-        let leaving = self
-            .dismiss
-            .map_or(1., |start| 1. - ease((ui.now - start) as f32 / 0.24));
-        if leaving <= 0. {
-            self.reset();
-            return;
-        }
         ui.modal();
         ui.cover("", ui.bounds());
-        if t < 0.9 || self.dismiss.is_some() {
+        // The spin owns the entire scene until it finishes. Only then reveal
+        // the stars, headline and actions in the original staggered order.
+        let t = if ui.motion {
+            ui.now - at
+        } else {
+            ACTIONS_READY
+        };
+        // A second Enter during the spin must not apply a theme the user
+        // hasn't seen. Arm the default action only after drawing the reveal.
+        self.actions_ready = t >= ACTIONS_READY;
+        if !self.actions_ready {
             ui.animate();
         }
-        let glow = ease(t / 0.46) * leaving;
+        if t < SPIN {
+            return;
+        }
+        let glow = smooth(((t - SPIN) / (BACKDROP_READY - SPIN)) as f32);
         let a = (255. * glow) as u8;
         ui.fill(ui.bounds(), 0., opacity(0xff080e20, a));
         ui.sky(ui.bounds(), true, glow);
-        if t <= 0.05 {
+        if t <= 0.28 {
             return;
         }
-        let e = ease((t - 0.05) / 0.58) * leaving;
+        let e = smooth(((t - 0.28) / 0.31) as f32);
         let c = |color| opacity(color, (255. * e) as u8);
         let x = ui.w * 0.5;
-        let y = ui.h * 0.5 + (1. - e) * 38.;
+        let y = ui.h * 0.5 + (1. - e) * 14.;
         let text_w = (ui.w - 48.).min(720.);
         let word = "S P A C E   M O D E   U N L O C K E D";
         let h = ui.width(word, 12.);
@@ -260,31 +304,30 @@ impl Discovery {
             400,
             Align::Center,
         );
-        if t >= 0.21 {
+        if t >= 0.41 {
+            let reveal = smooth(((t - 0.41) / (ACTIONS_READY - 0.41)) as f32);
             let old = (ui.p, ui.theme);
             ui.p = SPACE;
             ui.theme = tt_ui::Theme::Space;
             let width = ((ui.w - 58.) * 0.5).min(176.);
-            ui.button(
-                "space.enable",
-                r(x - width - 7., y + 76., width, 48.),
-                ui.t("SpaceEnable"),
-                "Space",
-                Button::Primary,
-            );
-            ui.button(
-                "space.later",
-                r(x + 7., y + 76., width, 48.),
-                ui.t("SpaceLater"),
-                "",
-                Button::Outline,
-            );
+            let top = ui.h * 0.5 + 76. + (1. - reveal) * 11.;
+            for (id, left, text, icon, kind) in [
+                (
+                    "space.enable",
+                    x - width - 7.,
+                    "SpaceEnable",
+                    "Space",
+                    Button::Primary,
+                ),
+                ("space.later", x + 7., "SpaceLater", "", Button::Outline),
+            ] {
+                let rect = r(left, top, width, 48.);
+                ui.button(id, rect, ui.t(text), icon, kind);
+                if reveal < 1. {
+                    ui.fill(rect, 24., opacity(0xff080e20, ((1. - reveal) * 255.) as u8));
+                }
+            }
             (ui.p, ui.theme) = old;
-            ui.fill(
-                r(x - width - 10., y + 74., 2. * width + 20., 52.),
-                27.,
-                opacity(0xff080e20, ((1. - ease((t - 0.21) / 0.36)) * 255.) as _),
-            );
         }
     }
 }
@@ -372,6 +415,176 @@ pub fn orbit(ui: &mut Ui, center: tt_ui::Point, radius: f32, wide: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tests::{Sandbox, key, spec, tap};
+    use tt_ui::{Event, Theme, View, test_regions};
+
+    fn tap_at(d: &mut Discovery, code: u32, at: f64) {
+        d.press(
+            Key {
+                code,
+                ..Default::default()
+            },
+            at,
+            true,
+        );
+        d.release(code);
+    }
+
+    #[test]
+    fn page_uses_the_original_outbound_return_and_spin_timing() {
+        let mut d = Discovery::default();
+        for (i, code) in CODE.into_iter().enumerate() {
+            let at = i as f64;
+            tap_at(&mut d, code, at);
+            if code == 13 {
+                let spin = d.pose(at + SPIN / 2.).unwrap();
+                assert!((spin.angle / TAU - 0.8024).abs() < 0.0001);
+                assert!(d.pose(at + SPIN).is_none());
+                continue;
+            }
+            let peak = d.pose(at + TAP / 2.).unwrap();
+            match code {
+                38 => assert_eq!(peak.y, -50.),
+                40 => assert_eq!(peak.y, 50.),
+                37 => assert_eq!(peak.x, -50.),
+                39 => assert_eq!(peak.x, 50.),
+                65 | 66 => assert_eq!(peak.shrink, 0.3),
+                _ => unreachable!(),
+            }
+            assert!(d.pose(at + TAP).is_none());
+        }
+    }
+
+    #[test]
+    fn interrupted_taps_mistakes_and_immediate_retry_continue_from_the_current_pose() {
+        let mut d = Discovery::default();
+        tap_at(&mut d, 38, 1.);
+        for (at, code) in [(1.034, 38), (1.057, 37), (1.075, 38)] {
+            let before = d.pose(at).unwrap();
+            tap_at(&mut d, code, at);
+            assert_eq!(d.pose(at), Some(before));
+        }
+        assert_eq!(d.progress, 1);
+        assert_eq!(d.retry, 0.);
+    }
+
+    #[test]
+    fn later_and_escape_restore_about_without_a_closing_frame() -> anyhow::Result<()> {
+        let (_root, mut app, mut ctx) = Sandbox::desktop()?;
+        tap(&mut app, &mut ctx, "nav.about")?;
+        for (motion, escape) in [(true, false), (true, true), (false, false)] {
+            ctx.motion = motion;
+            for code in CODE {
+                ctx.now += 0.08;
+                key(&mut app, &mut ctx, code)?;
+            }
+            assert!(app.discovery.active());
+            assert_eq!(app.discovery.pose(ctx.now).is_some(), motion);
+            if escape {
+                key(&mut app, &mut ctx, 27)?;
+            } else {
+                ctx.now += 1.;
+                tap(&mut app, &mut ctx, "space.later")?;
+            }
+            assert!(!app.discovery.active());
+            assert!(app.discovery.anim.is_none());
+            assert_eq!(app.theme, Theme::Light);
+            assert!(app.settings.space_unlocked);
+            let hits = test_regions(&spec(1200., 800.), &mut app);
+            assert!(hits.iter().any(|(id, _)| id == "about.search"));
+            assert!(!hits.iter().any(|(id, _)| id.starts_with("space.")));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn enter_cannot_apply_before_the_action_is_presented() -> anyhow::Result<()> {
+        let (_root, mut app, mut ctx) = Sandbox::desktop()?;
+        tap(&mut app, &mut ctx, "nav.about")?;
+        ctx.motion = true;
+        for code in CODE {
+            key(&mut app, &mut ctx, code)?;
+        }
+        // A second Enter during rotation or even after a stalled draw is not
+        // a choice. The first fully rendered menu arms normal keyboard input.
+        for delay in [0.08, 1.] {
+            ctx.now += delay;
+            key(&mut app, &mut ctx, 13)?;
+            assert!(app.discovery.active());
+            assert_eq!(app.theme, Theme::Light);
+        }
+        let hits = test_regions(&spec(1200., 800.), &mut app);
+        assert!(hits.iter().any(|(id, _)| id == "space.enable"));
+        key(&mut app, &mut ctx, 13)?;
+        assert!(!app.discovery.active());
+        assert_eq!(app.theme, Theme::Space);
+        Ok(())
+    }
+
+    #[test]
+    fn delayed_focus_clear_does_not_interrupt_an_immediate_replay() -> anyhow::Result<()> {
+        let (_root, mut app, mut ctx) = Sandbox::desktop()?;
+        tap(&mut app, &mut ctx, "nav.about")?;
+        for code in CODE {
+            key(&mut app, &mut ctx, code)?;
+        }
+        ctx.focused = "space.later".into();
+        app.handle(&mut ctx, Event::Focus("space.later".into()))?;
+        tap(&mut app, &mut ctx, "space.later")?;
+        key(&mut app, &mut ctx, CODE[0])?;
+        ctx.focused.clear();
+        app.handle(&mut ctx, Event::Focus(String::new()))?;
+        for &code in &CODE[1..] {
+            key(&mut app, &mut ctx, code)?;
+        }
+        assert!(app.discovery.active());
+        key(&mut app, &mut ctx, 27)?;
+        key(&mut app, &mut ctx, CODE[0])?;
+        app.handle(&mut ctx, Event::Focus("about.search".into()))?;
+        assert!(!app.discovery.in_progress(ctx.now));
+        Ok(())
+    }
+
+    #[test]
+    fn failed_unlock_and_apply_leave_only_the_normal_error_dialog() -> anyhow::Result<()> {
+        use std::{fs, os::windows::fs::OpenOptionsExt};
+        let (_root, mut app, mut ctx) = Sandbox::desktop()?;
+        tap(&mut app, &mut ctx, "nav.about")?;
+        let path = app.profile.data.join("settings.json");
+        for already_unlocked in [false, true] {
+            for &code in &CODE[..CODE.len() - 1] {
+                key(&mut app, &mut ctx, code)?;
+            }
+            if already_unlocked {
+                key(&mut app, &mut ctx, 13)?;
+            }
+            let before = fs::read(&path)?;
+            // Allow reads but deny atomic replacement of this test profile.
+            let guard = fs::OpenOptions::new()
+                .read(true)
+                .share_mode(1)
+                .open(&path)?;
+            let action = if already_unlocked {
+                Event::Click("space.enable".into())
+            } else {
+                Event::Key(Key {
+                    code: 13,
+                    ..Default::default()
+                })
+            };
+            app.event(&mut ctx, action)?;
+            drop(guard);
+            assert_eq!(fs::read(&path)?, before);
+            assert_eq!(app.settings.space_unlocked, already_unlocked);
+            assert_eq!(app.theme, Theme::Light);
+            assert!(!app.discovery.active());
+            assert!(app.dialog.is_some());
+            key(&mut app, &mut ctx, 27)?;
+            assert!(app.dialog.is_none());
+        }
+        Ok(())
+    }
+
     #[test]
     fn mistake_timeout_and_hold_can_retry_without_refocusing() {
         let mut d = Discovery::default();
@@ -406,7 +619,7 @@ mod tests {
             );
         }
         assert!(d.active());
-        d.dismiss(8., false);
+        d.reset();
         assert!(!d.active());
     }
 }

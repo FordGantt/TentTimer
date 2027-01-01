@@ -7,7 +7,15 @@ use format::{action_icon, action_key};
 use tt_scheduler::{Instant, Recurrence};
 use uuid::Uuid;
 
-const ANIMATION: f64 = 0.185;
+const ENTER: f64 = 0.220;
+const EXIT: f64 = 0.185;
+
+// A full-width sheet needs a gentle start as well as a soft landing. The
+// derivative 12t(1-t)² is zero at both ends and peaks early in the slide.
+fn travel(elapsed: f64, duration: f64) -> f32 {
+    let t = (elapsed / duration).clamp(0., 1.);
+    (t * t * (6. - 8. * t + 3. * t * t)) as f32
+}
 const PARTS: [&str; 5] = [
     "edit.action",
     "edit.name",
@@ -166,6 +174,7 @@ pub struct Editor {
     pub scroll: Scroll,
     since: f64,
     close: Option<Closing>,
+    last_painted: f32,
     pub calendar: Option<NaiveDate>,
     pub show_all: bool,
     pub error: String,
@@ -181,6 +190,7 @@ impl Editor {
             scroll: Default::default(),
             since: at,
             close: None,
+            last_painted: 0.,
             calendar: None,
             show_all: false,
             error: String::new(),
@@ -208,9 +218,9 @@ impl Editor {
     }
     pub(super) fn fraction(&self, now: f64) -> f32 {
         if let Some(c) = &self.close {
-            c.start * (1. - ease(((now - c.since) / ANIMATION) as f32))
+            c.start * (1. - travel(now - c.since, EXIT))
         } else {
-            ease(((now - self.since) / ANIMATION) as f32)
+            travel(now - self.since, ENTER)
         }
     }
     fn preset_name(&self, l: &Locale, library: &AutomationConfig) -> String {
@@ -326,7 +336,7 @@ impl Desktop {
         self.editor = Some(Editor::new(self.time, existing, action, at));
         ctx.focus("");
         if ctx.motion {
-            ctx.after(events::FOCUS_NAME, (ANIMATION * 1000.) as u64);
+            ctx.after(events::FOCUS_NAME, (ENTER * 1000.) as u64);
         } else {
             self.focus_editor(ctx);
         }
@@ -352,7 +362,9 @@ impl Desktop {
         e.pending_focus = false;
         e.calendar = None;
         self.menu = None;
-        let start = e.fraction(ctx.now);
+        // Reverse from the last displayed position. Esc may already be queued
+        // before the first paint, in which case there is nothing to animate.
+        let start = e.last_painted;
         e.close = Some(Closing {
             since: ctx.now,
             start,
@@ -362,7 +374,7 @@ impl Desktop {
         ctx.cancel_timer(events::FOCUS_NAME);
         ctx.focus("");
         if ctx.motion && start > 0. {
-            ctx.after(events::CLOSED, (ANIMATION * 1000.) as u64);
+            ctx.after(events::CLOSED, (EXIT * 1000.) as u64);
         } else {
             self.closed(ctx)?;
         }
@@ -592,11 +604,19 @@ fn item(id: &str, prefix: &str, len: usize) -> Option<usize> {
 
 impl Desktop {
     pub fn paint_editor(&mut self, ui: &mut Ui) {
-        let Some(e) = self.editor.as_ref() else {
+        let Some(e) = self.editor.as_mut() else {
             return;
         };
-        let fraction = if ui.motion { e.fraction(ui.now) } else { 1. };
         let closing = e.is_closing();
+        let fraction = if ui.motion {
+            e.fraction(ui.now)
+        } else if closing {
+            0.
+        } else {
+            1.
+        };
+        e.last_painted = fraction;
+        let e = self.editor.as_ref().unwrap();
         let playing = ui.motion
             && if closing {
                 fraction > 0.
@@ -610,7 +630,9 @@ impl Desktop {
         let show_toggle = self.custom_active() && self.appearance().changed(Page::Editor);
         let inset = if ui.w < 580. { 5. } else { 10. };
         let w = (ui.w - 2. * inset).min(520.);
-        let dx = (1. - fraction) * (w + inset);
+        // Move paint, native edits and hit targets on the same pixel grid.
+        let scale = ui.dpi.max(1) as f32 / 96.;
+        let dx = ((1. - fraction) * (w + inset) * scale).round() / scale;
         let area = r(ui.w - inset - w + dx, inset, w, ui.h - 2. * inset);
         let pad = if area.w < 435. { 16. } else { 24. };
         ui.modal();
@@ -1116,6 +1138,42 @@ fn calendar(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drawer_has_continuous_endpoints_at_each_refresh_rate() {
+        assert_eq!(travel(-0.01, ENTER), 0.);
+        assert_eq!(travel(0., ENTER), 0.);
+        assert_eq!(travel(ENTER, ENTER), 1.);
+        assert!(travel(1. / 60., ENTER) < 0.05);
+        for hz in [60, 90, 120, 144, 165, 240] {
+            let mut last = 0.;
+            for n in 1..=hz {
+                let x = travel(n as f64 / hz as f64, ENTER);
+                assert!((last..=1.).contains(&x));
+                assert!(x - last <= 1.8 / (hz as f32 * ENTER as f32));
+                last = x;
+            }
+            assert_eq!(last, 1.);
+        }
+    }
+
+    #[test]
+    fn reversing_mid_slide_uses_the_last_visible_position() -> Result<()> {
+        let (_folder, mut app, mut ctx) = crate::tests::Sandbox::desktop()?;
+        ctx.motion = true;
+        app.show_editor(&mut ctx, PowerAction::Wake, None);
+        let at = ctx.now;
+        let prior = app.editor.as_ref().unwrap().fraction(at + 0.065);
+        app.editor.as_mut().unwrap().last_painted = prior;
+        ctx.now += 0.091;
+        app.finish_editor(&mut ctx, Intent::Dismiss, false)?;
+        let e = app.editor.as_ref().unwrap();
+        assert!((0.1..0.8).contains(&prior));
+        assert_eq!(e.fraction(ctx.now), prior);
+        assert!(e.fraction(ctx.now + EXIT * 0.5) < prior);
+        assert!(e.fraction(ctx.now + EXIT) < 0.001);
+        Ok(())
+    }
 
     #[test]
     fn unsaved_warning_tracks_only_the_effective_plan() {

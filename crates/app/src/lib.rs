@@ -9,6 +9,7 @@ mod editor;
 mod events;
 mod format;
 mod panels;
+mod plan_motion;
 mod session;
 mod settings;
 mod space;
@@ -56,6 +57,7 @@ struct Desktop {
     custom: Custom,
     wallpaper_revision: u64,
     plans: Vec<ScheduleEntry>,
+    plan_motion: plan_motion::PlanMotion,
     automation: AutomationConfig,
     advanced: advanced::Advanced,
     page: Page,
@@ -161,6 +163,7 @@ impl Desktop {
             custom,
             wallpaper_revision: 0,
             plans,
+            plan_motion: Default::default(),
             automation,
             advanced,
             page: Page::Home,
